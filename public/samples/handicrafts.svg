@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+<rect width="800" height="800" fill="#d9ead3"/>
+<circle cx="400" cy="340" r="170" fill="none" stroke="#4f7a43" stroke-width="14" opacity="0.5"/>
+<circle cx="400" cy="340" r="110" fill="#4f7a43" opacity="0.18"/>
+<text x="400" y="640" font-family="Georgia, serif" font-size="64" fill="#4f7a43" text-anchor="middle">Handicrafts</text>
+<text x="400" y="700" font-family="Arial, sans-serif" font-size="26" fill="#4f7a43" text-anchor="middle" opacity="0.7">Sample photo</text>
+</svg>
