@@ -1,0 +1,106 @@
+export type Category = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  image_url: string | null;
+  sort_order: number;
+};
+
+export type ProductImage = {
+  id: string;
+  product_id: string;
+  url: string;
+  alt: string | null;
+  sort_order: number;
+};
+
+export type ProductVariant = {
+  id: string;
+  product_id: string;
+  name: string;
+  sku: string | null;
+  price_paise: number | null;
+  stock: number;
+  sort_order: number;
+};
+
+export type Product = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  category_id: string | null;
+  sku: string | null;
+  price_paise: number;
+  mrp_paise: number | null;
+  stock: number;
+  weight_grams: number;
+  is_active: boolean;
+  is_featured: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ProductWithImages = Product & {
+  product_images: ProductImage[];
+};
+
+export type ProductFull = ProductWithImages & {
+  product_variants: ProductVariant[];
+  categories: Pick<Category, "slug" | "name"> | null;
+};
+
+export type Order = {
+  id: string;
+  order_number: string;
+  user_id: string | null;
+  email: string;
+  phone: string;
+  status: string;
+  payment_method: "razorpay" | "cod";
+  subtotal_paise: number;
+  shipping_paise: number;
+  cod_fee_paise: number;
+  total_paise: number;
+  razorpay_order_id: string | null;
+  razorpay_payment_id: string | null;
+  shipping_name: string;
+  address_line1: string;
+  address_line2: string | null;
+  city: string;
+  state: string;
+  pincode: string;
+  shiprocket_order_id: string | null;
+  shiprocket_shipment_id: string | null;
+  awb_code: string | null;
+  courier_name: string | null;
+  admin_note: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type OrderItem = {
+  id: string;
+  order_id: string;
+  product_id: string | null;
+  variant_id: string | null;
+  name: string;
+  variant_name: string | null;
+  sku: string | null;
+  unit_price_paise: number;
+  quantity: number;
+  weight_grams: number;
+};
+
+export type CartLine = {
+  productId: string;
+  variantId: string | null;
+  quantity: number;
+  // Display copies only. The server always re-checks price and stock.
+  name: string;
+  variantName: string | null;
+  slug: string;
+  image: string | null;
+  pricePaise: number;
+};
