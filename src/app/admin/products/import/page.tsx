@@ -5,7 +5,7 @@ export default async function ImportPage() {
   await requireAdmin();
   return (
     <div className="space-y-4">
-      <h1 className="font-serif text-3xl">Upload products from a CSV file</h1>
+      <h1 className="font-display text-3xl">Upload products from a CSV file</h1>
       <div className="card space-y-2 p-5 text-sm">
         <p>
           Make a spreadsheet in Excel or Google Sheets, then save it as <strong>CSV</strong>.{" "}

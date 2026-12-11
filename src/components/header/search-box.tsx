@@ -1,0 +1,162 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useRef, useState } from "react";
+import { formatINR } from "@/lib/format";
+import { SearchIcon } from "../icons";
+import { ProductImage } from "../product-image";
+
+type Suggest = {
+  products: { slug: string; name: string; image: string | null; pricePaise: number }[];
+  categories: { slug: string; name: string }[];
+};
+
+const POPULAR = ["Silk saree", "Jhumkas", "Cushion cover", "Crochet", "Potli bag", "Brass diya"];
+
+/** Search with live suggestions. Still works as a plain form without JavaScript. */
+export function SearchBox() {
+  const router = useRouter();
+  const id = useId();
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const [data, setData] = useState<Suggest | null>(null);
+  const [cursor, setCursor] = useState(-1);
+  const root = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    const term = q.trim();
+    if (term.length < 2) return;
+    const ctrl = new AbortController();
+    const t = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/search/suggest?q=${encodeURIComponent(term)}`, { signal: ctrl.signal });
+        if (res.ok) setData(await res.json());
+      } catch {
+        // typing again cancels the previous request
+      }
+    }, 200);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+  }, [q]);
+
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, []);
+
+  const showing = q.trim().length >= 2 ? data : null;
+  const links = showing
+    ? [...showing.categories.map((c) => `/category/${c.slug}`), ...showing.products.map((p) => `/product/${p.slug}`)]
+    : POPULAR.map((p) => `/search?q=${encodeURIComponent(p)}`);
+
+  function go(href: string) {
+    setOpen(false);
+    router.push(href);
+  }
+
+  return (
+    <form
+      ref={root}
+      action="/search"
+      role="search"
+      className="relative"
+      onSubmit={(e) => {
+        if (cursor >= 0 && links[cursor]) {
+          e.preventDefault();
+          go(links[cursor]);
+        } else {
+          setOpen(false);
+        }
+      }}
+    >
+      <label htmlFor={id} className="sr-only">Search products</label>
+      <input
+        id={id}
+        name="q"
+        type="search"
+        value={q}
+        autoComplete="off"
+        placeholder="Search sarees, jhumkas, cushion covers..."
+        onChange={(e) => {
+          setQ(e.target.value);
+          setCursor(-1);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            setOpen(true);
+            setCursor((c) => Math.min(links.length - 1, c + 1));
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            setCursor((c) => Math.max(-1, c - 1));
+          } else if (e.key === "Escape") {
+            setOpen(false);
+          }
+        }}
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={`${id}-list`}
+        aria-autocomplete="list"
+        className="w-full rounded-full border border-stone-300 bg-white py-2.5 pr-12 pl-4 text-sm outline-none placeholder:text-stone-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+      />
+      <button aria-label="Search" className="absolute top-1/2 right-1.5 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-brand-600 text-white hover:bg-brand-700">
+        <SearchIcon className="h-4 w-4" />
+      </button>
+
+      {open && (
+        <div id={`${id}-list`} className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xl">
+          {!showing ? (
+            <div className="p-4">
+              <p className="eyebrow mb-2">Popular searches</p>
+              <div className="flex flex-wrap gap-2">
+                {POPULAR.map((p, i) => (
+                  <Link key={p} href={links[i]} onClick={() => setOpen(false)} className={`rounded-full border px-3 py-1 text-sm hover:border-brand-500 hover:text-brand-700 ${cursor === i ? "border-brand-500 text-brand-700" : "border-stone-200"}`}>
+                    {p}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ) : showing.products.length === 0 && showing.categories.length === 0 ? (
+            <p className="p-4 text-sm text-muted">No matches yet. Press Enter to search all products.</p>
+          ) : (
+            <ul className="max-h-[70vh] overflow-y-auto py-2" role="listbox">
+              {showing.categories.map((c, i) => (
+                <li key={c.slug} role="option" aria-selected={cursor === i}>
+                  <Link href={links[i]} onClick={() => setOpen(false)} className={`flex items-center gap-2 px-4 py-2 text-sm hover:bg-cream ${cursor === i ? "bg-cream" : ""}`}>
+                    <SearchIcon className="h-4 w-4 text-muted" /> <span>in <b>{c.name}</b></span>
+                  </Link>
+                </li>
+              ))}
+              {showing.products.map((p, j) => {
+                const i = showing.categories.length + j;
+                return (
+                  <li key={p.slug} role="option" aria-selected={cursor === i}>
+                    <Link href={links[i]} onClick={() => setOpen(false)} className={`flex items-center gap-3 px-4 py-2 hover:bg-cream ${cursor === i ? "bg-cream" : ""}`}>
+                      <span className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-sand">
+                        <ProductImage src={p.image} alt="" className="h-full w-full" />
+                      </span>
+                      <span className="flex-1 text-sm">{p.name}</span>
+                      <span className="text-sm font-semibold">{formatINR(p.pricePaise)}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+              <li>
+                <button className="w-full px-4 py-2 text-left text-sm font-semibold text-brand-700 hover:bg-cream">
+                  See all results for “{q.trim()}”
+                </button>
+              </li>
+            </ul>
+          )}
+        </div>
+      )}
+    </form>
+  );
+}

@@ -1,17 +1,25 @@
 @import "tailwindcss";
 
+/* Hi-Look palette: the logo's crimson, deepened to sit well on warm cream,
+   with a soft gold for craft details. Font: Instrument Sans. */
 @theme {
-  --color-brand-50: #fdf4f3;
-  --color-brand-100: #fbe6e3;
-  --color-brand-200: #f6cbc5;
-  --color-brand-500: #b4485a;
-  --color-brand-600: #9c3448;
-  --color-brand-700: #7f2a3b;
-  --color-ink: #2b2024;
-  --color-muted: #6f6266;
-  --color-cream: #fbf8f4;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
-  --font-serif: Georgia, "Times New Roman", serif;
+  --color-brand-50: #fbf2f2;
+  --color-brand-100: #f6e0e0;
+  --color-brand-200: #edc0c2;
+  --color-brand-300: #df969b;
+  --color-brand-500: #c0283f;
+  --color-brand-600: #a3182f;
+  --color-brand-700: #84112a;
+  --color-brand-800: #5e0c1e;
+  --color-brand-900: #3d0813;
+  --color-gold: #b88a3e;
+  --color-gold-light: #ecd9b0;
+  --color-ink: #2a2422;
+  --color-muted: #7a6a64;
+  --color-cream: #f6f1ea;
+  --color-sand: #ece4d8;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: var(--font-instrument), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 body {
@@ -19,11 +27,35 @@ body {
   color: var(--color-ink);
 }
 
+.font-display {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* The logo files are single-colour SVGs used as masks, so they take any
+   brand colour through `color` / `bg-current`. */
+.logo-mask {
+  background-color: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .btn {
   @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50;
 }
 .btn-outline {
   @apply inline-flex items-center justify-center gap-2 rounded-full border border-brand-600 px-5 py-2.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-50 disabled:opacity-50;
+}
+.btn-light {
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-cream;
 }
 .btn-danger {
   @apply inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50;
@@ -36,4 +68,7 @@ body {
 }
 .card {
   @apply rounded-2xl border border-stone-200 bg-white;
+}
+.eyebrow {
+  @apply text-xs font-semibold tracking-[0.18em] text-muted uppercase;
 }

@@ -31,7 +31,7 @@ export default async function AdminDashboard() {
 
   return (
     <div className="space-y-8">
-      <h1 className="font-serif text-3xl">Dashboard</h1>
+      <h1 className="font-display text-3xl">Dashboard</h1>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {stats.map((s) => {
           const inner = (

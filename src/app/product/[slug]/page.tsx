@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/add-to-cart";
 import { Gallery } from "@/components/gallery";
 import { PincodeCheck } from "@/components/pincode-check";
-import { getProductBySlug } from "@/lib/catalog";
+import { WishlistButton } from "@/components/wishlist-button";
+import { getCategories, getProductBySlug } from "@/lib/catalog";
 import { env } from "@/lib/env";
 
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
@@ -22,8 +23,11 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
 
 export default async function ProductPage({ params }: PageProps<"/product/[slug]">) {
   const { slug } = await params;
-  const product = await getProductBySlug(slug);
+  const [product, categories] = await Promise.all([getProductBySlug(slug), getCategories()]);
   if (!product) notFound();
+  const category = categories.find((c) => c.id === product.category_id);
+  const parent = category?.parent_id ? categories.find((c) => c.id === category.parent_id) : undefined;
+  const crumbs = [parent, category].filter((c): c is NonNullable<typeof c> => Boolean(c));
 
   const totalStock = product.product_variants.length
     ? product.product_variants.reduce((s, v) => s + v.stock, 0)
@@ -54,13 +58,24 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
       />
       <Gallery images={product.product_images} name={product.name} />
       <div className="space-y-5">
-        {product.categories && (
-          <Link href={`/category/${product.categories.slug}`} className="text-sm text-brand-700 hover:underline">
-            {product.categories.name}
-          </Link>
-        )}
-        <h1 className="font-serif text-3xl">{product.name}</h1>
+        <nav aria-label="Breadcrumb" className="flex flex-wrap gap-1.5 text-sm text-muted">
+          <Link href="/" className="hover:text-brand-700">Home</Link>
+          {crumbs.map((c) => (
+            <span key={c.id} className="flex gap-1.5">
+              <span aria-hidden>/</span>
+              <Link href={`/category/${c.slug}`} className="hover:text-brand-700">{c.name}</Link>
+            </span>
+          ))}
+        </nav>
+        <div>
+          <h1 className="font-display text-3xl">{product.name}</h1>
+          {product.sku && <p className="mt-1 text-xs tracking-wide text-muted">Product code: {product.sku}</p>}
+        </div>
         <AddToCart product={product} />
+        <WishlistButton
+          variant="full"
+          item={{ productId: product.id, slug: product.slug, name: product.name, image: product.product_images[0]?.url ?? null, pricePaise: product.price_paise }}
+        />
         <PincodeCheck weightGrams={product.weight_grams} />
         <div>
           <h2 className="mb-1 font-semibold">Description</h2>

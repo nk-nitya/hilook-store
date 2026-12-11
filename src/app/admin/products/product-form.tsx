@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ProductImage } from "@/components/product-image";
+import { buildCategoryTree } from "@/lib/category-tree";
 import { createClient } from "@/lib/supabase/client";
 import type { Category, ProductFull } from "@/lib/types";
 import { deleteProduct, saveProduct } from "./actions";
@@ -122,8 +123,13 @@ export function ProductForm({ product, categories }: { product?: ProductFull; ca
           <span className="label">Category</span>
           <select value={f.categoryId} onChange={set("categoryId")} className="input">
             <option value="">None</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
+            {buildCategoryTree(categories).map((c) => (
+              <optgroup key={c.id} label={c.name}>
+                <option value={c.id}>{c.name} (main)</option>
+                {c.children.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </label>
