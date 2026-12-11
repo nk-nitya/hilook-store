@@ -57,7 +57,7 @@ export function CategoriesMenu({ tree }: { tree: CategoryNode[] }) {
       <div
         id="categories-panel"
         hidden={!open}
-        className="absolute inset-x-0 top-full border-y border-stone-200 bg-white shadow-xl"
+        className="absolute inset-x-0 top-full animate-[fade-up_.35s_var(--ease-out-soft)] border-y border-sand bg-white/95 shadow-2xl shadow-brand-900/10 backdrop-blur"
       >
         <div className="mx-auto grid max-w-7xl grid-cols-[260px_1fr] gap-0">
           <ul className="border-r border-stone-200 bg-cream/60 py-3" role="list">

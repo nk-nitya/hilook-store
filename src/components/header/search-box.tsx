@@ -104,14 +104,14 @@ export function SearchBox() {
         aria-expanded={open}
         aria-controls={`${id}-list`}
         aria-autocomplete="list"
-        className="w-full rounded-full border border-stone-300 bg-white py-2.5 pr-12 pl-4 text-sm outline-none placeholder:text-stone-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+        className="w-full rounded-full border border-sand bg-white/80 py-2.5 pr-12 pl-5 text-sm shadow-inner shadow-brand-900/5 transition outline-none placeholder:text-stone-400 focus:border-gold focus:bg-white focus:ring-4 focus:ring-gold/15"
       />
-      <button aria-label="Search" className="absolute top-1/2 right-1.5 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-brand-600 text-white hover:bg-brand-700">
+      <button aria-label="Search" className="absolute top-1/2 right-1.5 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-brand-600 text-white transition hover:scale-105 hover:bg-brand-700">
         <SearchIcon className="h-4 w-4" />
       </button>
 
       {open && (
-        <div id={`${id}-list`} className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xl">
+        <div id={`${id}-list`} className="absolute inset-x-0 top-full z-50 mt-2 animate-[fade-up_.3s_var(--ease-out-soft)] overflow-hidden rounded-2xl border border-sand bg-white shadow-2xl shadow-brand-900/10">
           {!showing ? (
             <div className="p-4">
               <p className="eyebrow mb-2">Popular searches</p>

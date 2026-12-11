@@ -21,11 +21,204 @@
   --color-sand: #e8d8c8;
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-display: var(--font-instrument), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  /* Instrument Serif is Instrument Sans' sister face, used only for italic accent words */
+  --font-serif: var(--font-instrument-serif), "Iowan Old Style", Georgia, serif;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-spin-slow: spin 90s linear infinite;
 }
 
 body {
   background: var(--color-cream);
   color: var(--color-ink);
+}
+
+/* A whisper of paper grain over the cream background, so it feels printed rather than flat. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--color-brand-600);
+  color: var(--color-cream);
+}
+
+/* Italic serif accent inside a headline: <em class="accent">tradition</em> */
+.accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Jaali (lattice) pattern in champagne gold, for dark burgundy panels. */
+.pattern-jaali {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23c5a477' stroke-width='1' opacity='.55'%3E%3Cpath d='M32 0c0 17.7-14.3 32-32 32M32 0c0 17.7 14.3 32 32 32M32 64c0-17.7-14.3-32-32-32M32 64c0-17.7 14.3-32 32-32'/%3E%3Ccircle cx='32' cy='32' r='3'/%3E%3Ccircle cx='0' cy='0' r='3'/%3E%3Ccircle cx='64' cy='0' r='3'/%3E%3Ccircle cx='0' cy='64' r='3'/%3E%3Ccircle cx='64' cy='64' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 64px 64px;
+}
+/* The same lattice in burgundy, faint, for light panels. */
+.pattern-jaali-light {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23702d3b' stroke-width='1' opacity='.12'%3E%3Cpath d='M32 0c0 17.7-14.3 32-32 32M32 0c0 17.7 14.3 32 32 32M32 64c0-17.7-14.3-32-32-32M32 64c0-17.7 14.3-32 32-32'/%3E%3Ccircle cx='32' cy='32' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 64px 64px;
+}
+
+/* The sample drawings are toned down a touch so they sit softly with the
+   palette. Real photos uploaded in /admin are shown untouched. */
+.illustration {
+  filter: saturate(0.8) contrast(0.96) brightness(1.02);
+}
+
+/* Arched "jharokha" window shape for category and feature images. */
+.arch {
+  border-radius: 999px 999px 1.25rem 1.25rem;
+}
+
+/* Thin gold rule with a diamond in the middle, used under section headings. */
+.ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  color: var(--color-gold);
+}
+.ornament::before,
+.ornament::after {
+  content: "";
+  height: 1px;
+  width: 3rem;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.ornament::after {
+  transform: scaleX(-1);
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.35); }
+  70% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+@keyframes heart-pop {
+  0% { transform: scale(1); }
+  30% { transform: scale(0.75); }
+  60% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+@keyframes burst {
+  0% { opacity: 1; transform: rotate(var(--r)) translateY(0) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--r)) translateY(-18px) scale(0.3); }
+}
+@keyframes grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes kenburns {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+@keyframes shine {
+  from { transform: translateX(-120%) skewX(-20deg); }
+  to { transform: translateX(220%) skewX(-20deg); }
+}
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* Each page fades in gently on navigation (see app/template.tsx). */
+.page-enter {
+  animation: page-in 0.5s var(--ease-out-soft) both;
+}
+
+/* Scroll reveal: elements with data-reveal fade up as they enter the screen.
+   The class on <html> is added by RevealObserver, so content still shows
+   when JavaScript is off. --d sets a stagger delay. */
+html.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.9s var(--ease-out-soft),
+    transform 0.9s var(--ease-out-soft);
+  transition-delay: var(--d, 0ms);
+}
+html.reveal-ready [data-reveal="zoom"] {
+  transform: scale(0.96);
+}
+html.reveal-ready [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero text: lines rise in one after another on the active slide. */
+.hero-line {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.8s var(--ease-out-soft),
+    transform 0.8s var(--ease-out-soft);
+}
+.is-active .hero-line {
+  opacity: 1;
+  transform: none;
+}
+.is-active .hero-line:nth-child(2) { transition-delay: 0.12s; }
+.is-active .hero-line:nth-child(3) { transition-delay: 0.24s; }
+.is-active .hero-line:nth-child(4) { transition-delay: 0.36s; }
+.is-active .kenburns {
+  animation: kenburns 7s ease-out both;
+}
+
+.animate-bump { animation: bump 0.5s var(--ease-out-soft); }
+.animate-heart { animation: heart-pop 0.45s var(--ease-out-soft); }
+.animate-float { animation: float-y 6s ease-in-out infinite; }
+
+/* Underline that draws in from the left on hover. */
+.link-draw {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+  transition: background-size 0.35s var(--ease-out-soft), color 0.2s;
+}
+.link-draw:hover,
+.link-draw:focus-visible {
+  background-size: 100% 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html.reveal-ready [data-reveal],
+  .hero-line {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .font-display {
@@ -50,13 +243,31 @@ body {
 }
 
 .btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50;
+  @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold tracking-wide text-white shadow-[0_8px_20px_-10px_rgba(112,45,59,0.7)] transition duration-300 hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-[0_14px_28px_-12px_rgba(112,45,59,0.8)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0;
 }
 .btn-outline {
-  @apply inline-flex items-center justify-center gap-2 rounded-full border border-brand-600 px-5 py-2.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-50 disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-full border border-brand-600 px-6 py-3 text-sm font-semibold tracking-wide text-brand-700 transition duration-300 hover:-translate-y-0.5 hover:bg-brand-600 hover:text-white active:translate-y-0 disabled:opacity-50;
 }
 .btn-light {
-  @apply inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-cream;
+  @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-cream px-6 py-3 text-sm font-semibold tracking-wide text-brand-800 transition duration-300 hover:-translate-y-0.5 hover:bg-white active:translate-y-0;
+}
+.btn-ghost-light {
+  @apply inline-flex items-center justify-center gap-2 rounded-full border border-cream/40 px-6 py-3 text-sm font-semibold tracking-wide text-cream transition duration-300 hover:border-gold-light hover:text-gold-light;
+}
+/* A soft sheen sweeps across solid buttons on hover. */
+.btn::after,
+.btn-light::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  pointer-events: none;
+}
+.btn:hover::after,
+.btn-light:hover::after {
+  animation: shine 0.9s var(--ease-out-soft);
 }
 .btn-danger {
   @apply inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50;
@@ -68,8 +279,8 @@ body {
   @apply mb-1 block text-sm font-medium text-ink;
 }
 .card {
-  @apply rounded-2xl border border-stone-200 bg-white;
+  @apply rounded-2xl border border-sand bg-white/80;
 }
 .eyebrow {
-  @apply text-xs font-semibold tracking-[0.18em] text-muted uppercase;
+  @apply text-[11px] font-semibold tracking-[0.28em] text-brand-500 uppercase;
 }

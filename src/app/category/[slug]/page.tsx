@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Mandala } from "@/components/motion/mandala";
 import { notFound } from "next/navigation";
 import { Filters } from "@/components/filters";
 import { ProductGrid } from "@/components/product-card";
@@ -54,14 +55,19 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
         <span className="text-ink">{category.name}</span>
       </nav>
 
-      <div className="mb-6 flex items-center gap-5 rounded-3xl bg-sand p-5 sm:p-7">
-        <div className="hidden h-24 w-24 shrink-0 overflow-hidden rounded-2xl sm:block">
-          <ProductImage src={category.image_url} alt="" className="h-full w-full" />
+      <div className="relative mb-8 flex min-h-44 items-center gap-6 overflow-hidden rounded-[2rem] bg-brand-700 p-6 text-cream sm:p-10">
+        <div aria-hidden className="pattern-jaali absolute inset-0 opacity-20 [mask-image:linear-gradient(90deg,transparent,black_60%)]" />
+        <div aria-hidden className="absolute -top-40 -right-24 w-[460px] text-gold/25"><Mandala className="w-full animate-spin-slow" /></div>
+        <div className="relative z-10 flex-1">
+          <p className="text-[11px] font-semibold tracking-[0.32em] text-gold-light uppercase">
+            {parent ? parent.name : "The collection"}
+          </p>
+          <h1 className="mt-2 animate-[fade-up_.7s_var(--ease-out-soft)_both] font-display text-4xl sm:text-5xl">{category.name}</h1>
+          {category.description && <p className="mt-2 max-w-xl animate-[fade-up_.7s_.1s_var(--ease-out-soft)_both] text-cream/80">{category.description}</p>}
+          <p className="mt-3 text-sm text-gold-light">{products.length} {products.length === 1 ? "piece" : "pieces"}</p>
         </div>
-        <div>
-          <h1 className="font-display text-3xl sm:text-4xl">{category.name}</h1>
-          {category.description && <p className="mt-1 text-muted">{category.description}</p>}
-          <p className="mt-1 text-sm text-muted">{products.length} {products.length === 1 ? "product" : "products"}</p>
+        <div className="relative z-10 hidden aspect-[3/4] w-28 shrink-0 overflow-hidden arch ring-1 ring-gold/50 sm:block lg:w-32">
+          <ProductImage src={category.image_url} alt="" className="h-full w-full animate-[kenburns_6s_ease-out_both]" />
         </div>
       </div>
 
@@ -69,7 +75,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
         <div className="no-scrollbar mb-6 flex gap-2 overflow-x-auto">
           <Link
             href={`/category/${chipParent.slug}`}
-            className={`shrink-0 rounded-full border px-4 py-1.5 text-sm ${chipParent.id === category.id ? "border-brand-600 bg-brand-600 text-white" : "border-stone-300 bg-white hover:border-brand-500"}`}
+            className={`shrink-0 rounded-full border px-4 py-1.5 text-sm transition duration-300 ${chipParent.id === category.id ? "border-brand-600 bg-brand-600 text-white" : "border-sand bg-white/70 hover:-translate-y-0.5 hover:border-brand-500"}`}
           >
             All {chipParent.name}
           </Link>
@@ -77,7 +83,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
             <Link
               key={c.id}
               href={`/category/${c.slug}`}
-              className={`shrink-0 rounded-full border px-4 py-1.5 text-sm ${c.id === category.id ? "border-brand-600 bg-brand-600 text-white" : "border-stone-300 bg-white hover:border-brand-500"}`}
+              className={`shrink-0 rounded-full border px-4 py-1.5 text-sm transition duration-300 ${c.id === category.id ? "border-brand-600 bg-brand-600 text-white" : "border-sand bg-white/70 hover:-translate-y-0.5 hover:border-brand-500"}`}
             >
               {c.name}
             </Link>

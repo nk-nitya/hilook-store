@@ -3,110 +3,165 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { HeroSlide } from "@/lib/hero";
+import { AccentTitle, plainTitle } from "./accent-title";
 import { ChevronLeft, ChevronRight } from "./icons";
+import { Mandala } from "./motion/mandala";
 
-/** Full-width slideshow under the navbar. Swipe, arrows, dots, or it moves every 6 seconds. */
+const INTERVAL = 6500;
+
+/**
+ * Full-width hero under the navbar. Slides cross-fade; the active slide's
+ * text rises in line by line and its picture slowly settles (Ken Burns).
+ * Swipe, arrows, the numbered bars, or it moves on by itself.
+ */
 export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
-  const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const touchX = useRef<number | null>(null);
+  const n = slides.length;
 
-  const goTo = useCallback((i: number) => {
-    const el = track.current;
-    if (!el) return;
-    const n = el.children.length;
-    const next = ((i % n) + n) % n;
-    el.scrollTo({ left: next * el.clientWidth, behavior: "smooth" });
-  }, []);
+  const goTo = useCallback((i: number) => setIndex(((i % n) + n) % n), [n]);
 
-  // Keep the dots in sync when the shopper swipes.
   useEffect(() => {
-    const el = track.current;
-    if (!el) return;
-    const onScroll = () => setIndex(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
-    el.addEventListener("scroll", onScroll, { passive: true });
-    return () => el.removeEventListener("scroll", onScroll);
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read the user's motion setting once after mount
+    setReduced(mq.matches);
   }, []);
 
   useEffect(() => {
-    if (paused || slides.length < 2) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setInterval(() => goTo(index + 1), 6000);
-    return () => clearInterval(t);
-  }, [index, paused, goTo, slides.length]);
+    if (paused || reduced || n < 2) return;
+    const t = setTimeout(() => goTo(index + 1), INTERVAL);
+    return () => clearTimeout(t);
+  }, [index, paused, reduced, goTo, n]);
 
   return (
     <section
       aria-roledescription="carousel"
       aria-label="Featured collections"
-      className="relative"
+      className="relative overflow-hidden"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
+      onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+      onTouchEnd={(e) => {
+        if (touchX.current === null) return;
+        const dx = e.changedTouches[0].clientX - touchX.current;
+        if (Math.abs(dx) > 40) goTo(index + (dx < 0 ? 1 : -1));
+        touchX.current = null;
+      }}
     >
-      <div ref={track} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto">
-        {slides.map((s, i) => (
-          <div
-            key={s.title}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${i + 1} of ${slides.length}: ${s.eyebrow}`}
-            className="w-full shrink-0 snap-start"
-            style={{ backgroundColor: s.bg }}
-          >
-            <div className={`mx-auto grid max-w-7xl items-center gap-6 px-6 py-10 sm:px-10 md:grid-cols-[1fr_1.1fr] md:py-14 lg:py-16 ${s.dark ? "text-cream" : "text-ink"}`}>
-              <div className="max-w-lg">
-                <p className={`text-xs font-semibold tracking-[0.22em] uppercase ${s.dark ? "text-gold-light" : "text-brand-600"}`}>{s.eyebrow}</p>
-                {i === 0 ? (
-                  <h1 className="mt-3 font-display text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">{s.title}</h1>
-                ) : (
-                  <h2 className="mt-3 font-display text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">{s.title}</h2>
-                )}
-                <p className={`mt-4 text-base sm:text-lg ${s.dark ? "text-cream/80" : "text-muted"}`}>{s.text}</p>
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <Link href={s.href} tabIndex={i === index ? 0 : -1} className={s.dark ? "btn-light" : "btn"}>{s.cta}</Link>
-                  <Link
-                    href="/search"
-                    tabIndex={i === index ? 0 : -1}
-                    className={`inline-flex items-center rounded-full border px-5 py-2.5 text-sm font-semibold transition ${s.dark ? "border-cream/40 hover:bg-white/10" : "border-ink/20 hover:bg-white/60"}`}
-                  >
-                    Browse all
-                  </Link>
+      {/* the grid cell stacks every slide on top of each other; the tallest sets the height */}
+      <div className="grid">
+        {slides.map((s, i) => {
+          const active = i === index;
+          const tone = s.dark ? "text-cream" : "text-ink";
+          return (
+            <div
+              key={s.title}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${n}: ${s.eyebrow}`}
+              aria-hidden={!active}
+              inert={!active}
+              className={`relative [grid-area:1/1] transition-opacity duration-1000 ease-out ${active ? "is-active z-10 opacity-100" : "z-0 opacity-0"}`}
+              style={{ backgroundColor: s.bg }}
+            >
+              {/* layered backdrop: soft glow, jaali lattice, slow-turning mandala */}
+              <div aria-hidden className="pointer-events-none absolute inset-0">
+                <div className={`absolute inset-0 ${s.dark ? "bg-[radial-gradient(ellipse_at_75%_40%,rgba(227,208,177,0.22),transparent_60%)]" : "bg-[radial-gradient(ellipse_at_75%_40%,rgba(255,255,255,0.7),transparent_60%)]"}`} />
+                <div className={`absolute inset-0 ${s.dark ? "pattern-jaali opacity-25" : "pattern-jaali-light opacity-90"} [mask-image:linear-gradient(90deg,transparent_15%,black_70%)]`} />
+                <div className={`absolute top-1/2 right-[-12%] w-[760px] max-w-none -translate-y-1/2 md:right-[2%] ${s.dark ? "text-gold/35" : "text-brand-600/15"}`}>
+                  <Mandala className="w-full animate-spin-slow" />
+                </div>
+                <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/10 to-transparent" />
+              </div>
+
+              <div className={`relative mx-auto grid max-w-7xl items-center gap-8 px-6 pt-12 pb-24 sm:px-10 md:min-h-[min(78vh,640px)] md:grid-cols-[1.05fr_1fr] md:py-16 ${tone}`}>
+                <div className="max-w-xl">
+                  <p className={`hero-line flex items-center gap-3 text-[11px] font-semibold tracking-[0.32em] uppercase ${s.dark ? "text-gold-light" : "text-brand-600"}`}>
+                    <span className={`h-px w-10 ${s.dark ? "bg-gold-light" : "bg-brand-600"}`} />
+                    {s.eyebrow}
+                  </p>
+                  {i === 0 ? (
+                    <h1 className="hero-line mt-5 font-display text-[2.75rem] leading-[1.02] sm:text-6xl lg:text-7xl"><AccentTitle text={s.title} /></h1>
+                  ) : (
+                    <h2 className="hero-line mt-5 font-display text-[2.75rem] leading-[1.02] sm:text-6xl lg:text-7xl"><AccentTitle text={s.title} /></h2>
+                  )}
+                  <p className={`hero-line mt-5 max-w-md text-base leading-relaxed sm:text-lg ${s.dark ? "text-cream/80" : "text-muted"}`}>{s.text}</p>
+                  <div className="hero-line mt-8 flex flex-wrap gap-3">
+                    <Link href={s.href} className={s.dark ? "btn-light" : "btn"}>{s.cta}</Link>
+                    <Link href="/search" className={s.dark ? "btn-ghost-light" : "btn-outline"}>Browse all</Link>
+                  </div>
+                </div>
+
+                {/* arched picture with a gold outline, plus a small floating round one */}
+                <div className="relative mx-auto w-[68%] max-w-[420px] md:w-full">
+                  <div className={`absolute -inset-3 arch border ${s.dark ? "border-gold/60" : "border-brand-600/30"} translate-x-3 -translate-y-1 sm:-inset-4 sm:translate-x-4`} />
+                  <div className="relative aspect-[4/5] overflow-hidden arch shadow-[0_30px_60px_-25px_rgba(0,0,0,0.55)]">
+                    <img
+                      src={s.images[0]}
+                      alt={plainTitle(s.title)}
+                      loading={i === 0 ? "eager" : "lazy"}
+                      fetchPriority={i === 0 ? "high" : "auto"}
+                      className="kenburns h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-white/10" />
+                  </div>
+                  <div className="animate-float absolute -bottom-6 -left-6 hidden aspect-square w-[34%] overflow-hidden rounded-full shadow-2xl ring-[6px] ring-cream/90 sm:block md:-left-12">
+                    <img src={s.images[1]} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  </div>
+                  <span className={`absolute top-8 -right-3 hidden rotate-3 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.2em] uppercase shadow-lg sm:block ${s.dark ? "bg-cream text-brand-700" : "bg-brand-600 text-cream"}`}>
+                    Handpicked
+                  </span>
                 </div>
               </div>
-              <div className="relative mx-auto hidden aspect-[5/4] w-full max-w-xl sm:block">
-                <img src={s.images[0]} alt="" loading={i === 0 ? "eager" : "lazy"} className="absolute top-0 left-[18%] w-[62%] rounded-3xl shadow-2xl ring-4 ring-white/70" />
-                <img src={s.images[1]} alt="" loading="lazy" className="absolute bottom-0 left-0 w-[40%] -rotate-6 rounded-3xl shadow-xl ring-4 ring-white/70" />
-                <img src={s.images[2]} alt="" loading="lazy" className="absolute right-0 bottom-[6%] w-[36%] rotate-6 rounded-3xl shadow-xl ring-4 ring-white/70" />
-              </div>
-              <img src={s.images[0]} alt="" className="mx-auto w-1/2 max-w-[220px] rounded-3xl shadow-xl sm:hidden" loading={i === 0 ? "eager" : "lazy"} />
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      {slides.length > 1 && (
-        <>
-          <button type="button" onClick={() => goTo(index - 1)} aria-label="Previous slide" className="absolute top-1/2 left-3 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-ink shadow-lg hover:bg-white md:grid">
-            <ChevronLeft />
-          </button>
-          <button type="button" onClick={() => goTo(index + 1)} aria-label="Next slide" className="absolute top-1/2 right-3 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-ink shadow-lg hover:bg-white md:grid">
-            <ChevronRight />
-          </button>
-          <div className="absolute inset-x-0 bottom-4 flex justify-center gap-2">
-            {slides.map((s, i) => (
-              <button
-                key={s.title}
-                type="button"
-                onClick={() => goTo(i)}
-                aria-label={`Go to slide ${i + 1}`}
-                aria-current={i === index}
-                className={`h-2 rounded-full transition-all ${i === index ? "w-7 bg-white" : "w-2 bg-white/50 hover:bg-white/80"} shadow`}
-              />
-            ))}
+      {n > 1 && (
+        <div className="absolute inset-x-0 bottom-5 z-20">
+          <div className={`mx-auto flex max-w-7xl items-center gap-4 px-6 sm:px-10 ${slides[index].dark ? "text-cream" : "text-ink"}`}>
+            <span className="font-serif text-lg tabular-nums italic">
+              {String(index + 1).padStart(2, "0")}<span className="opacity-50"> / {String(n).padStart(2, "0")}</span>
+            </span>
+            <div className="flex flex-1 gap-2 sm:max-w-xs">
+              {slides.map((s, i) => (
+                <button
+                  key={s.title}
+                  type="button"
+                  onClick={() => goTo(i)}
+                  aria-label={`Go to slide ${i + 1}`}
+                  aria-current={i === index}
+                  className="group relative h-6 flex-1"
+                >
+                  <span className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 overflow-hidden rounded-full bg-current/25">
+                    <span
+                      key={i === index ? `on-${index}` : "off"}
+                      className="absolute inset-y-0 left-0 bg-current"
+                      style={
+                        i === index
+                          ? { width: "100%", transformOrigin: "left", animation: paused || reduced ? "none" : `grow ${INTERVAL}ms linear both` }
+                          : { width: i < index ? "100%" : "0%" }
+                      }
+                    />
+                  </span>
+                </button>
+              ))}
+            </div>
+            <div className="ml-auto hidden gap-2 md:flex">
+              <button type="button" onClick={() => goTo(index - 1)} aria-label="Previous slide" className="grid h-11 w-11 place-items-center rounded-full border border-current/30 transition hover:scale-105 hover:bg-current/10">
+                <ChevronLeft />
+              </button>
+              <button type="button" onClick={() => goTo(index + 1)} aria-label="Next slide" className="grid h-11 w-11 place-items-center rounded-full border border-current/30 transition hover:scale-105 hover:bg-current/10">
+                <ChevronRight />
+              </button>
+            </div>
           </div>
-        </>
+        </div>
       )}
     </section>
   );

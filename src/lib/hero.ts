@@ -4,6 +4,7 @@
 
 export type HeroSlide = {
   eyebrow: string;
+  /** wrap one or two words in *stars* to set them in elegant italic */
   title: string;
   text: string;
   cta: string;
@@ -20,7 +21,7 @@ export type HeroSlide = {
 export const HERO_SLIDES: HeroSlide[] = [
   {
     eyebrow: "The Saree Edit",
-    title: "Drapes woven with tradition",
+    title: "Drapes woven with *tradition*",
     text: "Kanjivaram, Banarasi, handloom cotton and hand block prints, chosen for weddings, festivals and every day.",
     cta: "Shop sarees",
     href: "/category/sarees",
@@ -31,7 +32,7 @@ export const HERO_SLIDES: HeroSlide[] = [
   },
   {
     eyebrow: "Fashion Jewellery",
-    title: "Little details, big moments",
+    title: "Little details, *big moments*",
     text: "Jhumkas, kundan sets, bangles and statement rings to finish every look.",
     cta: "Shop jewellery",
     href: "/category/fashion-jewellery",
@@ -42,7 +43,7 @@ export const HERO_SLIDES: HeroSlide[] = [
   },
   {
     eyebrow: "Made by hand",
-    title: "Crochet, stitch by loving stitch",
+    title: "Crochet, stitch by *loving stitch*",
     text: "Throws, coasters, totes, toys and beanies, each one crocheted by hand.",
     cta: "Shop crochet",
     href: "/category/crochet",
@@ -53,7 +54,7 @@ export const HERO_SLIDES: HeroSlide[] = [
   },
   {
     eyebrow: "Home Furnishing",
-    title: "Make every corner feel like home",
+    title: "Make every corner feel like *home*",
     text: "Block-printed cushion covers, Jaipuri razais, bedsheets and table linen.",
     cta: "Shop home",
     href: "/category/home-furnishing",
@@ -64,7 +65,7 @@ export const HERO_SLIDES: HeroSlide[] = [
   },
   {
     eyebrow: "Purses & Handicrafts",
-    title: "Crafted to be carried and cherished",
+    title: "Crafted to be carried and *cherished*",
     text: "Potlis, clutches and handbags, plus brass, wood and folk art for gifting.",
     cta: "Explore handicrafts",
     href: "/category/handicrafts",

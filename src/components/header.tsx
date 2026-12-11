@@ -7,6 +7,7 @@ import { formatINR } from "@/lib/format";
 import { AccountMenu } from "./header/account-menu";
 import { CartIcon, WishlistIcon } from "./header/badges";
 import { CategoriesMenu } from "./header/categories-menu";
+import { HeaderShell } from "./header/header-shell";
 import { HomeLink } from "./header/home-link";
 import { MobileMenu } from "./header/mobile-menu";
 import { SearchBox } from "./header/search-box";
@@ -24,16 +25,24 @@ export async function Header() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-cream/95 backdrop-blur supports-[backdrop-filter]:bg-cream/85">
-      <div className="bg-brand-800 text-cream">
-        <p className="no-scrollbar mx-auto flex max-w-7xl justify-center gap-6 overflow-x-auto px-4 py-1.5 text-[11px] font-medium tracking-wide whitespace-nowrap sm:text-xs">
-          {notes.map((n, i) => (
-            <span key={n} className={i > 0 ? "hidden md:inline" : ""}>{n}</span>
+    <HeaderShell>
+      <div className="overflow-hidden bg-brand-800 text-cream">
+        {/* the notes glide by slowly; with reduced motion they simply sit still */}
+        <div className="flex w-max animate-marquee py-1.5 text-[11px] font-medium tracking-[0.14em] whitespace-nowrap uppercase hover:[animation-play-state:paused] sm:text-xs">
+          {[0, 1].map((copy) => (
+            <p key={copy} aria-hidden={copy === 1} className="flex shrink-0">
+              {[...notes, ...notes].map((n, i) => (
+                <span key={i} className="flex items-center gap-6 px-6">
+                  <span className="text-gold" aria-hidden>✦</span>
+                  {n}
+                </span>
+              ))}
+            </p>
           ))}
-        </p>
+        </div>
       </div>
 
-      <div className="relative border-b border-stone-200">
+      <div className="relative border-b border-sand">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 lg:gap-6">
           <MobileMenu tree={tree} account={account} />
           <HomeLink className="shrink-0 text-brand-600" aria-label="Hi-Look home">
@@ -41,9 +50,9 @@ export async function Header() {
           </HomeLink>
 
           <nav aria-label="Main" className="hidden items-center gap-1 text-[15px] font-medium lg:flex">
-            <HomeLink className="rounded-full px-3 py-2 hover:bg-sand hover:text-brand-700">Home</HomeLink>
+            <HomeLink className="px-3 py-2"><span className="link-draw pb-0.5 hover:text-brand-700">Home</span></HomeLink>
             <CategoriesMenu tree={tree} />
-            <Link href="/about" className="rounded-full px-3 py-2 hover:bg-sand hover:text-brand-700">About</Link>
+            <Link href="/about" className="px-3 py-2"><span className="link-draw pb-0.5 hover:text-brand-700">About</span></Link>
           </nav>
 
           <div className="hidden flex-1 md:block">
@@ -60,6 +69,6 @@ export async function Header() {
           <SearchBox />
         </div>
       </div>
-    </header>
+    </HeaderShell>
   );
 }

@@ -51,7 +51,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
   };
 
   return (
-    <div className="grid gap-8 md:grid-cols-2">
+    <div className="grid gap-10 md:grid-cols-2 lg:gap-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
@@ -68,7 +68,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           ))}
         </nav>
         <div>
-          <h1 className="font-display text-3xl">{product.name}</h1>
+          <h1 className="animate-[fade-up_.7s_var(--ease-out-soft)_both] font-display text-4xl leading-tight sm:text-5xl">{product.name}</h1>
           {product.sku && <p className="mt-1 text-xs tracking-wide text-muted">Product code: {product.sku}</p>}
         </div>
         <AddToCart product={product} />
@@ -78,7 +78,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         />
         <PincodeCheck weightGrams={product.weight_grams} />
         <div>
-          <h2 className="mb-1 font-semibold">Description</h2>
+          <h2 className="eyebrow mb-2">Description</h2>
           <p className="text-sm leading-relaxed whitespace-pre-line text-muted">{product.description}</p>
         </div>
         <ul className="space-y-1 text-sm text-muted">
