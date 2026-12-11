@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { signOut } from "@/app/login/actions";
 import type { CategoryNode } from "@/lib/types";
 import { ChevronDown, CloseIcon, MenuIcon } from "../icons";
-import { LogoInline } from "../logo";
+import { Logo3D } from "../logo";
 import { HomeLink } from "./home-link";
 
 /** Slide-in menu for phones and tablets. */
@@ -38,7 +38,7 @@ export function MobileMenu({ tree, account }: { tree: CategoryNode[]; account: {
           <button type="button" aria-label="Close menu" onClick={close} className="absolute inset-0 bg-ink/40" />
           <nav className="absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col overflow-y-auto bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-stone-200 px-5 py-3">
-              <span className="text-brand-600"><LogoInline /></span>
+              <Logo3D />
               <button type="button" onClick={close} aria-label="Close menu" className="grid h-10 w-10 place-items-center rounded-full hover:bg-sand">
                 <CloseIcon />
               </button>

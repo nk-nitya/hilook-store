@@ -3,7 +3,7 @@ import { getCategories } from "@/lib/catalog";
 import { buildCategoryTree } from "@/lib/category-tree";
 import { env } from "@/lib/env";
 import { MailIcon, PhoneIcon } from "./icons";
-import { LogoStacked } from "./logo";
+import { Logo3D } from "./logo";
 
 const care = [
   { href: "/policies/contact", label: "Customer support" },
@@ -38,7 +38,7 @@ export async function Footer() {
       <div className="relative mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Link href="/" className="inline-block text-cream" aria-label="Hi-Look home">
-            <LogoStacked />
+            <Logo3D tone="gold" size="lg" />
           </Link>
           <p className="mt-5 max-w-xs text-sm text-cream/75">
             Sarees, fashion jewellery, crochet, purses, handicrafts and home furnishing, handpicked with care and delivered across India.
@@ -52,7 +52,6 @@ export async function Footer() {
                 <a href={`tel:${phone.replace(/[^+\d]/g, "")}`} className={`inline-flex items-center gap-2 ${link}`}><PhoneIcon /> {phone}</a>
               </li>
             )}
-            <li className="text-cream/60">Monday to Saturday, 10 AM to 6 PM IST</li>
           </ul>
         </div>
 

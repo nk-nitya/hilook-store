@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { HeroSlide } from "@/lib/hero";
 import { AccentTitle, plainTitle } from "./accent-title";
 import { ChevronLeft, ChevronRight } from "./icons";
-import { HeroScene } from "./motion/hero-scene";
 import { Mandala } from "./motion/mandala";
 
 const INTERVAL = 6500;
@@ -119,8 +118,6 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
           );
         })}
       </div>
-
-      <HeroScene />
 
       {n > 1 && (
         <div className="absolute inset-x-0 bottom-5 z-20">
