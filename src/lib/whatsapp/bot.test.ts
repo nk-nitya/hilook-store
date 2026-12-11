@@ -23,7 +23,9 @@ function fakeStore(overrides: Partial<BotStore> = {}) {
     storeName: "Hi-Look",
     supportHours: "10 to 7",
     codEnabled: true,
-    listCategories: async () => [{ slug: "sarees", name: "Sarees" }],
+    listCategories: async (parent) =>
+      parent === "home-furnishing" ? [{ slug: "cushion-covers", name: "Cushion Covers" }]
+      : parent ? [] : [{ slug: "sarees", name: "Sarees" }, { slug: "home-furnishing", name: "Home Furnishing" }],
     listProducts: async (slug) => (slug === "sarees" ? [SAREE] : []),
     getProduct: async (id) => products.find((p) => p.id === id) ?? null,
     findByCode: async (code) => {
@@ -85,6 +87,8 @@ describe("WhatsApp bot", () => {
     const c = newContact();
     const cats = await handleInbound(c, say("menu:shop", true), store);
     expect(cats[0].kind === "list" && cats[0].rows[0].id).toBe("cat:sarees");
+    const subs = await handleInbound(c, say("cat:home-furnishing", true), store);
+    expect(subs[0].kind === "list" && subs[0].rows.map((r) => r.id)).toEqual(["catall:home-furnishing", "cat:cushion-covers"]);
     const prods = await handleInbound(c, say("cat:sarees", true), store);
     expect(prods[0].kind === "list" && prods[0].rows[0].id).toBe(`prod:${SAREE.id}`);
     const card = await handleInbound(c, say(`prod:${SAREE.id}`, true), store);

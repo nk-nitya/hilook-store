@@ -35,7 +35,7 @@ export default async function AdminWhatsAppPage() {
           The WhatsApp bot is not connected yet. Follow the &quot;WhatsApp chatbot&quot; steps in the README, then add the WHATSAPP_* settings in Vercel.
         </p>
       )}
-      {error && <p className="text-sm text-red-700">Run supabase/migrations/0002_whatsapp.sql in Supabase first. ({error.message})</p>}
+      {error && <p className="text-sm text-red-700">Run supabase/migrations/0003_whatsapp.sql in Supabase first. ({error.message})</p>}
       <div className="card divide-y divide-stone-200">
         {chats.length === 0 && <p className="p-4 text-sm text-muted">No WhatsApp messages yet.</p>}
         {chats.map((c) => (

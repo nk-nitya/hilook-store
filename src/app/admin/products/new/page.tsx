@@ -7,7 +7,7 @@ export default async function NewProductPage() {
   const categories = await getCategories();
   return (
     <div>
-      <h1 className="mb-4 font-serif text-3xl">Add product</h1>
+      <h1 className="mb-4 font-display text-3xl">Add product</h1>
       <ProductForm categories={categories} />
     </div>
   );

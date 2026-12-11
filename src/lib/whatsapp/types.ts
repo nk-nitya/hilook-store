@@ -93,7 +93,9 @@ export type BotStore = {
   storeName: string;
   supportHours: string;
   codEnabled: boolean;
-  listCategories(): Promise<{ slug: string; name: string }[]>;
+  /** Top-level categories, or the sub-categories of `parentSlug`. */
+  listCategories(parentSlug?: string): Promise<{ slug: string; name: string }[]>;
+  /** Active products in a category and all of its sub-categories. */
   listProducts(categorySlug: string): Promise<BotProduct[]>;
   getProduct(id: string): Promise<BotProduct | null>;
   findByCode(code: string): Promise<{ product: BotProduct; variantId: string | null } | null>;

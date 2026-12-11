@@ -1,29 +1,116 @@
 import Link from "next/link";
+import { getCategories } from "@/lib/catalog";
+import { buildCategoryTree } from "@/lib/category-tree";
 import { env } from "@/lib/env";
+import { MailIcon, PhoneIcon } from "./icons";
+import { LogoStacked } from "./logo";
 
-export function Footer() {
+const care = [
+  { href: "/policies/contact", label: "Customer support" },
+  { href: "/policies/shipping", label: "Shipping policy" },
+  { href: "/policies/refunds", label: "Returns and refunds" },
+  { href: "/faq", label: "FAQs" },
+  { href: "/account", label: "Track your order" },
+];
+const company = [
+  { href: "/about", label: "About us" },
+  { href: "/policies/terms", label: "Terms and conditions" },
+  { href: "/policies/privacy", label: "Privacy policy" },
+  { href: "/policies/contact", label: "Contact us" },
+];
+
+export async function Footer() {
+  const tree = buildCategoryTree(await getCategories());
+  const email = env.supportEmail();
+  const phone = env.supportPhone();
+  const heading = "mb-4 text-xs font-semibold tracking-[0.2em] text-gold-light uppercase";
+  const link = "text-cream/75 transition hover:text-white";
+
   return (
-    <footer className="mt-16 border-t border-stone-200 bg-white">
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm text-muted sm:grid-cols-3">
+    <footer className="mt-20 bg-brand-900 text-cream">
+      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <p className="font-serif text-lg text-brand-700">{env.storeName()}</p>
-          <p className="mt-2">Handpicked sarees, jewellery, home décor and handmade crafts, delivered across India.</p>
+          <Link href="/" className="inline-block text-cream" aria-label="Hi-Look home">
+            <LogoStacked />
+          </Link>
+          <p className="mt-5 max-w-xs text-sm text-cream/75">
+            Sarees, fashion jewellery, crochet, purses, handicrafts and home furnishing, handpicked with care and delivered across India.
+          </p>
+          <ul className="mt-5 space-y-2 text-sm">
+            <li>
+              <a href={`mailto:${email}`} className={`inline-flex items-center gap-2 ${link}`}><MailIcon /> {email}</a>
+            </li>
+            {phone && (
+              <li>
+                <a href={`tel:${phone.replace(/[^+\d]/g, "")}`} className={`inline-flex items-center gap-2 ${link}`}><PhoneIcon /> {phone}</a>
+              </li>
+            )}
+            <li className="text-cream/60">Monday to Saturday, 10 AM to 6 PM IST</li>
+          </ul>
         </div>
-        <div className="flex flex-col gap-1">
-          <p className="font-semibold text-ink">Help</p>
-          <Link href="/policies/shipping">Shipping policy</Link>
-          <Link href="/policies/refunds">Returns and refunds</Link>
-          <Link href="/policies/contact">Contact us</Link>
-        </div>
-        <div className="flex flex-col gap-1">
-          <p className="font-semibold text-ink">Legal</p>
-          <Link href="/policies/terms">Terms and conditions</Link>
-          <Link href="/policies/privacy">Privacy policy</Link>
+
+        <nav aria-label="Shop">
+          <p className={heading}>Shop</p>
+          <ul className="space-y-2.5 text-sm">
+            {tree.map((c) => (
+              <li key={c.id}><Link href={`/category/${c.slug}`} className={link}>{c.name}</Link></li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="Customer care">
+          <p className={heading}>Customer care</p>
+          <ul className="space-y-2.5 text-sm">
+            {care.map((l) => (
+              <li key={l.label}><Link href={l.href} className={link}>{l.label}</Link></li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="Company">
+          <p className={heading}>Company</p>
+          <ul className="space-y-2.5 text-sm">
+            {company.map((l) => (
+              <li key={l.label}><Link href={l.href} className={link}>{l.label}</Link></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+
+      <div className="border-t border-white/10">
+        <div className="mx-auto max-w-7xl space-y-5 px-6 py-10 text-sm leading-relaxed text-cream/65">
+          <div>
+            <h2 className="mb-2 font-semibold text-cream">About Hi-Look</h2>
+            <p>
+              Hi-Look Overseas began as an import-export business and has grown into a family of ventures connected by one vision:
+              quality, trust and progress. Our lifestyle collection celebrates traditional craftsmanship and the people behind it,
+              bringing together sarees, fashion jewellery, crochet creations, handicrafts, purses, accessories and home furnishing,
+              from timeless designs to everyday pieces. Our sister company, Hi-Look Elevators India Pvt. Ltd., has manufactured,
+              supplied and serviced elevators across India since 2016.
+            </p>
+          </div>
+          <div>
+            <h2 className="mb-2 font-semibold text-cream">Shop handcrafted products online</h2>
+            <p>
+              Discover Kanjivaram, Banarasi and handloom cotton sarees, oxidised and kundan jhumkas, bangles and necklace sets,
+              hand-crocheted throws and toys, zardozi potlis and clutches, brass diyas, wooden crafts and folk art, and block-printed
+              cushion covers, razais and bedsheets. Every order is packed with care, paid for securely through Razorpay with UPI,
+              cards or netbanking, and shipped with tracking to pincodes across India.
+            </p>
+          </div>
         </div>
       </div>
-      <p className="pb-6 text-center text-xs text-muted">
-        © {new Date().getFullYear()} {env.storeName()}. Secure payments by Razorpay.
-      </p>
+
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-5 text-xs text-cream/60 sm:flex-row">
+          <p>© {new Date().getFullYear()} Hi-Look Overseas. All rights reserved. Hi-Look and the HL logo are trademarks of Hi-Look Overseas.</p>
+          <p className="flex flex-wrap gap-2">
+            {["UPI", "Cards", "Netbanking", ...(env.codEnabled() ? ["Cash on delivery"] : [])].map((m) => (
+              <span key={m} className="rounded border border-white/20 px-2 py-0.5">{m}</span>
+            ))}
+          </p>
+        </div>
+      </div>
     </footer>
   );
 }

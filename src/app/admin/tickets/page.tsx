@@ -35,7 +35,7 @@ export default async function AdminTicketsPage({ searchParams }: PageProps<"/adm
           </Link>
         ))}
       </div>
-      {error && <p className="text-sm text-red-700">Run supabase/migrations/0002_whatsapp.sql in Supabase first. ({error.message})</p>}
+      {error && <p className="text-sm text-red-700">Run supabase/migrations/0003_whatsapp.sql in Supabase first. ({error.message})</p>}
       {tickets.length === 0 && !error && <p className="card p-4 text-sm text-muted">No tickets here.</p>}
       <div className="space-y-3">
         {tickets.map((t) => (

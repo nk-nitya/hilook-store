@@ -1,7 +1,7 @@
 -- =====================================================================
 -- WhatsApp chatbot: conversations, messages, support tickets and
 -- WhatsApp orders. Run this whole file once in Supabase:
--- SQL Editor -> New query -> paste -> Run. Safe to run after 0001_init.sql.
+-- SQL Editor -> New query -> paste -> Run. Safe to run after 0001 and 0002.
 -- =====================================================================
 
 -- Orders can now also come from WhatsApp. WhatsApp shoppers may skip email.

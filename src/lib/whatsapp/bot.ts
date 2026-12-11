@@ -214,6 +214,22 @@ async function trackOrder(contact: Contact, store: BotStore, raw: string): Promi
   return [{ kind: "buttons", body: lines.join("\n"), buttons: menuButton([{ id: "menu:ticket", title: "Ask a question" }]) }];
 }
 
+async function listProductsReply(store: BotStore, value: string): Promise<OutMessage[]> {
+  const products = await store.listProducts(value);
+  const url = `${store.siteUrl}/category/${value}`;
+  if (products.length === 0) return [{ kind: "buttons", body: `No products here yet. Please check again soon: ${url}`, buttons: menuButton([{ id: "menu:shop", title: "Other categories" }]) }];
+  return [{
+    kind: "list",
+    body: `Tap a product to see details and order.${products.length > 10 ? `\n\nSee all of them on our website: ${url}` : ""}`,
+    button: "Products",
+    rows: products.slice(0, 10).map((p) => ({
+      id: `prod:${p.id}`,
+      title: p.name,
+      description: `${formatINR(p.pricePaise)}${p.sku ? ` · Code ${p.sku}` : ""}${inStock(p) ? "" : " · Out of stock"}`,
+    })),
+  }];
+}
+
 async function showProduct(contact: Contact, store: BotStore, productId: string): Promise<OutMessage[]> {
   const product = await store.getProduct(productId);
   if (!product) return [text("Sorry, that product is no longer available."), mainMenu(contact, store, "Anything else we can help with?")];
@@ -257,20 +273,22 @@ async function handleReplyId(contact: Contact, store: BotStore, id: string, msg:
       }
       return [mainMenu(contact, store)];
     case "cat": {
-      const products = await store.listProducts(value);
-      const url = `${store.siteUrl}/category/${value}`;
-      if (products.length === 0) return [{ kind: "buttons", body: `No products here yet. Please check again soon: ${url}`, buttons: menuButton([{ id: "menu:shop", title: "Other categories" }]) }];
-      return [{
-        kind: "list",
-        body: `Tap a product to see details and order.${products.length > 10 ? `\n\nSee all of them on our website: ${url}` : ""}`,
-        button: "Products",
-        rows: products.slice(0, 10).map((p) => ({
-          id: `prod:${p.id}`,
-          title: p.name,
-          description: `${formatINR(p.pricePaise)}${p.sku ? ` · Code ${p.sku}` : ""}${inStock(p) ? "" : " · Out of stock"}`,
-        })),
-      }];
+      const subs = await store.listCategories(value);
+      if (subs.length > 0) {
+        return [{
+          kind: "list",
+          body: "Choose a type, or see everything in this category.",
+          button: "Categories",
+          rows: [
+            { id: `catall:${value}`, title: "See all" },
+            ...subs.slice(0, 9).map((c) => ({ id: `cat:${c.slug}`, title: c.name })),
+          ],
+        }];
+      }
+      return listProductsReply(store, value);
     }
+    case "catall":
+      return listProductsReply(store, value);
     case "prod":
       return showProduct(contact, store, value);
     case "buy": {

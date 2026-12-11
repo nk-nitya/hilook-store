@@ -25,7 +25,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
     <div className="space-y-6">
       <Link href="/admin/orders" className="text-sm text-brand-700 hover:underline">← Orders</Link>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-serif text-3xl">Order #{order.order_number}</h1>
+        <h1 className="font-display text-3xl">Order #{order.order_number}</h1>
         <StatusBadge status={order.status} />
       </div>
       <p className="text-sm text-muted">{order.email} · {order.phone}</p>

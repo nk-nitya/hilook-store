@@ -5,6 +5,18 @@ export type Category = {
   description: string | null;
   image_url: string | null;
   sort_order: number;
+  /** Set when this is a sub-category. Missing until migration 0002 is run. */
+  parent_id?: string | null;
+};
+
+export type CategoryNode = Category & { children: Category[] };
+
+export type WishlistItem = {
+  productId: string;
+  slug: string;
+  name: string;
+  image: string | null;
+  pricePaise: number;
 };
 
 export type ProductImage = {

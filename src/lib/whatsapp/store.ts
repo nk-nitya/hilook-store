@@ -47,6 +47,17 @@ function escapeLike(s: string) {
 export function createBotStore(): BotStore {
   const db = createAdminClient();
 
+  type CategoryRow = { id: string; slug: string; name: string; parent_id: string | null };
+  let categoriesCache: CategoryRow[] | null = null;
+  async function allCategories(): Promise<CategoryRow[]> {
+    if (!categoriesCache) {
+      // select("*") so this also works before the sub-category update (no parent_id yet).
+      const { data } = await db.from("categories").select("*").order("sort_order").order("name");
+      categoriesCache = ((data ?? []) as CategoryRow[]).map((c) => ({ id: c.id, slug: c.slug, name: c.name, parent_id: c.parent_id ?? null }));
+    }
+    return categoriesCache;
+  }
+
   async function getProduct(id: string): Promise<BotProduct | null> {
     if (!UUID.test(id)) return null;
     const { data } = await db.from("products").select(PRODUCT_FIELDS).eq("id", id).eq("is_active", true).maybeSingle<ProductRow>();
@@ -59,18 +70,27 @@ export function createBotStore(): BotStore {
     supportHours: env.whatsappSupportHours(),
     codEnabled: env.codEnabled(),
 
-    async listCategories() {
-      const { data } = await db.from("categories").select("slug, name").order("sort_order").order("name");
-      return data ?? [];
+    async listCategories(parentSlug) {
+      const all = await allCategories();
+      if (!parentSlug) {
+        const ids = new Set(all.map((c) => c.id));
+        return all.filter((c) => !c.parent_id || !ids.has(c.parent_id));
+      }
+      const parent = all.find((c) => c.slug === parentSlug);
+      return parent ? all.filter((c) => c.parent_id === parent.id) : [];
     },
 
     async listProducts(slug) {
-      const { data: cat } = await db.from("categories").select("id").eq("slug", slug).maybeSingle();
-      if (!cat) return [];
+      const all = await allCategories();
+      const root = all.find((c) => c.slug === slug);
+      if (!root) return [];
+      // The category and everything below it.
+      const ids = [root.id];
+      for (let i = 0; i < ids.length; i++) for (const c of all) if (c.parent_id === ids[i] && !ids.includes(c.id)) ids.push(c.id);
       const { data } = await db
         .from("products")
         .select(PRODUCT_FIELDS)
-        .eq("category_id", cat.id)
+        .in("category_id", ids)
         .eq("is_active", true)
         .order("is_featured", { ascending: false })
         .order("created_at", { ascending: false })
