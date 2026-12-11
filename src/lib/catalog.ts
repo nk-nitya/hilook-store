@@ -6,7 +6,8 @@ const CARD_FIELDS = "*, product_images(id, url, alt, sort_order)";
 
 export async function getCategories(): Promise<Category[]> {
   const supabase = await createClient();
-  const { data } = await supabase.from("categories").select("*").order("sort_order");
+  const { data, error } = await supabase.from("categories").select("*").order("sort_order");
+  if (error) console.error("getCategories", error.message);
   return (data ?? []) as Category[];
 }
 
