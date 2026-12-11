@@ -26,20 +26,15 @@ export async function Header() {
 
   return (
     <HeaderShell>
-      <div className="overflow-hidden bg-brand-800 text-cream">
-        {/* the notes glide by slowly; with reduced motion they simply sit still */}
-        <div className="flex w-max animate-marquee py-1.5 text-[11px] font-medium tracking-[0.14em] whitespace-nowrap uppercase hover:[animation-play-state:paused] sm:text-xs">
-          {[0, 1].map((copy) => (
-            <p key={copy} aria-hidden={copy === 1} className="flex shrink-0">
-              {[...notes, ...notes].map((n, i) => (
-                <span key={i} className="flex items-center gap-6 px-6">
-                  <span className="text-gold" aria-hidden>✦</span>
-                  {n}
-                </span>
-              ))}
-            </p>
+      <div className="bg-brand-800 text-cream">
+        <p className="mx-auto flex max-w-7xl items-center justify-center gap-5 px-4 py-1.5 text-[11px] font-medium tracking-[0.14em] whitespace-nowrap uppercase sm:text-xs">
+          {notes.map((n, i) => (
+            <span key={n} className={`items-center gap-5 ${i > 0 ? "hidden md:flex" : "flex"}`}>
+              {i > 0 && <span className="text-gold" aria-hidden>✦</span>}
+              {n}
+            </span>
           ))}
-        </div>
+        </p>
       </div>
 
       <div className="relative border-b border-sand">

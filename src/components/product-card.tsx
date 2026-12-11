@@ -14,7 +14,7 @@ export function ProductCard({ product }: { product: ProductWithImages }) {
   return (
     <div className="group relative">
       <Link href={`/product/${product.slug}`} className="block">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-sand shadow-[0_1px_0_rgba(112,45,59,0.06)] transition duration-500 ease-[var(--ease-out-soft)] group-hover:-translate-y-1 group-hover:shadow-[0_24px_40px_-22px_rgba(74,28,39,0.45)]">
+        <div data-tilt="6" className="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-sand shadow-[0_1px_0_rgba(112,45,59,0.06)] transition duration-500 ease-[var(--ease-out-soft)] group-hover:-translate-y-1 group-hover:shadow-[0_24px_40px_-22px_rgba(74,28,39,0.45)]">
           <ProductImage
             src={image?.url}
             alt={image?.alt ?? product.name}
@@ -23,6 +23,7 @@ export function ProductCard({ product }: { product: ProductWithImages }) {
           {hover && (
             <ProductImage src={hover.url} alt="" className="absolute inset-0 h-full w-full opacity-0 transition duration-[900ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.06] group-hover:opacity-100" />
           )}
+          <div className="tilt-glare" aria-hidden />
           {/* soft inner frame so photos and art both sit nicely in the card */}
           <div aria-hidden className="pointer-events-none absolute inset-0 rounded-[1.25rem] ring-1 ring-black/5 ring-inset" />
           {off > 0 && (
@@ -59,9 +60,9 @@ export function ProductGrid({ products }: { products: ProductWithImages[] }) {
   }
   return (
     <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
-      {products.map((p, i) => (
+      {products.map((p) => (
         // cards rise in a gentle left-to-right ripple
-        <div key={p.id} data-reveal style={{ "--d": `${(i % 4) * 90}ms` } as React.CSSProperties}>
+        <div key={p.id} data-reveal>
           <ProductCard product={p} />
         </div>
       ))}

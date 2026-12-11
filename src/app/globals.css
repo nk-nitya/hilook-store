@@ -24,7 +24,6 @@
   /* Instrument Serif is Instrument Sans' sister face, used only for italic accent words */
   --font-serif: var(--font-instrument-serif), "Iowan Old Style", Georgia, serif;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --animate-marquee: marquee 40s linear infinite;
   --animate-spin-slow: spin 90s linear infinite;
 }
 
@@ -100,9 +99,6 @@ body::before {
 
 /* ---------- Motion ---------- */
 
-@keyframes marquee {
-  to { transform: translateX(-50%); }
-}
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: none; }
@@ -135,6 +131,14 @@ body::before {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
 }
+@keyframes roll-in {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes roll-out {
+  from { transform: none; opacity: 1; }
+  to { transform: translateY(-100%); opacity: 0; }
+}
 @keyframes kenburns {
   from { transform: scale(1.08); }
   to { transform: scale(1); }
@@ -153,23 +157,89 @@ body::before {
   animation: page-in 0.5s var(--ease-out-soft) both;
 }
 
-/* Scroll reveal: elements with data-reveal fade up as they enter the screen.
-   The class on <html> is added by RevealObserver, so content still shows
-   when JavaScript is off. --d sets a stagger delay. */
-html.reveal-ready [data-reveal] {
+/* Scroll reveal (driven by GSAP in MotionRoot). The hidden starting state
+   applies only once JavaScript has added .reveal-ready, so content still
+   shows without it. --d is no longer needed: GSAP staggers each batch. */
+html.reveal-ready [data-reveal]:not(.is-in) {
   opacity: 0;
-  transform: translateY(28px);
-  transition:
-    opacity 0.9s var(--ease-out-soft),
-    transform 0.9s var(--ease-out-soft);
-  transition-delay: var(--d, 0ms);
+  transform: translateY(36px);
 }
-html.reveal-ready [data-reveal="zoom"] {
-  transform: scale(0.96);
+html.reveal-ready [data-reveal="zoom"]:not(.is-in) {
+  transform: scale(0.95);
 }
-html.reveal-ready [data-reveal].is-in {
-  opacity: 1;
-  transform: none;
+.word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0 0.06em 0.12em 0;
+  margin-bottom: -0.12em;
+}
+.word-inner {
+  display: inline-block;
+}
+html.reveal-ready [data-words]:not(.is-in) .word-inner {
+  transform: translateY(110%);
+}
+
+/* 3D tilt + glare on hover (pointer devices). MotionRoot sets the vars. */
+[data-tilt] {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s var(--ease-out-soft), box-shadow 0.6s var(--ease-out-soft);
+  will-change: transform;
+}
+[data-tilt]:hover {
+  transition-duration: 0.15s, 0.6s;
+}
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: calc(var(--glare, 0) * 0.9);
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 244, 225, 0.35), transparent 45%);
+  mix-blend-mode: soft-light;
+  transition: opacity 0.4s;
+}
+
+/* ---------- Opening animation ---------- */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--color-brand-800);
+  animation: preloader-out 0.9s 1.5s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+html.no-intro .preloader {
+  display: none;
+}
+.preloader-mark {
+  background: linear-gradient(110deg, #c5a477 20%, #f6e7c8 40%, #c5a477 60%) 0 0 / 250% 100%;
+  animation:
+    fade-up 0.8s var(--ease-out-soft) both,
+    gold-sweep 1.6s ease-in-out both;
+}
+.preloader-word {
+  animation: fade-up 0.8s 0.25s var(--ease-out-soft) both;
+}
+.preloader-line {
+  transform-origin: left;
+  animation: grow 1.2s 0.2s var(--ease-out-soft) both;
+}
+@keyframes preloader-out {
+  to { transform: translateY(-100%); visibility: hidden; }
+}
+@keyframes gold-sweep {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+.loading-mark {
+  background: linear-gradient(110deg, #a66b70 20%, #e3d0b1 45%, #a66b70 70%) 0 0 / 250% 100%;
+  animation: gold-sweep 1.4s ease-in-out infinite alternate, breathe 1.4s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  from { opacity: 0.55; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 /* Hero text: lines rise in one after another on the active slide. */
@@ -215,9 +285,13 @@ html.reveal-ready [data-reveal].is-in {
     scroll-behavior: auto !important;
   }
   html.reveal-ready [data-reveal],
+  html.reveal-ready [data-words] .word-inner,
   .hero-line {
-    opacity: 1;
-    transform: none;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .preloader {
+    display: none;
   }
 }
 

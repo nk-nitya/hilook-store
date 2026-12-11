@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AccentTitle } from "@/components/accent-title";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { HandIcon, ReturnIcon, ShieldIcon, TruckIcon } from "@/components/icons";
 import { Mandala } from "@/components/motion/mandala";
@@ -42,8 +43,6 @@ export default async function HomePage() {
     { icon: ReturnIcon, title: "Easy help", text: "Damaged item? We replace or refund" },
   ];
 
-  const ribbon = ["Sarees", "Fashion Jewellery", "Crochet", "Purses", "Handicrafts", "Home Furnishing", "Accessories"];
-
   return (
     <div className="space-y-24">
       {/* full width, right under the navbar */}
@@ -52,8 +51,8 @@ export default async function HomePage() {
       </div>
 
       <section className="-mt-12 grid grid-cols-2 gap-y-6 rounded-3xl border border-sand bg-white/70 px-4 py-6 shadow-[0_20px_50px_-30px_rgba(74,28,39,0.35)] backdrop-blur sm:px-8 lg:grid-cols-4 lg:divide-x lg:divide-sand">
-        {promises.map(({ icon: Icon, title, text }, i) => (
-          <div key={title} data-reveal style={{ "--d": `${i * 90}ms` } as React.CSSProperties} className="flex items-center gap-3 lg:justify-center lg:px-4">
+        {promises.map(({ icon: Icon, title, text }) => (
+          <div key={title} data-reveal className="flex items-center gap-3 lg:justify-center lg:px-4">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-gold/50 bg-cream text-brand-600"><Icon /></span>
             <span>
               <span className="block text-sm font-semibold">{title}</span>
@@ -64,44 +63,39 @@ export default async function HomePage() {
       </section>
 
       <section>
-        <SectionHeading center eyebrow="Explore the collection" title="Shop by *category*" />
-        <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-7">
-          {tree.map((c, i) => (
-            <Link
-              key={c.id}
-              href={`/category/${c.slug}`}
-              data-reveal
-              style={{ "--d": `${i * 70}ms` } as React.CSSProperties}
-              className="group w-[38%] shrink-0 snap-start text-center sm:w-auto"
-            >
-              <div className="relative">
-                <div className="absolute -inset-1.5 arch border border-gold/0 transition duration-500 group-hover:-inset-2.5 group-hover:border-gold" />
-                <div className="relative aspect-[3/4] overflow-hidden arch bg-sand shadow-[0_18px_30px_-22px_rgba(74,28,39,0.5)]">
-                  <ProductImage src={c.image_url} alt={c.name} className="h-full w-full transition duration-[900ms] ease-[var(--ease-out-soft)] group-hover:scale-110" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-brand-900/25 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
+        <SectionHeading eyebrow="Explore the collection" title="Shop by *category*" />
+        {/* bento grid: the first category gets the big tile */}
+        <div className="grid auto-rows-[170px] grid-cols-2 gap-3 sm:auto-rows-[200px] sm:gap-4 lg:auto-rows-[220px] lg:grid-cols-4">
+          {tree.map((c, i) => {
+            const big = i === 0;
+            const wide = tree.length === 7 && i >= 5;
+            return (
+              <Link
+                key={c.id}
+                href={`/category/${c.slug}`}
+                data-reveal
+                data-tilt
+                className={`tilt-card group relative overflow-hidden rounded-[1.5rem] bg-sand ${big ? "col-span-2 row-span-2" : ""} ${wide ? "lg:col-span-2" : ""}`}
+              >
+                <ProductImage src={c.image_url} alt="" className="absolute inset-0 h-full w-full transition duration-[1200ms] ease-[var(--ease-out-soft)] group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-brand-900/85 via-brand-900/15 to-transparent transition-opacity duration-500 group-hover:from-brand-900/95" />
+                <div className="tilt-glare" aria-hidden />
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-cream sm:p-5">
+                  <div>
+                    <p className={`font-display leading-tight ${big ? "text-3xl sm:text-4xl" : "text-lg sm:text-xl"}`}>{c.name}</p>
+                    {big && c.children.length > 0 && (
+                      <p className="mt-1 hidden text-sm text-cream/75 sm:block">{c.children.map((k) => k.name).join(" · ")}</p>
+                    )}
+                  </div>
+                  <span className="grid h-9 w-9 shrink-0 translate-x-1 place-items-center rounded-full bg-cream/15 text-cream opacity-80 backdrop-blur transition duration-500 group-hover:translate-x-0 group-hover:bg-cream group-hover:text-brand-700 group-hover:opacity-100" aria-hidden>
+                    →
+                  </span>
                 </div>
-              </div>
-              <p className="mt-4 text-sm font-semibold tracking-wide transition-colors group-hover:text-brand-700">{c.name}</p>
-            </Link>
-          ))}
+              </Link>
+            );
+          })}
         </div>
       </section>
-
-      {/* slow ribbon of category names in italic serif */}
-      <div aria-hidden className="mx-[calc(50%-50vw)] overflow-hidden border-y border-sand bg-sand/40 py-5">
-        <div className="flex w-max animate-marquee [animation-duration:55s]">
-          {[0, 1].map((copy) => (
-            <div key={copy} className="flex shrink-0">
-              {[...ribbon, ...ribbon].map((w, i) => (
-                <span key={i} className="flex items-center gap-8 px-8 font-serif text-3xl text-brand-700 italic sm:text-4xl">
-                  {w}
-                  <span className="font-sans text-base text-gold not-italic">✦</span>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
 
       {featured.length > 0 && (
         <section>
@@ -123,10 +117,10 @@ export default async function HomePage() {
             </span>
           </div>
           <div className="absolute top-6 right-6 bottom-6 w-[38%] sm:top-8 sm:right-8 sm:bottom-8 overflow-hidden arch ring-1 ring-gold/50">
-            <ProductImage src={purseCover} alt="" className="h-full w-full transition duration-[900ms] ease-[var(--ease-out-soft)] group-hover:scale-110" />
+            <div data-parallax="0.25" className="absolute -inset-y-[12%] inset-x-0"><ProductImage src={purseCover} alt="" className="h-full w-full transition duration-[900ms] ease-[var(--ease-out-soft)] group-hover:scale-110" /></div>
           </div>
         </Link>
-        <Link href="/category/accessories" data-reveal="zoom" style={{ "--d": "120ms" } as React.CSSProperties} className="group relative flex min-h-72 items-center overflow-hidden rounded-[2rem] bg-sand p-7 sm:p-10">
+        <Link href="/category/accessories" data-reveal="zoom" className="group relative flex min-h-72 items-center overflow-hidden rounded-[2rem] bg-sand p-7 sm:p-10">
           <div aria-hidden className="pattern-jaali-light absolute inset-0" />
           <div aria-hidden className="absolute -right-24 -bottom-24 w-80 text-brand-600/15"><Mandala className="w-full animate-spin-slow" /></div>
           <div className="relative z-10 max-w-[52%]">
@@ -138,7 +132,7 @@ export default async function HomePage() {
             </span>
           </div>
           <div className="absolute top-6 right-6 bottom-6 w-[38%] sm:top-8 sm:right-8 sm:bottom-8 overflow-hidden arch ring-1 ring-brand-600/20">
-            <ProductImage src={accessoryCover} alt="" className="h-full w-full transition duration-[900ms] ease-[var(--ease-out-soft)] group-hover:scale-110" />
+            <div data-parallax="0.25" className="absolute -inset-y-[12%] inset-x-0"><ProductImage src={accessoryCover} alt="" className="h-full w-full transition duration-[900ms] ease-[var(--ease-out-soft)] group-hover:scale-110" /></div>
           </div>
         </Link>
       </section>
@@ -148,13 +142,13 @@ export default async function HomePage() {
         <ProductGrid products={latest} />
       </section>
 
-      <section data-reveal="zoom" className="relative overflow-hidden rounded-[2rem] bg-brand-800 px-6 py-16 text-center text-cream sm:px-12 sm:py-20">
+      <section data-scrub-scale className="relative overflow-hidden rounded-[2rem] bg-brand-800 px-6 py-16 text-center text-cream sm:px-12 sm:py-20">
         <div aria-hidden className="pattern-jaali absolute inset-0 opacity-15" />
-        <div aria-hidden className="absolute top-1/2 left-1/2 w-[640px] -translate-x-1/2 -translate-y-1/2 text-gold/20"><Mandala className="w-full animate-spin-slow" /></div>
+        <div aria-hidden data-parallax="0.4" className="absolute top-1/2 left-1/2 w-[640px] -translate-x-1/2 -translate-y-1/2 text-gold/20"><Mandala className="w-full animate-spin-slow" /></div>
         <div className="relative">
           <p className="text-[11px] font-semibold tracking-[0.32em] text-gold-light uppercase">Our story</p>
-          <p className="mx-auto mt-5 max-w-3xl font-display text-3xl leading-tight sm:text-5xl">
-            Different ventures, one vision: <em className="accent text-gold-light">quality, trust and progress.</em>
+          <p data-words className="mx-auto mt-5 max-w-3xl font-display text-3xl leading-tight sm:text-5xl [&_em]:text-gold-light">
+            <AccentTitle split text="Different ventures, one vision: *quality, trust and progress.*" />
           </p>
           <div className="ornament mt-6" aria-hidden>✦</div>
           <p className="mx-auto mt-6 max-w-2xl leading-relaxed text-cream/80">

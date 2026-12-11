@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { formatINR } from "@/lib/format";
 import type { ProductFull } from "@/lib/types";
 import { useCart } from "./cart-provider";
+import { QuantityStepper } from "./quantity-stepper";
 
 export function AddToCart({ product }: { product: ProductFull }) {
   const { add } = useCart();
@@ -76,12 +77,8 @@ export function AddToCart({ product }: { product: ProductFull }) {
       {canBuy ? (
         <>
           <div className="flex items-center gap-3">
-            <label htmlFor="qty" className="text-sm">Quantity</label>
-            <select id="qty" value={qty} onChange={(e) => setQty(Number(e.target.value))} className="input w-20">
-              {Array.from({ length: Math.min(10, stock) }, (_, i) => i + 1).map((n) => (
-                <option key={n} value={n}>{n}</option>
-              ))}
-            </select>
+            <span className="text-sm">Quantity</span>
+            <QuantityStepper value={qty} onChange={setQty} max={Math.min(10, stock)} />
             {stock <= 5 && <span className="text-sm text-amber-700">Only {stock} left</span>}
           </div>
           <div className="flex flex-wrap gap-3">

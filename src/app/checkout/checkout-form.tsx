@@ -3,6 +3,7 @@ import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useCart } from "@/components/cart-provider";
+import { ProductImage } from "@/components/product-image";
 import { formatINR } from "@/lib/format";
 import { INDIAN_STATES } from "@/lib/states";
 
@@ -186,28 +187,31 @@ export function CheckoutForm({ email, initial, codEnabled }: { email: string; in
         </section>
       </div>
 
-      <aside className="card h-fit space-y-3 p-5 lg:mt-12">
-        <h2 className="font-semibold">Order summary</h2>
-        <ul className="space-y-1 text-sm">
+      <aside className="h-fit space-y-4 rounded-[1.75rem] border border-sand bg-white/80 p-6 shadow-[0_30px_60px_-40px_rgba(74,28,39,0.6)] lg:sticky lg:top-32 lg:mt-12">
+        <h2 className="font-display text-2xl">Order <em className="accent text-brand-600">summary</em></h2>
+        <ul className="space-y-3 text-sm">
           {lines.map((l) => (
-            <li key={`${l.productId}:${l.variantId}`} className="flex justify-between gap-2">
-              <span>
-                {l.name}
-                {l.variantName ? ` (${l.variantName})` : ""} × {l.quantity}
+            <li key={`${l.productId}:${l.variantId}`} className="flex items-center gap-3">
+              <span className="relative h-14 w-12 shrink-0 overflow-hidden rounded-lg bg-sand">
+                <ProductImage src={l.image} alt="" className="h-full w-full" />
               </span>
-              <span>{formatINR(l.pricePaise * l.quantity)}</span>
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-1">{l.name}</span>
+                <span className="text-xs text-muted">{l.variantName ? `${l.variantName} · ` : ""}Qty {l.quantity}</span>
+              </span>
+              <span className="font-medium">{formatINR(l.pricePaise * l.quantity)}</span>
             </li>
           ))}
         </ul>
-        <hr className="border-stone-200" />
+        <hr className="border-sand" />
         {quote ? (
           <dl className="space-y-1 text-sm">
             <Row label="Subtotal" value={formatINR(quote.subtotalPaise)} />
             <Row label="Shipping" value={quote.shippingPaise === 0 ? "Free" : formatINR(quote.shippingPaise)} />
             {quote.codFeePaise > 0 && <Row label="Cash on delivery fee" value={formatINR(quote.codFeePaise)} />}
-            <div className="flex justify-between pt-2 text-base font-semibold">
+            <div className="flex items-baseline justify-between border-t border-sand pt-3 font-semibold">
               <dt>Total</dt>
-              <dd>{formatINR(quote.totalPaise)}</dd>
+              <dd className="font-display text-3xl text-brand-800">{formatINR(quote.totalPaise)}</dd>
             </div>
             {quote.etdDays && <p className="text-xs text-muted">Estimated delivery in {quote.etdDays} days</p>}
             {!quote.serviceable && <p className="text-sm text-red-700">Sorry, we cannot deliver to this pincode yet.</p>}
@@ -220,7 +224,7 @@ export function CheckoutForm({ email, initial, codEnabled }: { email: string; in
         )}
         {error && <p className="rounded-lg bg-red-50 p-2 text-sm text-red-700">{error}</p>}
         <button
-          className="btn w-full"
+          className="btn w-full py-3.5 text-base"
           disabled={busy || !quote || !quote.serviceable || quote.problems.length > 0}
         >
           {busy ? "Please wait..." : method === "cod" ? "Place order" : `Pay ${quote ? formatINR(quote.totalPaise) : ""}`}

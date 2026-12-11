@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { HeroSlide } from "@/lib/hero";
 import { AccentTitle, plainTitle } from "./accent-title";
 import { ChevronLeft, ChevronRight } from "./icons";
+import { HeroScene } from "./motion/hero-scene";
 import { Mandala } from "./motion/mandala";
 
 const INTERVAL = 6500;
@@ -112,15 +113,14 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                   <div className="animate-float absolute -bottom-6 -left-6 hidden aspect-square w-[34%] overflow-hidden rounded-full shadow-2xl ring-[6px] ring-cream/90 sm:block md:-left-12">
                     <img src={s.images[1]} alt="" loading="lazy" className="h-full w-full object-cover" />
                   </div>
-                  <span className={`absolute top-8 -right-3 hidden rotate-3 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.2em] uppercase shadow-lg sm:block ${s.dark ? "bg-cream text-brand-700" : "bg-brand-600 text-cream"}`}>
-                    Handpicked
-                  </span>
                 </div>
               </div>
             </div>
           );
         })}
       </div>
+
+      <HeroScene />
 
       {n > 1 && (
         <div className="absolute inset-x-0 bottom-5 z-20">
