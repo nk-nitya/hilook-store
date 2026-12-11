@@ -132,6 +132,89 @@ export async function buildQuote(items: CartInput[], pincode: string, paymentMet
   };
 }
 
+export type NewOrderInput = {
+  quote: Quote;
+  paymentMethod: "razorpay" | "cod";
+  userId: string | null;
+  email: string | null;
+  phone: string;
+  address: {
+    shippingName: string;
+    addressLine1: string;
+    addressLine2?: string | null;
+    city: string;
+    state: string;
+    pincode: string;
+  };
+  source?: "website" | "whatsapp";
+  whatsappWaId?: string | null;
+};
+
+/** Saves an order and its items from a server-side quote. Returns null if it could not be saved. */
+export async function insertOrder(input: NewOrderInput): Promise<{ id: string; order_number: string } | null> {
+  const db = createAdminClient();
+  const { quote, address } = input;
+  const { data: order, error } = await db
+    .from("orders")
+    .insert({
+      user_id: input.userId,
+      email: input.email,
+      phone: input.phone,
+      status: "pending_payment",
+      payment_method: input.paymentMethod,
+      subtotal_paise: quote.subtotalPaise,
+      shipping_paise: quote.shippingPaise,
+      cod_fee_paise: quote.codFeePaise,
+      total_paise: quote.totalPaise,
+      shipping_name: address.shippingName,
+      address_line1: address.addressLine1,
+      address_line2: address.addressLine2 || null,
+      city: address.city,
+      state: address.state,
+      pincode: address.pincode,
+      ...(input.source === "whatsapp" ? { source: "whatsapp", whatsapp_wa_id: input.whatsappWaId ?? null } : {}),
+    })
+    .select("id, order_number")
+    .single();
+  if (error || !order) {
+    console.error("order insert failed", error);
+    return null;
+  }
+
+  const { error: itemsError } = await db.from("order_items").insert(
+    quote.lines.map((l) => ({
+      order_id: order.id,
+      product_id: l.productId,
+      variant_id: l.variantId,
+      name: l.name,
+      variant_name: l.variantName,
+      sku: l.sku,
+      unit_price_paise: l.unitPricePaise,
+      quantity: l.quantity,
+      weight_grams: l.weightGrams,
+    })),
+  );
+  if (itemsError) {
+    console.error("order items insert failed", itemsError);
+    await db.from("orders").delete().eq("id", order.id);
+    return null;
+  }
+  return order;
+}
+
+/** Confirms a cash-on-delivery order: takes the stock and books the shipment. */
+export async function confirmCodOrder(orderId: string): Promise<boolean> {
+  const db = createAdminClient();
+  const { data: stockOk } = await db.rpc("commit_order_stock", { p_order_id: orderId });
+  if (stockOk !== true) {
+    await db.from("orders").update({ status: "cancelled", admin_note: "Out of stock at checkout" }).eq("id", orderId);
+    return false;
+  }
+  await db.from("orders").update({ status: "cod_confirmed" }).eq("id", orderId);
+  await createShipmentForOrder(orderId);
+  return true;
+}
+
 /** Sends a confirmed order to Shiprocket and saves the shipment ids. Safe to call twice. */
 export async function createShipmentForOrder(orderId: string): Promise<{ ok: boolean; message: string }> {
   if (!env.shiprocketEnabled()) return { ok: false, message: "Shiprocket is not set up yet." };

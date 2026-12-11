@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { env } from "@/lib/env";
 import { isSameOrigin, jsonError } from "@/lib/http";
-import { buildQuote, createShipmentForOrder } from "@/lib/orders";
+import { buildQuote, confirmCodOrder, insertOrder } from "@/lib/orders";
 import { createRazorpayOrder } from "@/lib/razorpay";
 import { rateLimit } from "@/lib/rate-limit";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
@@ -31,63 +31,22 @@ export async function POST(request: Request) {
   if (quote.lines.length === 0) return jsonError("Your cart is empty.");
   if (!quote.serviceable) return jsonError("Sorry, we cannot deliver to this pincode yet.");
 
+  const order = await insertOrder({
+    quote,
+    paymentMethod,
+    userId: user.id,
+    email: user.email,
+    phone: address.phone,
+    address,
+  });
+  if (!order) return jsonError("Could not create your order. Please try again.", 500);
+
   const db = createAdminClient();
-  const { data: order, error } = await db
-    .from("orders")
-    .insert({
-      user_id: user.id,
-      email: user.email,
-      phone: address.phone,
-      status: "pending_payment",
-      payment_method: paymentMethod,
-      subtotal_paise: quote.subtotalPaise,
-      shipping_paise: quote.shippingPaise,
-      cod_fee_paise: quote.codFeePaise,
-      total_paise: quote.totalPaise,
-      shipping_name: address.shippingName,
-      address_line1: address.addressLine1,
-      address_line2: address.addressLine2 || null,
-      city: address.city,
-      state: address.state,
-      pincode: address.pincode,
-    })
-    .select("id, order_number")
-    .single();
-  if (error || !order) {
-    console.error("order insert failed", error);
-    return jsonError("Could not create your order. Please try again.", 500);
-  }
-
-  const { error: itemsError } = await db.from("order_items").insert(
-    quote.lines.map((l) => ({
-      order_id: order.id,
-      product_id: l.productId,
-      variant_id: l.variantId,
-      name: l.name,
-      variant_name: l.variantName,
-      sku: l.sku,
-      unit_price_paise: l.unitPricePaise,
-      quantity: l.quantity,
-      weight_grams: l.weightGrams,
-    })),
-  );
-  if (itemsError) {
-    console.error("order items insert failed", itemsError);
-    await db.from("orders").delete().eq("id", order.id);
-    return jsonError("Could not create your order. Please try again.", 500);
-  }
-
   // Save name and phone on the profile for next time.
   await db.from("profiles").update({ full_name: address.shippingName, phone: address.phone }).eq("id", user.id);
 
   if (paymentMethod === "cod") {
-    const { data: stockOk } = await db.rpc("commit_order_stock", { p_order_id: order.id });
-    if (stockOk !== true) {
-      await db.from("orders").update({ status: "cancelled", admin_note: "Out of stock at checkout" }).eq("id", order.id);
-      return jsonError("Sorry, an item just went out of stock.", 409);
-    }
-    await db.from("orders").update({ status: "cod_confirmed" }).eq("id", order.id);
-    await createShipmentForOrder(order.id);
+    if (!(await confirmCodOrder(order.id))) return jsonError("Sorry, an item just went out of stock.", 409);
     return NextResponse.json({ orderId: order.id, mode: "cod" });
   }
 

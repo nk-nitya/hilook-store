@@ -99,7 +99,7 @@ export async function createShipment(order: Order, items: OrderItem[]) {
     billing_pincode: order.pincode,
     billing_state: order.state,
     billing_country: "India",
-    billing_email: order.email,
+    billing_email: order.email ?? "",
     billing_phone: order.phone,
     shipping_is_billing: true,
     order_items: items.map((i) => ({

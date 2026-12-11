@@ -55,7 +55,7 @@ export type Order = {
   id: string;
   order_number: string;
   user_id: string | null;
-  email: string;
+  email: string | null;
   phone: string;
   status: string;
   payment_method: "razorpay" | "cod";
@@ -76,6 +76,10 @@ export type Order = {
   awb_code: string | null;
   courier_name: string | null;
   admin_note: string | null;
+  source?: "website" | "whatsapp";
+  whatsapp_wa_id?: string | null;
+  razorpay_payment_link_id?: string | null;
+  razorpay_payment_link_url?: string | null;
   created_at: string;
   updated_at: string;
 };

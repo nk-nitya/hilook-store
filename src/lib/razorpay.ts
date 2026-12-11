@@ -51,3 +51,45 @@ export function verifyWebhookSignature(rawBody: string, signature: string | null
     .digest("hex");
   return safeEqualHex(expected, signature);
 }
+
+/**
+ * Creates a Razorpay Payment Link (used for WhatsApp orders, where there is
+ * no checkout page). Razorpay sends `payment_link.paid` to our webhook.
+ */
+export async function createPaymentLink(input: {
+  amountPaise: number;
+  referenceId: string;
+  description: string;
+  customer: { name: string; contact: string; email?: string | null };
+  notes: Record<string, string>;
+  expiresInSeconds?: number;
+}): Promise<{ id: string; short_url: string }> {
+  const auth = Buffer.from(`${env.razorpayKeyId()}:${env.razorpayKeySecret()}`).toString("base64");
+  const res = await fetch("https://api.razorpay.com/v1/payment_links", {
+    method: "POST",
+    headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      amount: input.amountPaise,
+      currency: "INR",
+      accept_partial: false,
+      reference_id: input.referenceId,
+      description: input.description.slice(0, 2048),
+      customer: {
+        name: input.customer.name,
+        contact: input.customer.contact,
+        ...(input.customer.email ? { email: input.customer.email } : {}),
+      },
+      // We send the link on WhatsApp ourselves.
+      notify: { sms: false, email: false },
+      reminder_enable: false,
+      expire_by: Math.floor(Date.now() / 1000) + (input.expiresInSeconds ?? 24 * 60 * 60),
+      notes: input.notes,
+    }),
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Razorpay payment link failed (${res.status}): ${text.slice(0, 300)}`);
+  }
+  return res.json();
+}

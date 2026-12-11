@@ -91,7 +91,7 @@ Webhooks let Razorpay tell the shop about a payment even if the customer closes 
 1. In Razorpay (Test Mode), go to **Account & Settings → Webhooks → Add New Webhook**.
 2. **Webhook URL:** `https://hilookoverseas.com/api/webhooks/razorpay` (until your domain is connected, use your `vercel.app` address instead, and update it later).
 3. **Secret:** the same value you used for `RAZORPAY_WEBHOOK_SECRET`.
-4. **Active events:** tick `payment.captured`, `payment.failed` and `order.paid`. Click **Create Webhook**.
+4. **Active events:** tick `payment.captured`, `payment.failed`, `order.paid` and `payment_link.paid` (the last one is for WhatsApp orders). Click **Create Webhook**.
 5. Place a test order on your site. In the Razorpay window, pay with UPI ID `success@razorpay`, or use a test card from [Razorpay's test card list](https://razorpay.com/docs/payments/payments/test-card-details/). No real money is charged in test mode.
 6. Check `/admin/orders`. The order shows as **Paid**, and stock went down.
 
@@ -139,6 +139,38 @@ Now checkout shows the real courier charge for the customer's pincode (still fre
 3. In Vercel, replace `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` with the live values, then **Redeploy**.
 4. Hide or delete the sample products in `/admin/products`, and add your own. You are open for business.
 
+### Step 9. WhatsApp chatbot (optional), about 45 minutes
+
+Customers can message your shop on WhatsApp to browse categories, order with a product code (paying with a Razorpay link or cash on delivery), track an order, raise a support ticket or talk to you. Chats show up in `/admin/whatsapp` and tickets in `/admin/tickets`.
+
+**Cost:** Meta charges no monthly fee. Replies to customers are free for the first 1,000 a month per number and about ₹0.12 each after that. Messages you start yourself more than 24 hours after the customer last wrote need a paid "template" and are not used by this bot.
+
+**You need:** a phone number for the shop that can receive an SMS or call, and that is **not** registered on WhatsApp or the WhatsApp Business app. (If it is, delete that WhatsApp account first in the app: Settings → Account → Delete account.) A new SIM is simplest.
+
+1. **Run the database update.** In Supabase, open **SQL Editor → New query**, paste all of [`supabase/migrations/0002_whatsapp.sql`](supabase/migrations/0002_whatsapp.sql) and click **Run**. It is safe to run twice.
+2. **Create a Meta business portfolio** at [business.facebook.com](https://business.facebook.com) with your company name, Hi-Look Overseas.
+3. **Create a Meta app.** Go to [developers.facebook.com](https://developers.facebook.com) → **My Apps → Create App**. Choose the use case **Connect with customers through WhatsApp**, and link it to your business portfolio.
+4. **Add your number.** In the app, open **WhatsApp → API Setup**. Click **Add phone number**, type the display name (for example "Hi-Look Overseas"), choose a category (Shopping and retail), and verify the number with the code Meta sends. Then pick your number in the **From** list and copy its **Phone number ID** (a long number, not the phone number itself).
+5. **Add a payment method** in **WhatsApp Manager → Billing / Payment methods**, so you can go past the free messages.
+6. **Get a permanent access token.**
+   1. Go to **Business settings → Users → System users → Add**. Name it "hilook-bot" with the **Admin** role.
+   2. Click **Assign assets**: give it **Full control** of your app and your WhatsApp account.
+   3. Click **Generate new token**, pick your app, set expiry to **Never**, and tick `whatsapp_business_messaging` and `whatsapp_business_management`. Copy the token right away; Meta shows it only once.
+7. **Copy the app secret** from **App settings → Basic → App secret → Show**.
+8. **Add these in Vercel** (Project → Settings → Environment Variables), then **Redeploy**:
+   - `WHATSAPP_ACCESS_TOKEN`: the token from step 6
+   - `WHATSAPP_PHONE_NUMBER_ID`: from step 4
+   - `WHATSAPP_APP_SECRET`: from step 7
+   - `WHATSAPP_VERIFY_TOKEN`: any long password you make up, such as `hilook-` plus random letters
+   - `NEXT_PUBLIC_WHATSAPP_NUMBER`: your shop number with 91 in front, digits only (for example `919876543210`). This shows the green chat button on the site.
+   - Optional: `WHATSAPP_SUPPORT_HOURS`, such as `Mon to Sat, 10 AM to 7 PM`
+9. **Connect the webhook.** In the Meta app, open **WhatsApp → Configuration → Webhook → Edit**. Callback URL: `https://hilookoverseas.com/api/webhooks/whatsapp` (or your `vercel.app` address). Verify token: the same `WHATSAPP_VERIFY_TOKEN`. Click **Verify and save**. Then under **Webhook fields**, click **Manage** and **Subscribe** to `messages`.
+10. **Publish the app.** In the app dashboard, add your privacy policy URL `https://hilookoverseas.com/policies/privacy` under **App settings → Basic**, then switch **App mode** to **Live**.
+11. **Check Razorpay** has `payment_link.paid` ticked in its webhook (Step 5).
+12. **Test it.** From your personal WhatsApp, send "Hi" to the shop number. You should get the menu. Try ordering with a product code (the SKU shown on product pages), and check `/admin/whatsapp`. In Razorpay test mode, pay the link with UPI ID `success@razorpay`.
+
+**Business verification** (Business settings → Security centre → Start verification, with GST or company papers) is not needed to start. It raises how many customers you can message a day and is needed for a green tick later.
+
 ---
 
 ## Everyday use
@@ -149,12 +181,14 @@ Now checkout shows the real courier charge for the customer's pincode (still fre
 - **Orders:** `/admin/orders` shows orders to ship first. Open one to create the shipment, assign a courier, change the status or add a private note. A ⚠️ means the order needs your attention, for example a payment amount that did not match.
 - **Refunds:** refund in the Razorpay dashboard, then set the order status to **Refunded**.
 - **Categories:** `/admin/categories` to add, rename, reorder or delete.
+- **WhatsApp:** `/admin/whatsapp` lists chats, with **Needs reply** at the top. Open one to reply. Replying pauses the bot for that customer; click **Hand back to bot** when you're done, or the customer can type MENU. WhatsApp only allows free-form replies within 24 hours of the customer's last message.
+- **Tickets:** `/admin/tickets`. Set each one to In progress or Resolved, and use **Open chat** to answer on WhatsApp.
 
 ## Good to know
 
 - Free plan limits are generous for a new shop: Supabase gives 500 MB of database and 1 GB of photo storage. Photos are shrunk to about 100 to 300 KB each, so that is several thousand photos. A free Supabase project pauses after 7 days with no visits at all. Any visitor activity keeps it awake.
 - Stock goes down when a payment succeeds or a cash-on-delivery order is placed. If two people pay for the last item at the same moment, the second order is marked ⚠️ so you can refund it.
-- Customers must log in (with an email code) to check out, so every order has a verified email and shows in their order history.
+- Website customers must log in (with an email code) to check out, so every website order has a verified email and shows in their order history. WhatsApp orders are linked to the customer's WhatsApp number instead, and email is optional.
 
 ## For developers
 
@@ -164,10 +198,11 @@ Next.js 16 (App Router, TypeScript), Tailwind CSS 4, Supabase (Postgres, Auth, S
 npm install
 cp .env.example .env.local   # fill in values
 npm run dev                  # http://localhost:3000
-npm run lint && npm run build
+npm run lint && npm test && npm run build
 ```
 
-- `src/app`: pages (storefront, `/account`, `/admin`) and API routes (`/api/checkout/*`, `/api/webhooks/razorpay`, `/api/pincode`)
+- `src/app`: pages (storefront, `/account`, `/admin`) and API routes (`/api/checkout/*`, `/api/webhooks/razorpay`, `/api/webhooks/whatsapp`, `/api/pincode`)
+- `src/lib/whatsapp`: WhatsApp Cloud API client, webhook parsing, and the bot (`bot.ts`, pure logic behind a `BotStore` interface; `store.ts` is the Supabase/Razorpay implementation). WhatsApp orders use Razorpay Payment Links and are marked paid on `payment_link.paid`.
 - `src/lib/orders.ts`: server-side pricing, shipping quote, `markOrderPaid` (idempotent, shared by checkout verify and webhook)
 - `src/lib/razorpay.ts`, `src/lib/shiprocket.ts`: API clients
 - `src/proxy.ts`: session refresh and login redirect for private pages
