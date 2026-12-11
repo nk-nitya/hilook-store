@@ -85,8 +85,7 @@ export async function Footer() {
               Hi-Look Overseas began as an import-export business and has grown into a family of ventures connected by one vision:
               quality, trust and progress. Our lifestyle collection celebrates traditional craftsmanship and the people behind it,
               bringing together sarees, fashion jewellery, crochet creations, handicrafts, purses, accessories and home furnishing,
-              from timeless designs to everyday pieces. Our sister company, Hi-Look Elevators India Pvt. Ltd., has manufactured,
-              supplied and serviced elevators across India since 2016.
+              from timeless designs to everyday pieces.
             </p>
           </div>
           <div>

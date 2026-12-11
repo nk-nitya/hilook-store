@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Filters } from "@/components/filters";
 import { ProductGrid } from "@/components/product-card";
 import { ProductImage } from "@/components/product-image";
-import { getCategories, listProducts } from "@/lib/catalog";
+import { getCategories, listProducts, withCovers } from "@/lib/catalog";
 import { categoryAndChildrenIds } from "@/lib/category-tree";
 import { num, str } from "@/lib/params";
 
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/category/[slug]">
 export default async function CategoryPage({ params, searchParams }: PageProps<"/category/[slug]">) {
   const { slug } = await params;
   const sp = await searchParams;
-  const categories = await getCategories();
+  const categories = await withCovers(await getCategories());
   const category = categories.find((c) => c.slug === slug);
   if (!category) notFound();
 

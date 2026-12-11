@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getUser, isAdmin } from "@/lib/auth";
-import { getCategories } from "@/lib/catalog";
+import { getCategories, withCovers } from "@/lib/catalog";
 import { buildCategoryTree } from "@/lib/category-tree";
 import { env } from "@/lib/env";
 import { formatINR } from "@/lib/format";
@@ -15,7 +15,7 @@ import { LogoInline } from "./logo";
 export async function Header() {
   const [categories, user] = await Promise.all([getCategories(), getUser()]);
   const admin = user ? await isAdmin() : false;
-  const tree = buildCategoryTree(categories);
+  const tree = buildCategoryTree(await withCovers(categories));
   const account = user ? { email: user.email ?? "", admin } : null;
   const notes = [
     `Free shipping on orders above ${formatINR(env.freeShippingAbovePaise())}`,
