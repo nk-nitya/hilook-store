@@ -11,7 +11,7 @@ export default function CartPage() {
   if (lines.length === 0) {
     return (
       <div className="py-16 text-center">
-        <h1 className="font-serif text-3xl">Your cart is empty</h1>
+        <h1 className="font-display text-3xl">Your cart is empty</h1>
         <Link href="/" className="btn mt-6">Continue shopping</Link>
       </div>
     );
@@ -20,7 +20,7 @@ export default function CartPage() {
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
       <div>
-        <h1 className="mb-4 font-serif text-3xl">Your cart</h1>
+        <h1 className="mb-4 font-display text-3xl">Your cart</h1>
         <ul className="divide-y divide-stone-200 card">
           {lines.map((l) => (
             <li key={`${l.productId}:${l.variantId}`} className="flex gap-4 p-4">

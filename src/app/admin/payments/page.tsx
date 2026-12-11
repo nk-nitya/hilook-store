@@ -18,7 +18,7 @@ export default async function PaymentsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="font-serif text-3xl">Payments</h1>
+      <h1 className="font-display text-3xl">Payments</h1>
       <p className="text-sm text-muted">
         Online payments from Razorpay. Settlements to your bank and refunds are in the{" "}
         <a href="https://dashboard.razorpay.com" target="_blank" rel="noopener noreferrer" className="text-brand-700 underline">Razorpay dashboard</a>.

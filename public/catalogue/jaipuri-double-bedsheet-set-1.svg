@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+<defs>
+<radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#f6f7f3"/><stop offset="1" stop-color="#eef0ea"/></radialGradient>
+<radialGradient id="floor" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d58a"/><stop offset=".5" stop-color="#c9a24a"/><stop offset="1" stop-color="#9a7429"/></linearGradient>
+<linearGradient id="soft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+<pattern id="sheet" width="80" height="80" patternUnits="userSpaceOnUse">
+<rect width="80" height="80" fill="#f4ecdc"/>
+<g transform="translate(40 40)">
+<ellipse rx="5.6000000000000005" ry="13.600000000000001" cy="-13.600000000000001" fill="#2c6a5a" transform="rotate(0)"/><ellipse rx="5.6000000000000005" ry="13.600000000000001" cy="-13.600000000000001" fill="#2c6a5a" transform="rotate(60)"/><ellipse rx="5.6000000000000005" ry="13.600000000000001" cy="-13.600000000000001" fill="#2c6a5a" transform="rotate(120)"/><ellipse rx="5.6000000000000005" ry="13.600000000000001" cy="-13.600000000000001" fill="#2c6a5a" transform="rotate(180)"/><ellipse rx="5.6000000000000005" ry="13.600000000000001" cy="-13.600000000000001" fill="#2c6a5a" transform="rotate(240)"/><ellipse rx="5.6000000000000005" ry="13.600000000000001" cy="-13.600000000000001" fill="#2c6a5a" transform="rotate(300)"/>
+<circle r="5.6000000000000005" fill="#c9485b"/></g>
+<g fill="#2c6a5a" opacity=".8"><circle cx="0" cy="0" r="3.2"/><circle cx="80" cy="0" r="3.2"/><circle cx="0" cy="80" r="3.2"/><circle cx="80" cy="80" r="3.2"/></g></pattern><pattern id="pillow" width="80" height="80" patternUnits="userSpaceOnUse">
+<rect width="80" height="80" fill="#f4ecdc"/>
+<g transform="translate(40 40)">
+<ellipse rx="5.6000000000000005" ry="13.600000000000001" cy="-13.600000000000001" fill="#2c6a5a" transform="rotate(0)"/><ellipse rx="5.6000000000000005" ry="13.600000000000001" cy="-13.600000000000001" fill="#2c6a5a" transform="rotate(60)"/><ellipse rx="5.6000000000000005" ry="13.600000000000001" cy="-13.600000000000001" fill="#2c6a5a" transform="rotate(120)"/><ellipse rx="5.6000000000000005" ry="13.600000000000001" cy="-13.600000000000001" fill="#2c6a5a" transform="rotate(180)"/><ellipse rx="5.6000000000000005" ry="13.600000000000001" cy="-13.600000000000001" fill="#2c6a5a" transform="rotate(240)"/><ellipse rx="5.6000000000000005" ry="13.600000000000001" cy="-13.600000000000001" fill="#2c6a5a" transform="rotate(300)"/>
+<circle r="5.6000000000000005" fill="#c9485b"/></g>
+<g fill="#2c6a5a" opacity=".8"><circle cx="0" cy="0" r="3.2"/><circle cx="80" cy="0" r="3.2"/><circle cx="0" cy="80" r="3.2"/><circle cx="80" cy="80" r="3.2"/></g></pattern>
+</defs>
+<rect width="800" height="800" fill="url(#bg)"/>
+<ellipse cx="400" cy="650" rx="300" ry="42" fill="url(#floor)"/>
+<rect x="164" y="442" width="472" height="20" rx="6" fill="#b9b3a7"/><rect x="166" y="428" width="468" height="20" rx="6" fill="#cdc6b9"/><rect x="168" y="414" width="464" height="20" rx="6" fill="#e0d9ca"/>
+<rect x="170" y="170" width="460" height="250" rx="12" fill="url(#sheet)"/>
+<rect x="170" y="170" width="460" height="46" rx="12" fill="#aba59a"/>
+<rect x="170" y="216" width="460" height="6" fill="#c9a24a" opacity=".7"/>
+<rect x="170" y="170" width="460" height="250" rx="12" fill="url(#soft)"/>
+<path d="M140 470 Q260 455 380 470 Q395 540 380 610 Q260 625 140 610 Q125 540 140 470Z" fill="url(#pillow)"/>
+<path d="M140 470 Q260 455 380 470 Q395 540 380 610 Q260 625 140 610 Q125 540 140 470Z" fill="url(#soft)" stroke="#b7b1a5" stroke-width="3"/><path d="M420 470 Q540 455 660 470 Q675 540 660 610 Q540 625 420 610 Q405 540 420 470Z" fill="url(#pillow)"/>
+<path d="M420 470 Q540 455 660 470 Q675 540 660 610 Q540 625 420 610 Q405 540 420 470Z" fill="url(#soft)" stroke="#b7b1a5" stroke-width="3"/>
+</svg>

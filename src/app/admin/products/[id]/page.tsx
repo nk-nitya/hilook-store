@@ -22,7 +22,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
   product.product_variants.sort((a, b) => a.sort_order - b.sort_order);
   return (
     <div>
-      <h1 className="mb-4 font-serif text-3xl">Edit product</h1>
+      <h1 className="mb-4 font-display text-3xl">Edit product</h1>
       {sp.saved && <p className="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">Product saved.</p>}
       <ProductForm key={product.updated_at} product={product} categories={categories} />
     </div>

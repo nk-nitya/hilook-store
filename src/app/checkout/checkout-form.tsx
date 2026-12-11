@@ -139,7 +139,7 @@ export function CheckoutForm({ email, initial, codEnabled }: { email: string; in
     <form onSubmit={placeOrder} className="grid gap-8 lg:grid-cols-[1fr_340px]">
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" />
       <div className="space-y-6">
-        <h1 className="font-serif text-3xl">Checkout</h1>
+        <h1 className="font-display text-3xl">Checkout</h1>
         <section className="card grid gap-4 p-5 sm:grid-cols-2">
           <h2 className="font-semibold sm:col-span-2">Delivery address</h2>
           <p className="text-sm text-muted sm:col-span-2">Order updates will be sent to {email}</p>

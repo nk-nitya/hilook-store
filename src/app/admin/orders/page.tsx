@@ -31,7 +31,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
 
   return (
     <div className="space-y-4">
-      <h1 className="font-serif text-3xl">Orders</h1>
+      <h1 className="font-display text-3xl">Orders</h1>
       <div className="flex flex-wrap gap-2">
         {tabs.map((t) => (
           <Link
