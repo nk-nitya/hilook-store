@@ -31,4 +31,12 @@ export const env = {
   freeShippingAbovePaise: () => rupeesToPaise(process.env.FREE_SHIPPING_ABOVE, 999),
   codEnabled: () => (process.env.ENABLE_COD ?? "true").toLowerCase() === "true",
   codFeePaise: () => rupeesToPaise(process.env.COD_FEE, 49),
+  // WhatsApp Cloud API (Meta). The bot stays off until the token and number id are set.
+  whatsappEnabled: () => Boolean(process.env.WHATSAPP_ACCESS_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID),
+  whatsappToken: () => required("WHATSAPP_ACCESS_TOKEN", process.env.WHATSAPP_ACCESS_TOKEN),
+  whatsappPhoneNumberId: () => required("WHATSAPP_PHONE_NUMBER_ID", process.env.WHATSAPP_PHONE_NUMBER_ID),
+  whatsappAppSecret: () => required("WHATSAPP_APP_SECRET", process.env.WHATSAPP_APP_SECRET),
+  whatsappVerifyToken: () => required("WHATSAPP_VERIFY_TOKEN", process.env.WHATSAPP_VERIFY_TOKEN),
+  whatsappGraphVersion: () => process.env.WHATSAPP_GRAPH_VERSION || "v25.0",
+  whatsappSupportHours: () => process.env.WHATSAPP_SUPPORT_HOURS || "Mon to Sat, 10 AM to 7 PM",
 };
