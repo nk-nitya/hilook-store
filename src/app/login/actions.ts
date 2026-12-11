@@ -4,7 +4,13 @@ import { rateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { emailSchema, otpSchema } from "@/lib/validation";
 
-export type LoginState = { step: "email" | "code"; email?: string; error?: string; next?: string };
+export type LoginState = {
+  step: "email" | "code";
+  email?: string;
+  error?: string;
+  notice?: string;
+  next?: string;
+};
 
 function safeNext(next: unknown): string {
   const n = typeof next === "string" ? next : "";
@@ -24,10 +30,24 @@ async function sendCode(_prev: LoginState, form: FormData): Promise<LoginState> 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
   if (error) {
-    console.error("signInWithOtp", error.message);
-    return { step: "email", error: "Could not send the code. Please try again in a few minutes.", next };
+    console.error("signInWithOtp", error.code, error.status, error.message);
+    return { step: "email", error: sendErrorMessage(error.code, error.status), next };
   }
   return { step: "code", email, next };
+}
+
+/** Turns Supabase's reason into a message a shopper can act on. */
+function sendErrorMessage(code: string | undefined, status: number | undefined): string {
+  if (code === "email_address_not_authorized") {
+    // Supabase's built-in mailer only sends to the project's own team.
+    // Custom SMTP (Brevo) must be set up before customers can log in.
+    return "We could not email this address yet. Please contact us, or try again later.";
+  }
+  if (code === "over_email_send_rate_limit" || code === "over_request_rate_limit" || status === 429) {
+    return "Too many codes were sent just now. Please wait a minute and try again.";
+  }
+  if (code === "email_address_invalid") return "This email address cannot receive mail. Please check it.";
+  return "Could not send the code. Please try again in a few minutes.";
 }
 
 async function verifyCode(prev: LoginState, form: FormData): Promise<LoginState> {
@@ -49,7 +69,13 @@ async function verifyCode(prev: LoginState, form: FormData): Promise<LoginState>
 
 /** One action for both steps: send the code, then check it. */
 export async function login(prev: LoginState, form: FormData): Promise<LoginState> {
-  if (form.get("intent") === "reset") return { step: "email", next: prev.next };
+  const intent = form.get("intent");
+  if (intent === "reset") return { step: "email", next: prev.next };
+  if (intent === "resend") {
+    const sent = await sendCode(prev, form);
+    // Stay on the code screen and say so, unless sending failed.
+    return sent.step === "code" ? { ...sent, error: undefined, notice: "We sent a new code." } : sent;
+  }
   return form.has("token") ? verifyCode(prev, form) : sendCode(prev, form);
 }
 

@@ -38,10 +38,16 @@ export function LoginForm({ next }: { next: string }) {
         />
       </label>
       {state.error && <p className="text-sm text-red-700">{state.error}</p>}
+      {state.notice && !state.error && <p className="text-sm text-green-700">{state.notice}</p>}
       <button className="btn w-full" disabled={pending}>{pending ? "Checking..." : "Log in"}</button>
-      <button name="intent" value="reset" formNoValidate className="w-full text-sm text-brand-700 hover:underline">
-        Use a different email
-      </button>
+      <div className="flex justify-between text-sm">
+        <button name="intent" value="resend" formNoValidate disabled={pending} className="text-brand-700 hover:underline">
+          Send a new code
+        </button>
+        <button name="intent" value="reset" formNoValidate disabled={pending} className="text-brand-700 hover:underline">
+          Use a different email
+        </button>
+      </div>
     </form>
   );
 }
