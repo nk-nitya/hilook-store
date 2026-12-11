@@ -1,3 +1,5 @@
+import { normalizeSupabaseUrl } from "@/lib/supabase-url";
+
 function required(name: string, value: string | undefined): string {
   if (!value) {
     throw new Error(`Missing environment variable ${name}. See .env.example and README.md.`);
@@ -15,7 +17,7 @@ export const env = {
   storeName: () => process.env.NEXT_PUBLIC_STORE_NAME ?? "Hi-Look Overseas",
   supportEmail: () => process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@hilookoverseas.com",
   supportPhone: () => process.env.NEXT_PUBLIC_SUPPORT_PHONE ?? "",
-  supabaseUrl: () => required("NEXT_PUBLIC_SUPABASE_URL", process.env.NEXT_PUBLIC_SUPABASE_URL),
+  supabaseUrl: () => required("NEXT_PUBLIC_SUPABASE_URL", normalizeSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL)),
   supabasePublishableKey: () =>
     required("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
   supabaseSecretKey: () => required("SUPABASE_SECRET_KEY", process.env.SUPABASE_SECRET_KEY),

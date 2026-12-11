@@ -3,7 +3,7 @@ import { HeroCarousel } from "@/components/hero-carousel";
 import { HandIcon, ReturnIcon, ShieldIcon, TruckIcon } from "@/components/icons";
 import { ProductGrid } from "@/components/product-card";
 import { ProductImage } from "@/components/product-image";
-import { getCategories, listProducts } from "@/lib/catalog";
+import { getCategories, getCategoryPhotos, listProducts, withCovers } from "@/lib/catalog";
 import { buildCategoryTree } from "@/lib/category-tree";
 import { env } from "@/lib/env";
 import { formatINR } from "@/lib/format";
@@ -15,7 +15,15 @@ export default async function HomePage() {
     listProducts({ featured: true, limit: 8 }),
     listProducts({ limit: 8 }),
   ]);
-  const tree = buildCategoryTree(categories);
+  const tree = buildCategoryTree(await withCovers(categories));
+  // Slides use your own product photos when you have uploaded them.
+  const slides = await Promise.all(
+    HERO_SLIDES.map(async (s) => {
+      const photos = await getCategoryPhotos(categories, s.category, 3);
+      const images = [0, 1, 2].map((i) => photos[i] ?? s.images[i]) as [string, string, string];
+      return { ...s, images };
+    }),
+  );
 
   const promises = [
     { icon: HandIcon, title: "Handpicked", text: "Chosen from Indian artisans and makers" },
@@ -28,7 +36,7 @@ export default async function HomePage() {
     <div className="space-y-16">
       {/* full width, right under the navbar */}
       <div className="-mt-6 mx-[calc(50%-50vw)]">
-        <HeroCarousel slides={HERO_SLIDES} />
+        <HeroCarousel slides={slides} />
       </div>
 
       <section className="-mt-8 grid grid-cols-2 gap-3 rounded-2xl border border-stone-200 bg-white p-4 sm:p-6 lg:grid-cols-4">
@@ -74,7 +82,7 @@ export default async function HomePage() {
       )}
 
       <section className="grid gap-4 md:grid-cols-2">
-        <Link href="/category/purses" className="group relative flex min-h-64 items-end overflow-hidden rounded-3xl bg-[#f1dfd8] p-8">
+        <Link href="/category/purses" className="group relative flex min-h-64 items-end overflow-hidden rounded-3xl bg-sand p-8">
           <ProductImage src="/catalogue/zardozi-potli-bag-1.svg" alt="" className="absolute top-0 right-0 h-full w-1/2 transition duration-500 group-hover:scale-105" />
           <div className="relative max-w-[55%]">
             <p className="eyebrow text-brand-700">Festive picks</p>
@@ -82,7 +90,7 @@ export default async function HomePage() {
             <span className="mt-3 inline-block text-sm font-semibold text-brand-700 group-hover:underline">Shop purses →</span>
           </div>
         </Link>
-        <Link href="/category/accessories" className="group relative flex min-h-64 items-end overflow-hidden rounded-3xl bg-[#ece2d6] p-8">
+        <Link href="/category/accessories" className="group relative flex min-h-64 items-end overflow-hidden rounded-3xl bg-brand-100 p-8">
           <ProductImage src="/catalogue/kashmiri-embroidered-stole-2.svg" alt="" className="absolute top-0 right-0 h-full w-1/2 transition duration-500 group-hover:scale-105" />
           <div className="relative max-w-[55%]">
             <p className="eyebrow text-brand-700">Finishing touches</p>

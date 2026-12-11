@@ -21,7 +21,7 @@ export function LogoInline({ className = "" }: { className?: string }) {
       <Mask src={MARK} ratio="1201 / 1194" className="h-10 sm:h-11" />
       <span className="flex flex-col">
         <Mask src={WORD} ratio="1884 / 456" className="h-[18px] sm:h-5" />
-        <span className="mt-1 hidden text-[9px] font-semibold tracking-[0.32em] text-muted uppercase sm:block">Fashion &amp; Crafts</span>
+        <span className="mt-1 hidden text-[9px] font-semibold tracking-[0.55em] text-muted uppercase sm:block">Overseas</span>
       </span>
       <span className="sr-only">Hi-Look home</span>
     </span>

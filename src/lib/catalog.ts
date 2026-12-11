@@ -1,4 +1,6 @@
 import "server-only";
+import { cache } from "react";
+import { categoryAndChildrenIds } from "@/lib/category-tree";
 import { createClient } from "@/lib/supabase/server";
 import type { Category, ProductFull, ProductWithImages } from "@/lib/types";
 
@@ -70,4 +72,62 @@ export async function getProductBySlug(slug: string): Promise<ProductFull | null
 function sortImages<T extends ProductWithImages>(rows: T[]): T[] {
   for (const r of rows) r.product_images?.sort((a, b) => a.sort_order - b.sort_order);
   return rows;
+}
+
+/** Pictures drawn for the sample catalogue live here; uploaded photos do not. */
+export const isIllustration = (url: string | null | undefined) => !!url && url.startsWith("/catalogue/");
+
+type ImageRow = { category_id: string | null; url: string };
+
+/** First picture of every active product, featured and newest first. */
+const getProductCovers = cache(async (): Promise<ImageRow[]> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("products")
+    .select("category_id, product_images(url, sort_order)")
+    .eq("is_active", true)
+    .order("is_featured", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(500);
+  if (error) console.error("getProductCovers", error.message);
+  const rows = (data ?? []) as { category_id: string | null; product_images: { url: string; sort_order: number }[] }[];
+  return rows.flatMap((r) => {
+    const first = [...(r.product_images ?? [])].sort((a, b) => a.sort_order - b.sort_order)[0];
+    return first ? [{ category_id: r.category_id, url: first.url }] : [];
+  });
+});
+
+/**
+ * Picture for each category. Once you upload real product photos, they are
+ * used automatically instead of the sample illustrations. A picture you set
+ * yourself in Admin > Categories (one that is not a sample) always wins.
+ */
+export async function getCategoryCovers(categories: Category[]): Promise<Record<string, string | null>> {
+  const covers = await getProductCovers();
+  const out: Record<string, string | null> = {};
+  for (const c of categories) {
+    if (c.image_url && !isIllustration(c.image_url)) {
+      out[c.id] = c.image_url;
+      continue;
+    }
+    const ids = new Set(categoryAndChildrenIds(categories, c.id));
+    const photo = covers.find((r) => r.category_id && ids.has(r.category_id) && !isIllustration(r.url));
+    out[c.id] = photo?.url ?? c.image_url;
+  }
+  return out;
+}
+
+/** Up to `count` product pictures for a category, real photos first. */
+export async function getCategoryPhotos(categories: Category[], slug: string, count: number): Promise<string[]> {
+  const cat = categories.find((c) => c.slug === slug);
+  if (!cat) return [];
+  const ids = new Set(categoryAndChildrenIds(categories, cat.id));
+  const rows = (await getProductCovers()).filter((r) => r.category_id && ids.has(r.category_id));
+  return [...rows.filter((r) => !isIllustration(r.url)), ...rows.filter((r) => isIllustration(r.url))].slice(0, count).map((r) => r.url);
+}
+
+/** The same categories, with each picture swapped for its best cover. */
+export async function withCovers(categories: Category[]): Promise<Category[]> {
+  const covers = await getCategoryCovers(categories);
+  return categories.map((c) => ({ ...c, image_url: covers[c.id] ?? c.image_url }));
 }

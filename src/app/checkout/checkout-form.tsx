@@ -103,7 +103,7 @@ export function CheckoutForm({ email, initial, codEnabled }: { email: string; in
         name: rz.name,
         description: `Order ${json.orderNumber}`,
         prefill: rz.prefill,
-        theme: { color: "#9c3448" },
+        theme: { color: "#702d3b" },
         handler: async (r: RazorpayResponse) => {
           const v = await fetch("/api/checkout/verify", {
             method: "POST",
