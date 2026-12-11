@@ -1,9 +1,10 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatINR } from "@/lib/format";
 import type { ProductFull } from "@/lib/types";
 import { useCart } from "./cart-provider";
+import { QuantityStepper } from "./quantity-stepper";
 
 export function AddToCart({ product }: { product: ProductFull }) {
   const { add } = useCart();
@@ -11,7 +12,13 @@ export function AddToCart({ product }: { product: ProductFull }) {
   const variants = product.product_variants;
   const [variantId, setVariantId] = useState<string | null>(variants.find((v) => v.stock > 0)?.id ?? null);
   const [qty, setQty] = useState(1);
-  const [added, setAdded] = useState(false);
+  const [added, setAdded] = useState(0);
+  // the "Added" state settles back after a moment, so it can play again
+  useEffect(() => {
+    if (!added) return;
+    const t = setTimeout(() => setAdded(0), 2200);
+    return () => clearTimeout(t);
+  }, [added]);
 
   const variant = variants.find((v) => v.id === variantId) ?? null;
   const price = variant?.price_paise ?? product.price_paise;
@@ -29,7 +36,7 @@ export function AddToCart({ product }: { product: ProductFull }) {
       image: product.product_images[0]?.url ?? null,
       pricePaise: price,
     });
-    setAdded(true);
+    setAdded((n) => n + 1);
     if (goToCart) router.push("/cart");
   }
 
@@ -56,7 +63,7 @@ export function AddToCart({ product }: { product: ProductFull }) {
                   setVariantId(v.id);
                   setQty(1);
                 }}
-                className={`rounded-full border px-4 py-1.5 text-sm ${
+                className={`rounded-full border px-4 py-1.5 text-sm transition duration-200 hover:border-brand-500 ${
                   v.id === variantId ? "border-brand-600 bg-brand-50 text-brand-700" : "border-stone-300"
                 } disabled:opacity-40 disabled:line-through`}
               >
@@ -70,17 +77,27 @@ export function AddToCart({ product }: { product: ProductFull }) {
       {canBuy ? (
         <>
           <div className="flex items-center gap-3">
-            <label htmlFor="qty" className="text-sm">Quantity</label>
-            <select id="qty" value={qty} onChange={(e) => setQty(Number(e.target.value))} className="input w-20">
-              {Array.from({ length: Math.min(10, stock) }, (_, i) => i + 1).map((n) => (
-                <option key={n} value={n}>{n}</option>
-              ))}
-            </select>
+            <span className="text-sm">Quantity</span>
+            <QuantityStepper value={qty} onChange={setQty} max={Math.min(10, stock)} />
             {stock <= 5 && <span className="text-sm text-amber-700">Only {stock} left</span>}
           </div>
           <div className="flex flex-wrap gap-3">
-            <button type="button" className="btn-outline" onClick={() => addLine(false)}>
-              {added ? "Added ✓" : "Add to cart"}
+            <button
+              type="button"
+              className={`btn-outline min-w-36 ${added ? "border-emerald-700 bg-emerald-700 !text-white hover:bg-emerald-700" : ""}`}
+              onClick={() => addLine(false)}
+              aria-live="polite"
+            >
+              {added ? (
+                <span key={added} className="flex animate-[fade-up_.35s_var(--ease-out-soft)] items-center gap-1.5">
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="M5 12.5 10 17 19 7" pathLength={1} strokeDasharray={1} style={{ animation: "draw .45s .1s var(--ease-out-soft) both" }} />
+                  </svg>
+                  Added to cart
+                </span>
+              ) : (
+                "Add to cart"
+              )}
             </button>
             <button type="button" className="btn" onClick={() => addLine(true)}>Buy now</button>
           </div>

@@ -14,31 +14,38 @@ export function ProductCard({ product }: { product: ProductWithImages }) {
   return (
     <div className="group relative">
       <Link href={`/product/${product.slug}`} className="block">
-        <div className="relative aspect-square overflow-hidden rounded-2xl bg-sand">
+        <div data-spotlight className="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-sand shadow-[0_1px_0_rgba(112,45,59,0.06)] transition duration-500 ease-[var(--ease-out-soft)] group-hover:-translate-y-1 group-hover:shadow-[0_24px_40px_-22px_rgba(74,28,39,0.45)]">
           <ProductImage
             src={image?.url}
             alt={image?.alt ?? product.name}
-            className={`h-full w-full transition duration-500 group-hover:scale-105 ${hover ? "group-hover:opacity-0" : ""}`}
+            className={`h-full w-full transition duration-[900ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.06] ${hover ? "group-hover:opacity-0" : ""}`}
           />
           {hover && (
-            <ProductImage src={hover.url} alt="" className="absolute inset-0 h-full w-full opacity-0 transition duration-500 group-hover:scale-105 group-hover:opacity-100" />
+            <ProductImage src={hover.url} alt="" className="absolute inset-0 h-full w-full opacity-0 transition duration-[900ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.06] group-hover:opacity-100" />
           )}
+          <div className="tilt-glare" aria-hidden />
+          {/* soft inner frame so photos and art both sit nicely in the card */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 rounded-[1.25rem] ring-1 ring-black/5 ring-inset" />
           {off > 0 && (
-            <span className="absolute top-2 left-2 rounded-full bg-brand-600 px-2 py-0.5 text-xs font-semibold text-white">
+            <span className="absolute top-3 left-3 rounded-full bg-brand-600 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white">
               {off}% off
             </span>
           )}
           {product.stock <= 0 && (
-            <span className="absolute bottom-2 left-2 rounded-full bg-stone-800/80 px-2 py-0.5 text-xs text-white">Sold out</span>
+            <span className="absolute top-3 left-3 rounded-full bg-ink/80 px-2.5 py-1 text-[11px] text-white backdrop-blur">Sold out</span>
           )}
+          {/* "View details" slides up on hover (desktop) */}
+          <span className="absolute inset-x-3 bottom-3 hidden translate-y-3 rounded-full bg-cream/90 py-2.5 text-center text-xs font-semibold tracking-[0.18em] text-brand-700 uppercase opacity-0 shadow-lg backdrop-blur transition duration-500 ease-[var(--ease-out-soft)] group-hover:translate-y-0 group-hover:opacity-100 md:block">
+            View details
+          </span>
         </div>
-        <h3 className="mt-2.5 line-clamp-2 text-sm font-medium group-hover:text-brand-700">{product.name}</h3>
-        <p className="mt-0.5 text-sm">
-          <span className="font-semibold">{formatINR(product.price_paise)}</span>
-          {off > 0 && <span className="ml-2 text-xs text-muted line-through">{formatINR(product.mrp_paise!)}</span>}
+        <h3 className="mt-3 line-clamp-2 text-[15px] leading-snug font-medium transition-colors group-hover:text-brand-700">{product.name}</h3>
+        <p className="mt-1 flex items-baseline gap-2 text-sm">
+          <span className="font-semibold text-brand-800">{formatINR(product.price_paise)}</span>
+          {off > 0 && <span className="text-xs text-muted line-through">{formatINR(product.mrp_paise!)}</span>}
         </p>
       </Link>
-      <div className="absolute top-2 right-2">
+      <div className="absolute top-3 right-3">
         <WishlistButton
           item={{ productId: product.id, slug: product.slug, name: product.name, image: image?.url ?? null, pricePaise: product.price_paise }}
         />
@@ -52,9 +59,12 @@ export function ProductGrid({ products }: { products: ProductWithImages[] }) {
     return <p className="py-12 text-center text-muted">No products found.</p>;
   }
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
       {products.map((p) => (
-        <ProductCard key={p.id} product={p} />
+        // cards rise in a gentle left-to-right ripple
+        <div key={p.id} data-reveal>
+          <ProductCard product={p} />
+        </div>
       ))}
     </div>
   );

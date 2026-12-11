@@ -19,7 +19,7 @@ export function ProductImage({
       alt={alt}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
-      className={`object-cover ${className}`}
+      className={`object-cover ${src.startsWith("/catalogue/") ? "illustration" : ""} ${className}`}
     />
   );
 }

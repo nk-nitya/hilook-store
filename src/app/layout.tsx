@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans } from "next/font/google";
+import { Instrument_Sans, Instrument_Serif } from "next/font/google";
 import { CartProvider } from "@/components/cart-provider";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
+import { MotionRoot } from "@/components/motion/motion-root";
+import { Preloader, preloaderScript } from "@/components/motion/preloader";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import { WishlistProvider } from "@/components/wishlist-provider";
 import { env } from "@/lib/env";
@@ -12,6 +14,14 @@ const instrument = Instrument_Sans({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-instrument",
+});
+// Sister face of Instrument Sans, used only for italic accent words in headings.
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-instrument-serif",
 });
 
 export const metadata: Metadata = {
@@ -29,14 +39,19 @@ export const viewport: Viewport = { themeColor: "#702d3b" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${instrument.variable} h-full antialiased`}>
+    <html lang="en-IN" suppressHydrationWarning className={`${instrument.variable} ${instrumentSerif.variable} h-full antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: preloaderScript }} />
+      </head>
       <body className="flex min-h-full flex-col overflow-x-clip font-sans">
+        <Preloader />
         <CartProvider>
           <WishlistProvider>
             <Header />
             <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">{children}</main>
             <Footer />
             <WhatsAppButton />
+            <MotionRoot />
           </WishlistProvider>
         </CartProvider>
       </body>
