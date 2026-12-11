@@ -3,7 +3,6 @@
 // after about 1.6 seconds. Repeat visits and reduced-motion users skip it.
 
 const MARK = "/brand/hilook-mark.svg";
-const WORD = "/brand/hilook-wordmark.svg";
 
 /** Runs in <head> before paint: skip the preloader if it was already seen. */
 export const preloaderScript = `try{var d=document.documentElement;if(!d.dataset.intro){d.dataset.intro='1';if(sessionStorage.getItem('hl-intro')||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('no-intro')}else{sessionStorage.setItem('hl-intro','1')}}}catch(e){}`;
@@ -17,10 +16,9 @@ export function Preloader() {
           className="preloader-mark logo-mask block h-24 sm:h-28"
           style={{ maskImage: `url(${MARK})`, WebkitMaskImage: `url(${MARK})`, aspectRatio: "1201 / 1194" }}
         />
-        <span
-          className="preloader-word logo-mask mt-4 block h-6 text-cream"
-          style={{ maskImage: `url(${WORD})`, WebkitMaskImage: `url(${WORD})`, aspectRatio: "1884 / 456" }}
-        />
+        <span className="preloader-word mt-4 block text-2xl font-semibold tracking-[0.22em] text-cream" style={{ marginRight: "-0.22em" }}>
+          HI·LOOK
+        </span>
         <span className="preloader-line mt-6 block h-px w-40 bg-gold" />
       </div>
     </div>

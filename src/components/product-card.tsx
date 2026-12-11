@@ -14,7 +14,7 @@ export function ProductCard({ product }: { product: ProductWithImages }) {
   return (
     <div className="group relative">
       <Link href={`/product/${product.slug}`} className="block">
-        <div data-tilt="6" className="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-sand shadow-[0_1px_0_rgba(112,45,59,0.06)] transition duration-500 ease-[var(--ease-out-soft)] group-hover:-translate-y-1 group-hover:shadow-[0_24px_40px_-22px_rgba(74,28,39,0.45)]">
+        <div data-spotlight className="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-sand shadow-[0_1px_0_rgba(112,45,59,0.06)] transition duration-500 ease-[var(--ease-out-soft)] group-hover:-translate-y-1 group-hover:shadow-[0_24px_40px_-22px_rgba(74,28,39,0.45)]">
           <ProductImage
             src={image?.url}
             alt={image?.alt ?? product.name}

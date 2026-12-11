@@ -9,7 +9,7 @@ import { HeaderShell } from "./header/header-shell";
 import { HomeLink } from "./header/home-link";
 import { MobileMenu } from "./header/mobile-menu";
 import { SearchBox } from "./header/search-box";
-import { Logo3D } from "./logo";
+import { LogoLockup } from "./logo";
 
 export async function Header() {
   const [categories, user] = await Promise.all([getCategories(), getUser()]);
@@ -26,7 +26,7 @@ export async function Header() {
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 lg:gap-6">
           <MobileMenu tree={tree} account={account} />
           <HomeLink className="shrink-0" aria-label="Hi-Look home">
-            <Logo3D />
+            <LogoLockup />
           </HomeLink>
 
           <nav aria-label="Main" className="hidden items-center gap-1 text-[15px] font-medium lg:flex">

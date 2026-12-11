@@ -38,22 +38,24 @@ export function LogoStacked({ className = "" }: { className?: string }) {
   );
 }
 
+
 /**
- * Logo with subtle depth: the HL monogram (shapes untouched) with a soft
- * sheen and a small shadow, beside "HI-LOOK" in a light weight of the
- * site font with the same finish. `tone` picks burgundy for
- * light backgrounds or champagne gold for dark ones.
+ * The official stacked lockup: HL monogram on top (shapes untouched) and
+ * "HI·LOOK" centred below it, set in the site font. Flat 2D colour; on
+ * hover a soft gold sheen passes over the monogram.
  */
-export function Logo3D({ tone = "burgundy", size = "md", className = "" }: { tone?: "burgundy" | "gold"; size?: "md" | "lg"; className?: string }) {
+export function LogoLockup({ tone = "burgundy", size = "md", className = "" }: { tone?: "burgundy" | "gold"; size?: "md" | "lg"; className?: string }) {
   const mark = { maskImage: `url(${MARK})`, WebkitMaskImage: `url(${MARK})`, aspectRatio: "1201 / 1194" };
+  const color = tone === "gold" ? "text-gold-light" : "text-brand-600";
   return (
-    <span className={`logo3d logo3d-${tone} group/logo inline-flex items-center ${size === "lg" ? "gap-3.5" : "gap-2.5"} ${className}`}>
-      <span className={`relative block transition-transform duration-500 ease-[var(--ease-out-soft)] group-hover/logo:scale-105 ${size === "lg" ? "h-16" : "h-10 sm:h-11"}`} style={{ aspectRatio: "1201 / 1194" }}>
-        <span aria-hidden className="logo3d-rim logo-mask absolute inset-0" style={mark} />
-        <span aria-hidden className="logo3d-face logo-mask absolute inset-0" style={mark} />
-      </span>
-      <span aria-hidden className={`logo3d-word font-sans leading-none font-normal tracking-[0.12em] ${size === "lg" ? "text-[30px]" : "text-[22px] sm:text-2xl"}`}>
-        HI-LOOK
+    <span className={`logo-lockup group/logo inline-flex flex-col items-center ${color} ${className}`}>
+      <span aria-hidden className={`logo-lockup-mark logo-mask block ${size === "lg" ? "h-20" : "h-9 sm:h-10"}`} style={mark} />
+      <span
+        aria-hidden
+        className={`block leading-none font-semibold whitespace-nowrap ${size === "lg" ? "mt-2.5 text-[22px] tracking-[0.22em]" : "mt-1 text-[11px] tracking-[0.24em] sm:text-xs"}`}
+        style={{ marginRight: "-0.22em" /* balance the trailing letter-spacing */ }}
+      >
+        HI·LOOK
       </span>
       <span className="sr-only">Hi-Look</span>
     </span>

@@ -7,33 +7,28 @@ import { useEffect } from "react";
  * - GSAP ScrollTrigger reveals: [data-reveal] blocks fade up in staggered
  *   batches, [data-words] headings rise word by word, [data-parallax="0.2"]
  *   drifts while scrolling.
- * - [data-tilt] cards lean towards the pointer with a soft glare (mouse only).
+ * - [data-spotlight] cards get a soft light that follows the pointer (mouse only).
  * Without JavaScript, or with reduced motion, everything simply shows.
  */
 export function MotionRoot() {
   const pathname = usePathname();
 
-  // pointer tilt, one shared listener for the whole site
+  // pointer spotlight, one shared listener for the whole site
   useEffect(() => {
     if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let current: HTMLElement | null = null;
     const reset = (el: HTMLElement) => {
-      el.style.setProperty("--rx", "0deg");
-      el.style.setProperty("--ry", "0deg");
       el.style.setProperty("--glare", "0");
     };
     const onMove = (e: PointerEvent) => {
-      const el = (e.target as Element | null)?.closest<HTMLElement>("[data-tilt]") ?? null;
+      const el = (e.target as Element | null)?.closest<HTMLElement>("[data-spotlight]") ?? null;
       if (current && current !== el) reset(current);
       current = el;
       if (!el) return;
       const r = el.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width;
       const y = (e.clientY - r.top) / r.height;
-      const max = Number(el.dataset.tilt) || 7;
-      el.style.setProperty("--ry", `${(x - 0.5) * max}deg`);
-      el.style.setProperty("--rx", `${(0.5 - y) * max}deg`);
       el.style.setProperty("--gx", `${x * 100}%`);
       el.style.setProperty("--gy", `${y * 100}%`);
       el.style.setProperty("--glare", "1");
@@ -82,7 +77,7 @@ export function MotionRoot() {
             ease: "expo.out",
             stagger: 0.09,
             onComplete() {
-              // hand the elements back to CSS, so hover tilt can take over
+              // hand the elements back to CSS
               for (const el of batch) el.classList.add("is-in");
               gsap.set(batch, { clearProps: "opacity,transform" });
             },

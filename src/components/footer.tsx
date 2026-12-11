@@ -3,7 +3,7 @@ import { getCategories } from "@/lib/catalog";
 import { buildCategoryTree } from "@/lib/category-tree";
 import { env } from "@/lib/env";
 import { MailIcon, PhoneIcon } from "./icons";
-import { Logo3D } from "./logo";
+import { LogoLockup } from "./logo";
 
 const care = [
   { href: "/policies/contact", label: "Customer support" },
@@ -38,7 +38,7 @@ export async function Footer() {
       <div className="relative mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Link href="/" className="inline-block text-cream" aria-label="Hi-Look home">
-            <Logo3D tone="gold" size="lg" />
+            <LogoLockup tone="gold" size="lg" />
           </Link>
           <p className="mt-5 max-w-xs text-sm text-cream/75">
             Sarees, fashion jewellery, crochet, purses, handicrafts and home furnishing, handpicked with care and delivered across India.

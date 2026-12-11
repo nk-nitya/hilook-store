@@ -74,8 +74,8 @@ export default async function HomePage() {
                 key={c.id}
                 href={`/category/${c.slug}`}
                 data-reveal
-                data-tilt
-                className={`tilt-card group relative overflow-hidden rounded-[1.5rem] bg-sand ${big ? "col-span-2 row-span-2" : ""} ${wide ? "lg:col-span-2" : ""}`}
+                data-spotlight
+                className={`group relative overflow-hidden rounded-[1.5rem] bg-sand ${big ? "col-span-2 row-span-2" : ""} ${wide ? "lg:col-span-2" : ""}`}
               >
                 <ProductImage src={c.image_url} alt="" className="absolute inset-0 h-full w-full transition duration-[1200ms] ease-[var(--ease-out-soft)] group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-brand-900/85 via-brand-900/15 to-transparent transition-opacity duration-500 group-hover:from-brand-900/95" />

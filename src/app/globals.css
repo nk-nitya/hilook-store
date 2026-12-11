@@ -78,32 +78,16 @@ body::before {
   border-radius: 999px 999px 1.25rem 1.25rem;
 }
 
-/* ---------- Logo with subtle depth (see Logo3D) ----------
-   Crisp, not heavy: a gentle top-to-bottom sheen, a hairline highlight on
-   the top edge and one small soft shadow. */
-.logo3d-burgundy {
-  --lg-1: #8f3a4c; --lg-2: #702d3b; --lg-3: #5a2230; --lg-rim: rgba(255, 255, 255, 0.55);
-  --lg-shadow: rgba(74, 28, 39, 0.22);
+/* ---------- Stacked logo (see LogoLockup) ----------
+   Flat colour; on hover a soft gold sheen sweeps across the monogram. */
+.logo-lockup-mark {
+  background-image: linear-gradient(110deg, currentColor 35%, #e3c58f 50%, currentColor 65%);
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  transition: background-position 0.9s var(--ease-out-soft);
 }
-.logo3d-gold {
-  --lg-1: #ead7b2; --lg-2: #c5a477; --lg-3: #a8875a; --lg-rim: rgba(255, 248, 232, 0.6);
-  --lg-shadow: rgba(0, 0, 0, 0.35);
-}
-.logo3d {
-  filter: drop-shadow(0 1px 1.5px var(--lg-shadow));
-}
-.logo3d-face {
-  background: linear-gradient(180deg, var(--lg-1) 0%, var(--lg-2) 55%, var(--lg-3) 100%);
-}
-.logo3d-rim {
-  background: var(--lg-rim);
-  transform: translateY(-0.5px);
-}
-.logo3d-word {
-  background: linear-gradient(180deg, var(--lg-1) 0%, var(--lg-2) 55%, var(--lg-3) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.logo-lockup:hover .logo-lockup-mark {
+  background-position: 0 0;
 }
 
 /* Thin gold rule with a diamond in the middle, used under section headings. */
@@ -209,15 +193,8 @@ html.reveal-ready [data-words]:not(.is-in) .word-inner {
   transform: translateY(110%);
 }
 
-/* 3D tilt + glare on hover (pointer devices). MotionRoot sets the vars. */
-[data-tilt] {
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 0.6s var(--ease-out-soft), box-shadow 0.6s var(--ease-out-soft);
-  will-change: transform;
-}
-[data-tilt]:hover {
-  transition-duration: 0.15s, 0.6s;
-}
+/* Soft spotlight that follows the pointer over cards (2D, mouse only).
+   MotionRoot sets --gx / --gy / --glare on [data-spotlight]. */
 .tilt-glare {
   position: absolute;
   inset: 0;
