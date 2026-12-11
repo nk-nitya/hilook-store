@@ -25,22 +25,51 @@ You do not need to code. Follow these steps in order. Keep your keys private: ne
 2. In the left menu, click **SQL Editor**, then **New query**.
 3. Open the file [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) here on GitHub, click the **Copy raw file** button, paste it into the SQL Editor and click **Run**. You should see "Success".
 4. Click **New query** again. Do the same with [`supabase/seed.sql`](supabase/seed.sql). This adds the 7 categories and 16 sample products, so the shop is not empty. You can hide or delete them later.
-5. Make the login email send a code. Go to **Authentication → Emails → Templates → Magic Link** (it may be called "Magic link or OTP"). Replace the message with:
-
-   ```html
-   <h2>Your Hilook Overseas login code</h2>
-   <p>Enter this code to log in: <strong>{{ .Token }}</strong></p>
-   <p>The code expires in 1 hour. If you did not ask for it, ignore this email.</p>
-   ```
-
-   Change the subject to `Your login code` and click **Save**.
-6. Go to **Authentication → URL Configuration**. Set **Site URL** to `https://hilookoverseas.com`.
+5. Login emails: do **Step 1b** below. Without it, customers never get their login code.
+6. Go to **Authentication → URL Configuration**. Set **Site URL** to your live address. Until hilookoverseas.com points to Vercel, use your Vercel address (like `https://hilook-store.vercel.app`). Change it to `https://hilookoverseas.com` once the domain works.
 7. Go to **Project Settings → API Keys**. Keep this page open. You need three values in Step 3:
    - the **Project URL** (looks like `https://abcd.supabase.co`, shown under **Project Settings → Data API**, or on the project home page)
    - the **Publishable key** (starts with `sb_publishable_`)
    - the **Secret key** (starts with `sb_secret_`; click to reveal). Treat this like a bank password.
 
-> **Emails:** Supabase's free email sender only sends a few emails per hour, which is fine for testing. Before you launch, connect a free email service so customers always get their code: create a free account at [resend.com](https://resend.com), add your domain there, then in Supabase go to **Authentication → Emails → SMTP Settings** and enter the details Resend gives you.
+### Step 1b. Make login codes reach every customer (Brevo, free), about 20 minutes
+
+Supabase's built-in email sender only emails **your own Supabase team members**, at most 2 an hour, and it will not let you edit the email. So customers get no code until you connect a free email service. Brevo's free plan sends 300 emails a day.
+
+**In Brevo**
+
+1. Sign up at [brevo.com](https://www.brevo.com) (free plan).
+2. Click your name (top right) → **Senders, Domains & Dedicated IPs** → **Domains** → **Add a domain**. Type `hilookoverseas.com`.
+3. Brevo shows a few DNS records (TXT and CNAME, for "Brevo code", DKIM and DMARC). Open your domain control panel in another tab, go to **DNS / Zone editor**, and add each record exactly as Brevo shows it. Back in Brevo, click **Authenticate**. It can take from a few minutes up to 48 hours to turn green.
+4. Go to **Senders** → **Add a sender**. Name: `Hi-Look Overseas`. Email: `no-reply@hilookoverseas.com`.
+5. Click the gear icon → **SMTP & API** → **SMTP** tab. Note the **Login** shown there and click **Generate a new SMTP key**. Copy the key straight into Supabase in the next part. Do not paste it anywhere else.
+
+**In Supabase**
+
+6. Go to **Authentication → Emails → SMTP Settings**. Turn on **Enable custom SMTP** and fill in:
+   - Sender email: `no-reply@hilookoverseas.com`
+   - Sender name: `Hi-Look Overseas`
+   - Host: `smtp-relay.brevo.com`
+   - Port: `587`
+   - Minimum interval: leave `60`
+   - Username: the **Login** from Brevo's SMTP tab
+   - Password: the SMTP key
+
+   Click **Save changes**.
+7. Go to **Authentication → Rate Limits**. Set "emails sent per hour" to `100` and save.
+8. Go to **Authentication → Emails → Templates**. Edit **two** templates. New customers get "Confirm signup", returning customers get "Magic Link", so both need the code.
+   - **Confirm signup**: subject `Your Hi-Look login code`, message:
+   - **Magic Link**: the same subject and message.
+
+   ```html
+   <h2>Your Hi-Look Overseas login code</h2>
+   <p>Enter this code to log in: <strong style="font-size:24px;letter-spacing:4px">{{ .Token }}</strong></p>
+   <p>Or tap here: <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Log in to Hi-Look</a></p>
+   <p>The code works once and expires in 1 hour. If you did not ask for it, ignore this email.</p>
+   ```
+
+   Click **Save** after each one.
+9. Test: open your site in a private window, go to **Login**, enter an email that is not your Supabase login, and check the inbox (and spam). You should get a 6-digit code.
 
 ### Step 2. Set up Razorpay in test mode, about 5 minutes
 
