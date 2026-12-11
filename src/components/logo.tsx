@@ -39,20 +39,20 @@ export function LogoStacked({ className = "" }: { className?: string }) {
 }
 
 /**
- * Dimensional logo: the HL monogram (shapes untouched) with a sculpted
- * gradient, a light bevel and a stacked shadow, beside a slimmer "HI-LOOK"
- * set in Instrument Serif with the same finish. `tone` picks burgundy for
+ * Logo with subtle depth: the HL monogram (shapes untouched) with a soft
+ * sheen and a small shadow, beside "HI-LOOK" in a light weight of the
+ * site font with the same finish. `tone` picks burgundy for
  * light backgrounds or champagne gold for dark ones.
  */
 export function Logo3D({ tone = "burgundy", size = "md", className = "" }: { tone?: "burgundy" | "gold"; size?: "md" | "lg"; className?: string }) {
   const mark = { maskImage: `url(${MARK})`, WebkitMaskImage: `url(${MARK})`, aspectRatio: "1201 / 1194" };
   return (
     <span className={`logo3d logo3d-${tone} group/logo inline-flex items-center ${size === "lg" ? "gap-3.5" : "gap-2.5"} ${className}`}>
-      <span className={`relative block transition-transform duration-500 ease-[var(--ease-out-soft)] group-hover/logo:-rotate-6 group-hover/logo:scale-105 ${size === "lg" ? "h-16" : "h-10 sm:h-11"}`} style={{ aspectRatio: "1201 / 1194" }}>
+      <span className={`relative block transition-transform duration-500 ease-[var(--ease-out-soft)] group-hover/logo:scale-105 ${size === "lg" ? "h-16" : "h-10 sm:h-11"}`} style={{ aspectRatio: "1201 / 1194" }}>
         <span aria-hidden className="logo3d-rim logo-mask absolute inset-0" style={mark} />
         <span aria-hidden className="logo3d-face logo-mask absolute inset-0" style={mark} />
       </span>
-      <span aria-hidden data-text="HI-LOOK" className={`logo3d-word font-serif leading-none tracking-[0.14em] ${size === "lg" ? "text-4xl" : "text-[26px] sm:text-[28px]"}`}>
+      <span aria-hidden className={`logo3d-word font-sans leading-none font-normal tracking-[0.12em] ${size === "lg" ? "text-[30px]" : "text-[22px] sm:text-2xl"}`}>
         HI-LOOK
       </span>
       <span className="sr-only">Hi-Look</span>

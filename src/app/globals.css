@@ -78,47 +78,32 @@ body::before {
   border-radius: 999px 999px 1.25rem 1.25rem;
 }
 
-/* ---------- 3D logo (see Logo3D) ---------- */
+/* ---------- Logo with subtle depth (see Logo3D) ----------
+   Crisp, not heavy: a gentle top-to-bottom sheen, a hairline highlight on
+   the top edge and one small soft shadow. */
 .logo3d-burgundy {
-  --lg-1: #b4596b; --lg-2: #702d3b; --lg-3: #3e1520;
-  --lg-rim: #f3d9d3; --lg-edge: #4a1c27; --lg-edge-2: #2e0f17;
+  --lg-1: #8f3a4c; --lg-2: #702d3b; --lg-3: #5a2230; --lg-rim: rgba(255, 255, 255, 0.55);
+  --lg-shadow: rgba(74, 28, 39, 0.22);
 }
 .logo3d-gold {
-  --lg-1: #fbf0d6; --lg-2: #c5a477; --lg-3: #8a6a3d;
-  --lg-rim: #fff8e8; --lg-edge: #7a5a2e; --lg-edge-2: #4e3619;
+  --lg-1: #ead7b2; --lg-2: #c5a477; --lg-3: #a8875a; --lg-rim: rgba(255, 248, 232, 0.6);
+  --lg-shadow: rgba(0, 0, 0, 0.35);
 }
 .logo3d {
-  /* stacked hard shadows read as depth, the soft one as lift */
-  filter:
-    drop-shadow(0.6px 0.6px 0 var(--lg-edge))
-    drop-shadow(0.6px 0.6px 0 var(--lg-edge))
-    drop-shadow(0.8px 0.8px 0 var(--lg-edge-2))
-    drop-shadow(0 4px 5px rgba(46, 15, 23, 0.28));
+  filter: drop-shadow(0 1px 1.5px var(--lg-shadow));
 }
 .logo3d-face {
-  background: linear-gradient(145deg, var(--lg-1) 0%, var(--lg-2) 48%, var(--lg-3) 100%);
+  background: linear-gradient(180deg, var(--lg-1) 0%, var(--lg-2) 55%, var(--lg-3) 100%);
 }
-/* lighter copy nudged up-left = a bevelled top edge */
 .logo3d-rim {
   background: var(--lg-rim);
-  transform: translate(-0.7px, -0.7px);
-  opacity: 0.85;
+  transform: translateY(-0.5px);
 }
 .logo3d-word {
-  position: relative;
-  background: linear-gradient(160deg, var(--lg-1) 0%, var(--lg-2) 50%, var(--lg-3) 100%);
+  background: linear-gradient(180deg, var(--lg-1) 0%, var(--lg-2) 55%, var(--lg-3) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-}
-.logo3d-word::before {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  color: var(--lg-rim);
-  transform: translate(-0.6px, -0.6px);
-  opacity: 0.85;
 }
 
 /* Thin gold rule with a diamond in the middle, used under section headings. */
