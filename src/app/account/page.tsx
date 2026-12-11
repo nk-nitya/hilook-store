@@ -25,7 +25,7 @@ export default async function AccountPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl">My orders</h1>
+          <h1 className="font-display text-3xl">My orders</h1>
           <p className="text-sm text-muted">{user.email}</p>
         </div>
         <form action={signOut}>

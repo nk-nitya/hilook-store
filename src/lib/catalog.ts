@@ -12,6 +12,8 @@ export async function getCategories(): Promise<Category[]> {
 
 export type ProductQuery = {
   categoryId?: string;
+  /** Matches any of these categories (a category and its sub-categories). */
+  categoryIds?: string[];
   q?: string;
   min?: number;
   max?: number;
@@ -28,6 +30,7 @@ export async function listProducts(opts: ProductQuery = {}): Promise<ProductWith
     : supabase.from("products").select(CARD_FIELDS);
   let query = base.eq("is_active", true);
   if (opts.categoryId) query = query.eq("category_id", opts.categoryId);
+  if (opts.categoryIds?.length) query = query.in("category_id", opts.categoryIds);
   if (opts.min !== undefined) query = query.gte("price_paise", Math.round(opts.min * 100));
   if (opts.max !== undefined) query = query.lte("price_paise", Math.round(opts.max * 100));
   if (opts.featured) query = query.eq("is_featured", true);

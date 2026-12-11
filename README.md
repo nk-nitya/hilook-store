@@ -24,7 +24,7 @@ You do not need to code. Follow these steps in order. Keep your keys private: ne
 1. Go to [supabase.com](https://supabase.com), sign in, and open your project `hilook` (Mumbai region).
 2. In the left menu, click **SQL Editor**, then **New query**.
 3. Open the file [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) here on GitHub, click the **Copy raw file** button, paste it into the SQL Editor and click **Run**. You should see "Success".
-4. Click **New query** again. Do the same with [`supabase/seed.sql`](supabase/seed.sql). This adds the 7 categories and 16 sample products, so the shop is not empty. You can hide or delete them later.
+4. Click **New query** again. Do the same with [`supabase/migrations/0002_category_tree.sql`](supabase/migrations/0002_category_tree.sql) (this lets categories have sub-categories). Then one more **New query** with [`supabase/seed.sql`](supabase/seed.sql). This adds 7 categories, 27 sub-categories and 35 sample products priced at ₹1, so the shop is not empty. You can edit, hide or delete them later in `/admin`.
 5. Make the login email send a code. Go to **Authentication → Emails → Templates → Magic Link** (it may be called "Magic link or OTP"). Replace the message with:
 
    ```html
@@ -173,3 +173,16 @@ npm run lint && npm run build
 - `src/proxy.ts`: session refresh and login redirect for private pages
 - `supabase/migrations`: schema, RLS policies, storage bucket, stock and rate-limit functions
 - Money is stored as integer paise everywhere.
+
+
+## Sample catalogue and pictures
+
+The sample product pictures in `public/catalogue/` are original illustrations drawn by
+`scripts/generate-catalogue.mjs` (no stock photos, so no copyright or licence issues).
+To change the sample products, edit `scripts/catalogue/data.mjs`, run
+`node scripts/generate-catalogue.mjs`, and run the new `supabase/seed.sql` in the
+Supabase SQL Editor. It is safe to run more than once.
+
+Brand files: `public/brand/` holds the Hi-Look monogram and wordmark traced from the
+original logo. Their shapes are unchanged; the site colours them with CSS.
+Home page slides live in `src/lib/hero.ts`.

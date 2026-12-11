@@ -36,7 +36,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ac
         </div>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-serif text-3xl">Order #{order.order_number}</h1>
+        <h1 className="font-display text-3xl">Order #{order.order_number}</h1>
         <StatusBadge status={order.status} />
       </div>
       {order.status === "pending_payment" && (

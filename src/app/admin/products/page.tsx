@@ -25,7 +25,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-serif text-3xl">Products</h1>
+        <h1 className="font-display text-3xl">Products</h1>
         <div className="flex gap-2">
           <Link href="/admin/products/import" className="btn-outline">Upload CSV</Link>
           <Link href="/admin/products/new" className="btn">Add product</Link>
