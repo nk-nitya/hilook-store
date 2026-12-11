@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
+import { normalizeSupabaseUrl } from "@/lib/supabase-url";
 
 export const dynamic = "force-dynamic";
 
@@ -9,14 +10,16 @@ export const dynamic = "force-dynamic";
  * address is already visible to every browser) and never any key.
  */
 export async function GET() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  const url = normalizeSupabaseUrl(raw);
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
   const secret = process.env.SUPABASE_SECRET_KEY ?? "";
   const keyKind = (k: string) =>
     !k ? "missing" : k.startsWith("sb_publishable_") ? "publishable key" : k.startsWith("sb_secret_") ? "secret key" : k.startsWith("eyJ") ? "legacy JWT key" : "unrecognised";
 
   const result: Record<string, unknown> = {
-    supabaseProject: url ? new URL(url).host : "missing",
+    supabaseProject: url ? url.replace(/^https?:\/\//, "") : "missing",
+    supabaseUrlNeededFixing: Boolean(raw) && raw.trim() !== url,
     publicKey: keyKind(key),
     secretKey: keyKind(secret),
   };

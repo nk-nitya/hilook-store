@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
+import { normalizeSupabaseUrl } from "./src/lib/supabase-url";
 
 const isDev = process.env.NODE_ENV !== "production";
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const supabaseUrl = normalizeSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
 
 // Content Security Policy: only allow scripts, frames and connections
 // from this site, Supabase and Razorpay.
