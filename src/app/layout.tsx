@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, Instrument_Serif } from "next/font/google";
+import { Instrument_Sans, Instrument_Serif, Pinyon_Script } from "next/font/google";
 import { CartProvider } from "@/components/cart-provider";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
@@ -24,6 +24,14 @@ const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",
 });
 
+// Elegant script face, used only for the brand tagline.
+const script = Pinyon_Script({
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+  variable: "--font-script",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl()),
   title: {
@@ -39,7 +47,7 @@ export const viewport: Viewport = { themeColor: "#702d3b" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" suppressHydrationWarning className={`${instrument.variable} ${instrumentSerif.variable} h-full antialiased`}>
+    <html lang="en-IN" suppressHydrationWarning className={`${instrument.variable} ${instrumentSerif.variable} ${script.variable} h-full antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: preloaderScript }} />
       </head>

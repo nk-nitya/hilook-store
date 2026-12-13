@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HandIcon, ShieldIcon } from "@/components/icons";
-import { LogoStacked } from "@/components/logo";
+import { ElevatorsLink } from "@/components/elevators-link";
+import { LogoLockup } from "@/components/logo";
 import { ProductImage } from "@/components/product-image";
 
 export const metadata: Metadata = {
@@ -48,7 +49,7 @@ export default function AboutPage() {
           </div>
           <div className="flex justify-center">
             <span className="grid h-64 w-64 place-items-center rounded-full bg-cream text-brand-600 shadow-2xl ring-8 ring-white/10">
-              <LogoStacked className="scale-125" />
+              <LogoLockup size="lg" />
             </span>
           </div>
         </div>
@@ -159,6 +160,7 @@ export default function AboutPage() {
             </div>
           </dl>
           <p className="mt-4 text-sm text-muted">Working with residential, commercial and other project requirements.</p>
+          <ElevatorsLink className="mt-6" />
         </div>
         <ProductImage src="/catalogue/about-elevators.svg" alt="Illustration of an elevator" className="mx-auto aspect-square w-full max-w-md rounded-3xl" />
       </section>
