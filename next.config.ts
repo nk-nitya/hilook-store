@@ -40,7 +40,14 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    // Sample pictures and logo files rarely change: let browsers keep them a
+    // day (and reuse them while re-checking) instead of asking every visit.
+    const assetCache = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/catalogue/:file*", headers: assetCache },
+      { source: "/brand/:file*", headers: assetCache },
+    ];
   },
 };
 

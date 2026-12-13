@@ -25,7 +25,7 @@ export function WishlistView() {
       <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
         {items.map((i) => (
           <div key={i.productId}>
-            <Link href={`/product/${i.slug}`} className="group block">
+            <Link href={`/product/${i.slug}`} target="_blank" prefetch={false} className="group block">
               <div className="aspect-square overflow-hidden rounded-2xl bg-sand">
                 <ProductImage src={i.image} alt={i.name} className="h-full w-full transition duration-500 group-hover:scale-105" />
               </div>
@@ -33,7 +33,7 @@ export function WishlistView() {
               <p className="text-sm font-semibold">{formatINR(i.pricePaise)}</p>
             </Link>
             <div className="mt-2 flex gap-2">
-              <Link href={`/product/${i.slug}`} className="btn flex-1 px-3 py-2 text-xs">Choose &amp; add to cart</Link>
+              <Link href={`/product/${i.slug}`} target="_blank" prefetch={false} className="btn flex-1 px-3 py-2 text-xs">Choose &amp; add to cart</Link>
               <button type="button" onClick={() => remove(i.productId)} className="rounded-full border border-stone-300 px-3 text-xs hover:border-brand-500" aria-label={`Remove ${i.name} from wishlist`}>
                 Remove
               </button>

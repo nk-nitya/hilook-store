@@ -36,6 +36,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setReady(true);
   }, []);
 
+  // Products open in a new tab, so keep every open tab in step.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== KEY) return;
+      try {
+        const saved = JSON.parse(e.newValue ?? "[]");
+        if (Array.isArray(saved)) setLines(saved);
+      } catch {
+        // ignore
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
   useEffect(() => {
     if (ready) localStorage.setItem(KEY, JSON.stringify(lines));
   }, [lines, ready]);

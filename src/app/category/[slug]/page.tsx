@@ -2,12 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Mandala } from "@/components/motion/mandala";
 import { notFound } from "next/navigation";
-import { Filters } from "@/components/filters";
-import { ProductGrid } from "@/components/product-card";
+import { Suspense } from "react";
 import { ProductImage } from "@/components/product-image";
 import { getCategories, listProducts, withCovers } from "@/lib/catalog";
+import { FilteredProducts, UnfilteredProducts } from "./filtered-products";
 import { categoryAndChildrenIds } from "@/lib/category-tree";
-import { num, str } from "@/lib/params";
+
+// Built once per category and refreshed in the background every 5 minutes
+// (or at once when you change products or categories in /admin).
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  try {
+    return (await getCategories()).map((c) => ({ slug: c.slug }));
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({ params }: PageProps<"/category/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -20,9 +31,8 @@ export async function generateMetadata({ params }: PageProps<"/category/[slug]">
   };
 }
 
-export default async function CategoryPage({ params, searchParams }: PageProps<"/category/[slug]">) {
+export default async function CategoryPage({ params }: PageProps<"/category/[slug]">) {
   const { slug } = await params;
-  const sp = await searchParams;
   const categories = await withCovers(await getCategories());
   const category = categories.find((c) => c.slug === slug);
   if (!category) notFound();
@@ -33,13 +43,8 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
   const chips = children.length ? children : parent ? categories.filter((c) => c.parent_id === parent.id) : [];
   const chipParent = children.length ? category : parent;
 
-  const products = await listProducts({
-    categoryIds: categoryAndChildrenIds(categories, category.id),
-    min: num(sp.min),
-    max: num(sp.max),
-    sort: str(sp.sort),
-    inStock: str(sp.instock) === "1",
-  });
+  // every piece in the category; price/stock filters run in the browser
+  const products = await listProducts({ categoryIds: categoryAndChildrenIds(categories, category.id), limit: 500 });
 
   return (
     <div>
@@ -91,11 +96,9 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
         </div>
       )}
 
-      <Filters
-        action={`/category/${slug}`}
-        values={{ min: str(sp.min), max: str(sp.max), sort: str(sp.sort), instock: str(sp.instock) }}
-      />
-      <ProductGrid products={products} />
+      <Suspense fallback={<UnfilteredProducts action={`/category/${slug}`} products={products} />}>
+        <FilteredProducts action={`/category/${slug}`} products={products} />
+      </Suspense>
     </div>
   );
 }

@@ -12,6 +12,10 @@ import { env } from "@/lib/env";
 import { formatINR } from "@/lib/format";
 import { HERO_SLIDES } from "@/lib/hero";
 
+// Built once and refreshed in the background every 5 minutes (or at once
+// when you change products or categories in /admin).
+export const revalidate = 300;
+
 export default async function HomePage() {
   const [categories, featured, latest] = await Promise.all([
     getCategories(),

@@ -1,11 +1,15 @@
-// Branded opening animation, shown once per browser session. It is plain
+// Branded opening animation, shown at most once every 30 minutes. It is plain
 // HTML + CSS, so it plays before any JavaScript loads and lifts itself away
 // after about 1.6 seconds. Repeat visits and reduced-motion users skip it.
 
 const MARK = "/brand/hilook-mark.svg";
 
-/** Runs in <head> before paint: skip the preloader if it was already seen. */
-export const preloaderScript = `try{var d=document.documentElement;if(!d.dataset.intro){d.dataset.intro='1';if(sessionStorage.getItem('hl-intro')||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('no-intro')}else{sessionStorage.setItem('hl-intro','1')}}}catch(e){}`;
+/**
+ * Runs in <head> before paint: skip the preloader if it played in the last
+ * 30 minutes. Kept in localStorage (not per tab), because product pages open
+ * in a new tab and should appear straight away.
+ */
+export const preloaderScript = `try{var d=document.documentElement;if(!d.dataset.intro){d.dataset.intro='1';var t=+localStorage.getItem('hl-intro')||0,n=Date.now();if(n-t<18e5||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('no-intro')}else{localStorage.setItem('hl-intro',String(n))}}}catch(e){}`;
 
 export function Preloader() {
   return (

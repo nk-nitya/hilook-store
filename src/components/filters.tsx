@@ -1,6 +1,7 @@
+import Form from "next/form";
 import type { Category } from "@/lib/types";
 
-/** A plain GET form, so filters work even without JavaScript. */
+/** A GET form: works without JavaScript, and with it changes page without a reload. */
 export function Filters({
   action,
   categories,
@@ -11,7 +12,7 @@ export function Filters({
   values: { q?: string; category?: string; min?: string; max?: string; sort?: string; instock?: string };
 }) {
   return (
-    <form action={action} className="card mb-6 grid grid-cols-2 gap-3 p-4 sm:grid-cols-6 sm:items-end">
+    <Form action={action} className="card mb-6 grid grid-cols-2 gap-3 p-4 sm:grid-cols-6 sm:items-end">
       {categories && (
         <>
           <div className="col-span-2">
@@ -49,6 +50,6 @@ export function Filters({
         <input type="checkbox" name="instock" value="1" defaultChecked={values.instock === "1"} /> In stock only
       </label>
       <button className="btn col-span-2 sm:col-span-1">Apply</button>
-    </form>
+    </Form>
   );
 }

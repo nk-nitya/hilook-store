@@ -37,8 +37,16 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
+// Runs only where the login matters. Shop pages (home, categories, products,
+// cart, about...) skip it, so they come straight from the cache without a
+// round trip to Supabase. The browser keeps the login fresh on those pages.
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|api/webhooks|favicon.ico|samples/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|csv)$).*)",
+    "/account/:path*",
+    "/checkout/:path*",
+    "/admin/:path*",
+    "/login/:path*",
+    "/auth/:path*",
+    "/api/checkout/:path*",
   ],
 };

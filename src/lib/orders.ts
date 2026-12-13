@@ -1,5 +1,7 @@
 import "server-only";
+import { revalidateTag } from "next/cache";
 import { env } from "@/lib/env";
+import { CATALOG_TAG } from "@/lib/supabase/public";
 import { createAdminClient } from "@/lib/supabase/server";
 import { checkServiceability, createShipment } from "@/lib/shiprocket";
 import type { Order, OrderItem } from "@/lib/types";
@@ -206,6 +208,7 @@ export async function insertOrder(input: NewOrderInput): Promise<{ id: string; o
 export async function confirmCodOrder(orderId: string): Promise<boolean> {
   const db = createAdminClient();
   const { data: stockOk } = await db.rpc("commit_order_stock", { p_order_id: orderId });
+  stockChanged();
   if (stockOk !== true) {
     await db.from("orders").update({ status: "cancelled", admin_note: "Out of stock at checkout" }).eq("id", orderId);
     return false;
@@ -298,6 +301,7 @@ export async function markOrderPaid(input: {
   if (!updated) return { orderId: order.id, alreadyPaid: true };
 
   const { data: stockOk } = await db.rpc("commit_order_stock", { p_order_id: order.id });
+  stockChanged();
   if (stockOk !== true) {
     await db
       .from("orders")
@@ -307,4 +311,13 @@ export async function markOrderPaid(input: {
   }
   await createShipmentForOrder(order.id);
   return { orderId: order.id, alreadyPaid: false };
+}
+
+/** Stock went down: refresh the cached shop pages so "Sold out" shows soon. */
+function stockChanged() {
+  try {
+    revalidateTag(CATALOG_TAG, "max");
+  } catch {
+    // outside a request (tests): nothing is cached anyway
+  }
 }
