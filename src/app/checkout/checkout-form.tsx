@@ -38,7 +38,19 @@ declare global {
   }
 }
 
-export function CheckoutForm({ email, initial, codEnabled }: { email: string; initial: Address; codEnabled: boolean }) {
+export function CheckoutForm({
+  email,
+  contactEmail: initialContactEmail,
+  initial,
+  codEnabled,
+}: {
+  email: string;
+  /** Only for shoppers who logged in with a mobile number */
+  contactEmail: string;
+  initial: Address;
+  codEnabled: boolean;
+}) {
+  const [contactEmail, setContactEmail] = useState(initialContactEmail);
   const router = useRouter();
   const { lines, ready, clear } = useCart();
   const [address, setAddress] = useState<Address>(initial);
@@ -83,7 +95,7 @@ export function CheckoutForm({ email, initial, codEnabled }: { email: string; in
       const res = await fetch("/api/checkout/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items, address, paymentMethod: method }),
+        body: JSON.stringify({ items, address, paymentMethod: method, ...(email ? {} : { contactEmail: contactEmail.trim() }) }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Could not place the order.");
@@ -143,7 +155,13 @@ export function CheckoutForm({ email, initial, codEnabled }: { email: string; in
         <h1 className="font-display text-3xl">Checkout</h1>
         <section className="card grid gap-4 p-5 sm:grid-cols-2">
           <h2 className="font-semibold sm:col-span-2">Delivery address</h2>
-          <p className="text-sm text-muted sm:col-span-2">Order updates will be sent to {email}</p>
+          {email ? (
+            <p className="text-sm text-muted sm:col-span-2">Order updates will be sent to {email}</p>
+          ) : (
+            <Field label="Email for order updates" className="sm:col-span-2">
+              <input required type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className="input" autoComplete="email" placeholder="you@example.com" />
+            </Field>
+          )}
           <Field label="Full name" className="sm:col-span-2">
             <input required value={address.shippingName} onChange={set("shippingName")} className="input" autoComplete="name" />
           </Field>

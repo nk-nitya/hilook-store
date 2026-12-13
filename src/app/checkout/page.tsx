@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Checkout", robots: { index: false } 
 export default async function CheckoutPage() {
   const user = await requireUser("/checkout");
   const supabase = await createClient();
-  const { data: profile } = await supabase.from("profiles").select("full_name, phone").eq("id", user.id).maybeSingle();
+  const { data: profile } = await supabase.from("profiles").select("full_name, phone, email").eq("id", user.id).maybeSingle();
   // Prefill the address from the last order, if any.
   const { data: last } = await supabase
     .from("orders")
@@ -20,11 +20,12 @@ export default async function CheckoutPage() {
 
   return (
     <CheckoutForm
-      email={user.email ?? ""}
+      email={user.email || ""}
+      contactEmail={user.email ? "" : (profile?.email ?? "")}
       codEnabled={env.codEnabled()}
       initial={{
         shippingName: last?.shipping_name ?? profile?.full_name ?? "",
-        phone: last?.phone ?? profile?.phone ?? "",
+        phone: last?.phone ?? profile?.phone ?? (user.phone ? user.phone.slice(-10) : ""),
         addressLine1: last?.address_line1 ?? "",
         addressLine2: last?.address_line2 ?? "",
         city: last?.city ?? "",

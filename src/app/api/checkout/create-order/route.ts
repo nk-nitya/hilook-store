@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   const user = auth.user;
-  if (!user?.email) return jsonError("Please log in to place your order.", 401);
+  if (!user) return jsonError("Please log in to place your order.", 401);
 
   if (!(await rateLimit("checkout", 10, 10 * 60, user.id))) {
     return jsonError("Too many attempts. Please wait a few minutes and try again.", 429);
@@ -22,6 +22,9 @@ export async function POST(request: Request) {
   const parsed = createOrderSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return jsonError(parsed.error.issues[0]?.message ?? "Please check your details.");
   const { items, address, paymentMethod } = parsed.data;
+  // Shoppers who log in by mobile number give an email for order updates at checkout.
+  const email = user.email || parsed.data.contactEmail || "";
+  if (!email) return jsonError("Please enter your email for order updates.");
 
   if (paymentMethod === "cod" && !env.codEnabled()) return jsonError("Cash on delivery is not available.");
 
@@ -35,7 +38,7 @@ export async function POST(request: Request) {
     quote,
     paymentMethod,
     userId: user.id,
-    email: user.email,
+    email,
     phone: address.phone,
     address,
   });
@@ -43,7 +46,10 @@ export async function POST(request: Request) {
 
   const db = createAdminClient();
   // Save name and phone on the profile for next time.
-  await db.from("profiles").update({ full_name: address.shippingName, phone: address.phone }).eq("id", user.id);
+  await db
+    .from("profiles")
+    .update({ full_name: address.shippingName, phone: address.phone, ...(user.email ? {} : { email }) })
+    .eq("id", user.id);
 
   if (paymentMethod === "cod") {
     if (!(await confirmCodOrder(order.id))) return jsonError("Sorry, an item just went out of stock.", 409);
@@ -67,7 +73,7 @@ export async function POST(request: Request) {
         amount: rzp.amount,
         currency: rzp.currency,
         name: env.storeName(),
-        prefill: { name: address.shippingName, email: user.email, contact: address.phone },
+        prefill: { name: address.shippingName, email, contact: address.phone },
       },
     });
   } catch (e) {

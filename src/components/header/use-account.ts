@@ -3,7 +3,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export type Account = { email: string; admin: boolean } | null;
+export type Account = { name: string; avatarUrl: string | null; admin: boolean } | null;
+
+type CachedProfile = { username: string | null; full_name: string | null; avatar_url: string | null };
 
 // Remembered across page changes so the header never flickers back to "logged out".
 let last: Account = null;
@@ -17,10 +19,30 @@ let last: Account = null;
 /** Call when logging out, so the menus switch at once. */
 export function forgetAccount() {
   last = null;
-  try {
-    Object.keys(sessionStorage).filter((k) => k.startsWith("hl-admin:")).forEach((k) => sessionStorage.removeItem(k));
-  } catch {}
+  clearCache();
   window.dispatchEvent(new Event("hl-account"));
+}
+
+/** Call after the profile changes (username, photo), so the menus show the new details. */
+export function refreshAccount() {
+  clearCache();
+  window.dispatchEvent(new Event("hl-account-refresh"));
+}
+
+function clearCache() {
+  try {
+    Object.keys(sessionStorage)
+      .filter((k) => k.startsWith("hl-admin:") || k.startsWith("hl-profile:"))
+      .forEach((k) => sessionStorage.removeItem(k));
+  } catch {}
+}
+
+function nameFor(email: string | undefined, phone: string | undefined, p: CachedProfile | null): string {
+  if (p?.username) return p.username;
+  if (p?.full_name) return p.full_name.split(" ")[0];
+  if (email) return email.split("@")[0];
+  if (phone) return `+${phone}`;
+  return "there";
 }
 
 export function useAccount(): Account {
@@ -42,7 +64,16 @@ export function useAccount(): Account {
           admin = isAdmin === true ? "1" : "0";
           sessionStorage.setItem(key, admin);
         }
-        next = { email: user.email ?? user.phone ?? "", admin: admin === "1" };
+        const pkey = `hl-profile:${user.id}`;
+        let profile: CachedProfile | null = null;
+        const cached = sessionStorage.getItem(pkey);
+        if (cached) profile = JSON.parse(cached) as CachedProfile;
+        else {
+          const { data: row } = await supabase.from("profiles").select("username, full_name, avatar_url").eq("id", user.id).maybeSingle();
+          profile = (row as CachedProfile | null) ?? null;
+          if (profile) sessionStorage.setItem(pkey, JSON.stringify(profile));
+        }
+        next = { name: nameFor(user.email, user.phone, profile), avatarUrl: profile?.avatar_url ?? null, admin: admin === "1" };
       }
       last = next;
       if (alive) setAccount(next);
@@ -52,10 +83,13 @@ export function useAccount(): Account {
       load().catch(() => {});
     });
     const onForget = () => setAccount(null);
+    const onRefresh = () => load().catch(() => {});
     window.addEventListener("hl-account", onForget);
+    window.addEventListener("hl-account-refresh", onRefresh);
     return () => {
       alive = false;
       window.removeEventListener("hl-account", onForget);
+      window.removeEventListener("hl-account-refresh", onRefresh);
       sub.subscription.unsubscribe();
     };
     // re-check after each page change: logging in or out happens on the server

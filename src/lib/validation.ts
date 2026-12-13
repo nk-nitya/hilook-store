@@ -30,6 +30,8 @@ export const quoteRequestSchema = z.object({
 
 export const createOrderSchema = z.object({
   items: cartSchema,
+  /** Only used when the customer logged in with a mobile number and has no login email. */
+  contactEmail: z.union([z.literal(""), z.email("Enter a valid email address").trim().toLowerCase().max(200)]).optional(),
   address: addressSchema,
   paymentMethod: paymentMethodSchema,
 });
@@ -42,7 +44,32 @@ export const verifyPaymentSchema = z.object({
 });
 
 export const emailSchema = z.email("Enter a valid email address").trim().toLowerCase().max(200);
-export const otpSchema = z.string().trim().regex(/^[0-9]{6,10}$/, "Enter the code from your email");
+export const otpSchema = z.string().trim().regex(/^[0-9]{6,10}$/, "Enter the 6-digit code we sent you");
+
+/** Indian mobile number. Accepts "98765 43210", "+91 98765-43210" or "098765..." and keeps the 10 digits. */
+export const mobileSchema = z
+  .string()
+  .transform((v) => v.replace(/\D/g, "").replace(/^(?:91|0)(?=[6-9][0-9]{9}$)/, ""))
+  .pipe(z.string().regex(/^[6-9][0-9]{9}$/, "Enter a valid 10-digit mobile number"));
+
+export const USERNAME_HINT = "3 to 20 characters: letters, numbers, dot or underscore";
+/** Same rule as the database check in migration 0005. */
+export const usernameSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$/, `Usernames are ${USERNAME_HINT.toLowerCase()}, and start and end with a letter or number`);
+
+export const profileFormSchema = z.object({
+  username: usernameSchema,
+  fullName: z.string().trim().max(100).default(""),
+  phone: z.union([z.literal(""), mobileSchema]).default(""),
+  contactEmail: z.union([z.literal(""), emailSchema]).default(""),
+  dateOfBirth: z
+    .union([z.literal(""), z.iso.date("Enter a valid date")])
+    .default("")
+    .refine((v) => v === "" || (v >= "1900-01-01" && v <= new Date().toISOString().slice(0, 10)), "Enter a valid date of birth"),
+});
 
 const optionalPaise = z
   .union([z.literal(""), z.coerce.number().positive().max(10_000_000)])

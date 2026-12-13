@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/login/actions";
 import { UserIcon } from "../icons";
+import { Avatar } from "./avatar";
 import { forgetAccount, useAccount } from "./use-account";
 
 /** Login / sign-up icon. Shows a small menu on hover or tap. */
@@ -25,7 +26,6 @@ export function AccountMenu() {
     };
   }, [open]);
 
-  const name = account?.email.split("@")[0];
   const item = "block rounded-lg px-3 py-2 text-sm hover:bg-cream hover:text-brand-700";
 
   return (
@@ -38,15 +38,21 @@ export function AccountMenu() {
         title={account ? "My account" : "Log in / Sign up"}
         className="relative grid h-10 w-10 place-items-center rounded-full hover:bg-sand hover:text-brand-700"
       >
-        <UserIcon />
+        {account?.avatarUrl ? <Avatar url={account.avatarUrl} name={account.name} size="sm" /> : <UserIcon />}
         {account && <span className="absolute right-1.5 bottom-1.5 h-2.5 w-2.5 rounded-full border-2 border-cream bg-emerald-500" />}
       </button>
       <div hidden={!open} className="absolute right-0 top-full z-50 w-64 pt-2">
         <div className="card p-2 shadow-xl">
           {account ? (
             <>
-              <p className="px-3 pt-2 pb-1 text-xs text-muted">Signed in as</p>
-              <p className="truncate px-3 pb-2 font-semibold">{name}</p>
+              <Link href="/account/profile" className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-cream" onClick={() => setOpen(false)}>
+                <Avatar url={account.avatarUrl} name={account.name} />
+                <span className="min-w-0">
+                  <span className="block text-xs text-muted">Signed in as</span>
+                  <span className="block truncate font-semibold">{account.name}</span>
+                </span>
+              </Link>
+              <Link href="/account/profile" className={item} onClick={() => setOpen(false)}>My profile</Link>
               <Link href="/account" className={item} onClick={() => setOpen(false)}>My orders</Link>
               <Link href="/wishlist" className={item} onClick={() => setOpen(false)}>My wishlist</Link>
               {account.admin && <Link href="/admin" className={`${item} font-semibold text-brand-700`} onClick={() => setOpen(false)}>Admin dashboard</Link>}

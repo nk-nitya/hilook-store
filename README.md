@@ -200,6 +200,36 @@ Customers can message your shop on WhatsApp to browse categories, order with a p
 
 **Business verification** (Business settings → Security centre → Start verification, with GST or company papers) is not needed to start. It raises how many customers you can message a day and is needed for a green tick later.
 
+### Step 10. Usernames, profile photos and mobile-number login
+
+**Part A (needed now, 2 minutes): usernames and profile photos.** In Supabase, open **SQL Editor → New query**, paste all of [`supabase/migrations/0005_profiles_username.sql`](supabase/migrations/0005_profiles_username.sql) and click **Run**. It adds usernames, date of birth and profile photos (a new `avatars` storage bucket). It is safe to run twice. New customers then pick a username right after their first login code, and everyone can edit their details at **My account → Edit profile** (`/account/profile`).
+
+**Part B (optional, when you are ready): login with a mobile number.** The "Mobile number" tab on the login page says "coming soon" until this is done. Supabase does not send texts itself, so the website sends the code for it. Two ways, pick one:
+
+| | WhatsApp code (recommended) | SMS code (Fast2SMS) |
+|---|---|---|
+| Cost per login | about ₹0.12 to ₹0.15 (Meta's "authentication" rate) | about ₹0.25 |
+| Fixed cost | none | DLT registration, about ₹5,900 a year |
+| Setup | finish Step 9 (WhatsApp) first, then 1 template | DLT approval can take 1 to 2 weeks |
+
+*WhatsApp code:*
+1. Finish Step 9 so `WHATSAPP_ACCESS_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID` are in Vercel.
+2. In **WhatsApp Manager → Message templates → Create template**, choose **Authentication**, name it `login_code`, language **English**, delivery **Copy code**. Submit; approval is usually quick.
+
+*SMS code (only if you prefer SMS):* register your business on a DLT portal (for example Jio or Vodafone DLT), get a sender ID (such as `HILOOK`) and an approved OTP template like `{#var#} is your Hi-Look login code. Do not share it.`, then create a [Fast2SMS](https://www.fast2sms.com) account, add the DLT details there and copy the API key.
+
+*Then, for either way:*
+1. In Supabase, open **Authentication → Sign In / Providers → Phone**, turn **Enable phone provider** on and save (pick any SMS provider in the list; it is not used, the hook below replaces it). If it asks for provider details, leave them empty or use placeholders.
+2. Open **Authentication → Auth Hooks → Add hook → Send SMS hook**. Choose **HTTPS**, URL `https://www.hilookoverseas.com/api/webhooks/auth-sms`, click **Generate secret**, copy the secret (it starts with `v1,whsec_`) and **Create**.
+3. In Vercel add these, then **Redeploy**:
+   - `SEND_SMS_HOOK_SECRET`: the secret from step 2
+   - `ENABLE_PHONE_LOGIN`: `true`
+   - For WhatsApp: `OTP_CHANNEL` = `whatsapp` (and `WHATSAPP_OTP_TEMPLATE` only if you named the template something other than `login_code`)
+   - For SMS: `OTP_CHANNEL` = `fast2sms`, plus `FAST2SMS_API_KEY`, `FAST2SMS_SENDER_ID` and `FAST2SMS_TEMPLATE_ID`
+4. Test: log out, choose **Mobile number**, enter your number and type the code you get.
+
+Customers who log in by mobile number have no email, so checkout asks them for one for order updates.
+
 ---
 
 ## Everyday use

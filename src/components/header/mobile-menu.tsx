@@ -6,6 +6,7 @@ import { signOut } from "@/app/login/actions";
 import type { CategoryNode } from "@/lib/types";
 import { ChevronDown, CloseIcon, MenuIcon } from "../icons";
 import { LogoLockup } from "../logo";
+import { Avatar } from "./avatar";
 import { HomeLink } from "./home-link";
 import { forgetAccount, useAccount } from "./use-account";
 
@@ -47,7 +48,10 @@ export function MobileMenu({ tree }: { tree: CategoryNode[] }) {
             </div>
             <div className="bg-cream px-5 py-4">
               {account ? (
-                <p className="text-sm">Hello, <b>{account.email.split("@")[0]}</b></p>
+                <Link href="/account/profile" onClick={close} className="flex items-center gap-3 text-sm">
+                  <Avatar url={account.avatarUrl} name={account.name} />
+                  <span>Hello, <b>{account.name}</b><span className="block text-xs text-brand-700">View profile</span></span>
+                </Link>
               ) : (
                 <Link href="/login" onClick={close} className="btn w-full">Log in / Sign up</Link>
               )}
@@ -71,6 +75,7 @@ export function MobileMenu({ tree }: { tree: CategoryNode[] }) {
             <Link href="/about" onClick={close} className={row}>About us</Link>
             <Link href="/wishlist" onClick={close} className={row}>My wishlist</Link>
             <Link href="/account" onClick={close} className={row}>My orders</Link>
+            {account && <Link href="/account/profile" onClick={close} className={row}>My profile</Link>}
             <Link href="/faq" onClick={close} className={row}>FAQs</Link>
             {account?.admin && <Link href="/admin" onClick={close} className={`${row} text-brand-700`}>Admin dashboard</Link>}
             {account && (

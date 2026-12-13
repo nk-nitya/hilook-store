@@ -40,5 +40,16 @@ export const env = {
   whatsappAppSecret: () => required("WHATSAPP_APP_SECRET", process.env.WHATSAPP_APP_SECRET),
   whatsappVerifyToken: () => required("WHATSAPP_VERIFY_TOKEN", process.env.WHATSAPP_VERIFY_TOKEN),
   whatsappGraphVersion: () => process.env.WHATSAPP_GRAPH_VERSION || "v25.0",
+  // Login with a mobile number. Stays hidden until Supabase phone login and an
+  // OTP sender are set up (README Step 10), then set ENABLE_PHONE_LOGIN=true.
+  phoneLoginEnabled: () => (process.env.ENABLE_PHONE_LOGIN ?? "").toLowerCase() === "true",
+  sendSmsHookSecret: () => required("SEND_SMS_HOOK_SECRET", process.env.SEND_SMS_HOOK_SECRET),
+  /** "whatsapp" (default) or "fast2sms". */
+  otpChannel: () => ((process.env.OTP_CHANNEL ?? "whatsapp").toLowerCase() === "fast2sms" ? "fast2sms" : "whatsapp") as "whatsapp" | "fast2sms",
+  whatsappOtpTemplate: () => process.env.WHATSAPP_OTP_TEMPLATE || "login_code",
+  whatsappOtpLanguage: () => process.env.WHATSAPP_OTP_LANGUAGE || "en",
+  fast2smsApiKey: () => required("FAST2SMS_API_KEY", process.env.FAST2SMS_API_KEY),
+  fast2smsSenderId: () => required("FAST2SMS_SENDER_ID", process.env.FAST2SMS_SENDER_ID),
+  fast2smsTemplateId: () => required("FAST2SMS_TEMPLATE_ID", process.env.FAST2SMS_TEMPLATE_ID),
   whatsappSupportHours: () => process.env.WHATSAPP_SUPPORT_HOURS || "Mon to Sat, 10 AM to 7 PM",
 };
