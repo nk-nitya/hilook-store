@@ -60,7 +60,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             </p>
           )}
           <div className="mx-auto max-w-sm">
-            <LoginForm next={next} phoneEnabled={env.phoneLoginEnabled()} />
+            <LoginForm next={next} phoneEnabled={env.phoneLoginEnabled()} codeLength={env.loginCodeLength()} />
           </div>
         </div>
       </div>
