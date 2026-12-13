@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getUser, isAdmin } from "@/lib/auth";
+import { displayName, getProfile, getUser, isAdmin } from "@/lib/auth";
 import { getCategories, withCovers } from "@/lib/catalog";
 import { buildCategoryTree } from "@/lib/category-tree";
 import { AccountMenu } from "./header/account-menu";
@@ -13,9 +13,9 @@ import { LogoLockup } from "./logo";
 
 export async function Header() {
   const [categories, user] = await Promise.all([getCategories(), getUser()]);
-  const admin = user ? await isAdmin() : false;
+  const [admin, profile] = user ? await Promise.all([isAdmin(), getProfile()]) : [false, null];
   const tree = buildCategoryTree(await withCovers(categories));
-  const account = user ? { email: user.email ?? "", admin } : null;
+  const account = user ? { name: displayName(user, profile), avatarUrl: profile?.avatar_url ?? null, admin } : null;
 
   return (
     <HeaderShell>
