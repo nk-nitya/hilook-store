@@ -5,8 +5,20 @@ import { AddToCart } from "@/components/add-to-cart";
 import { Gallery } from "@/components/gallery";
 import { PincodeCheck } from "@/components/pincode-check";
 import { WishlistButton } from "@/components/wishlist-button";
-import { getCategories, getProductBySlug } from "@/lib/catalog";
+import { getCategories, getProductBySlug, listProductSlugs } from "@/lib/catalog";
 import { env } from "@/lib/env";
+
+// Product pages are built ahead of time and refreshed in the background
+// (every 5 minutes, or at once when you edit a product in /admin).
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  try {
+    return (await listProductSlugs()).map((slug) => ({ slug }));
+  } catch {
+    return []; // build without Supabase: pages are made on first visit instead
+  }
+}
 
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
   const { slug } = await params;

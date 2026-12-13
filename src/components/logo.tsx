@@ -40,27 +40,37 @@ export function LogoStacked({ className = "" }: { className?: string }) {
 
 
 /**
- * The official stacked lockup: HL monogram on top (shapes untouched) and
- * "HI·LOOK" centred below it, set in the site font. A light depth shadow
- * and a gentle 3D sway of the monogram every 10 seconds; on hover only a soft
- * gold sheen passes over it (nothing moves).
+ * The official stacked lockup: HL monogram on top (shapes untouched), a bold
+ * "HI-LOOK" below it and a smaller, widely spaced "OVERSEAS" under that, all
+ * centred. A light depth shadow and a gentle 3D sway of the monogram every
+ * 10 seconds; on hover only a soft gold sheen passes over it (nothing moves).
  */
 export function LogoLockup({ tone = "burgundy", size = "md", className = "" }: { tone?: "burgundy" | "gold"; size?: "md" | "lg"; className?: string }) {
   const mark = { maskImage: `url(${MARK})`, WebkitMaskImage: `url(${MARK})`, aspectRatio: "1201 / 1194" };
   const color = tone === "gold" ? "text-gold-light" : "text-brand-600";
+  const lg = size === "lg";
   return (
     <span className={`logo-lockup group/logo inline-flex flex-col items-center ${color} ${className}`}>
       <span aria-hidden className="logo-lockup-turn block">
-        <span className={`logo-lockup-mark logo-mask block ${size === "lg" ? "h-20" : "h-9 sm:h-10"}`} style={mark} />
+        <span className={`logo-lockup-mark logo-mask block ${lg ? "h-24" : "h-10 sm:h-12"}`} style={mark} />
       </span>
-      <span
-        aria-hidden
-        className={`block leading-none font-semibold whitespace-nowrap ${size === "lg" ? "mt-2.5 text-[22px] tracking-[0.08em]" : "mt-1 text-[11px] tracking-[0.08em] sm:text-xs"}`}
-        style={{ marginRight: "-0.08em" /* balance the trailing letter-spacing */ }}
-      >
-        HI·LOOK
-      </span>
-      <span className="sr-only">Hi-Look</span>
+      <LogoWords size={lg ? "lg" : "md"} />
+      <span className="sr-only">Hi-Look Overseas</span>
+    </span>
+  );
+}
+
+/** "HI-LOOK" (bold) with "OVERSEAS" (smaller) centred below it. */
+export function LogoWords({ size = "md", className = "" }: { size?: "md" | "lg" | "xl"; className?: string }) {
+  const t = {
+    md: { main: "mt-1 text-[13px] sm:text-[15px]", sub: "mt-[3px] text-[6.5px] sm:text-[7.5px]" },
+    lg: { main: "mt-2.5 text-[26px]", sub: "mt-1.5 text-[12.5px]" },
+    xl: { main: "mt-4 text-3xl sm:text-4xl", sub: "mt-2 text-sm sm:text-base" },
+  }[size];
+  return (
+    <span aria-hidden className={`logo-words flex flex-col items-center leading-none whitespace-nowrap ${className}`}>
+      <span className={`block font-extrabold tracking-[0.04em] ${t.main}`} style={{ marginRight: "-0.04em" }}>HI-LOOK</span>
+      <span className={`block font-bold tracking-[0.42em] ${t.sub}`} style={{ marginRight: "-0.42em" }}>OVERSEAS</span>
     </span>
   );
 }

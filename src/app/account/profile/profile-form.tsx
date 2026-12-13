@@ -1,5 +1,6 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { refreshAccount } from "@/components/header/use-account";
 import { UsernameField } from "@/components/username-field";
 import type { Profile } from "@/lib/auth";
 import { updateProfile, type ProfileState } from "./actions";
@@ -15,6 +16,9 @@ type Props = {
 export function ProfileForm({ profile, loginEmail, loginPhone, initials }: Props) {
   const [state, action, pending] = useActionState(updateProfile, {} as ProfileState);
   const today = new Date().toISOString().slice(0, 10);
+  useEffect(() => {
+    if (state.ok) refreshAccount();
+  }, [state]);
 
   return (
     <form action={action} className="grid gap-8 lg:grid-cols-[300px_1fr]">

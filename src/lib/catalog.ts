@@ -1,17 +1,19 @@
 import "server-only";
 import { cache } from "react";
 import { categoryAndChildrenIds } from "@/lib/category-tree";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import type { Category, ProductFull, ProductWithImages } from "@/lib/types";
 
 const CARD_FIELDS = "*, product_images(id, url, alt, sort_order)";
 
-export async function getCategories(): Promise<Category[]> {
-  const supabase = await createClient();
+// Every read here is public catalogue data, served from the data cache
+// (see lib/supabase/public.ts). cache() also shares one result per render.
+export const getCategories = cache(async (): Promise<Category[]> => {
+  const supabase = createPublicClient();
   const { data, error } = await supabase.from("categories").select("*").order("sort_order");
   if (error) console.error("getCategories", error.message);
   return (data ?? []) as Category[];
-}
+});
 
 export type ProductQuery = {
   categoryId?: string;
@@ -27,7 +29,8 @@ export type ProductQuery = {
 };
 
 export async function listProducts(opts: ProductQuery = {}): Promise<ProductWithImages[]> {
-  const supabase = await createClient();
+  // search terms are endless, so they are not worth caching
+  const supabase = createPublicClient({ fresh: Boolean(opts.q) });
   const base = opts.q
     ? supabase.rpc("search_products", { q: opts.q.slice(0, 80) }).select(CARD_FIELDS)
     : supabase.from("products").select(CARD_FIELDS);
@@ -54,8 +57,8 @@ export async function listProducts(opts: ProductQuery = {}): Promise<ProductWith
   return sortImages((data ?? []) as ProductWithImages[]);
 }
 
-export async function getProductBySlug(slug: string): Promise<ProductFull | null> {
-  const supabase = await createClient();
+export const getProductBySlug = cache(async (slug: string): Promise<ProductFull | null> => {
+  const supabase = createPublicClient();
   const { data } = await supabase
     .from("products")
     .select("*, product_images(*), product_variants(*), categories(slug, name)")
@@ -67,6 +70,14 @@ export async function getProductBySlug(slug: string): Promise<ProductFull | null
   p.product_images.sort((a, b) => a.sort_order - b.sort_order);
   p.product_variants.sort((a, b) => a.sort_order - b.sort_order);
   return p;
+});
+
+/** Slugs of all products on sale, used to build product pages ahead of time. */
+export async function listProductSlugs(): Promise<string[]> {
+  const supabase = createPublicClient();
+  const { data, error } = await supabase.from("products").select("slug").eq("is_active", true).limit(1000);
+  if (error) console.error("listProductSlugs", error.message);
+  return (data ?? []).map((r: { slug: string }) => r.slug);
 }
 
 function sortImages<T extends ProductWithImages>(rows: T[]): T[] {
@@ -81,7 +92,7 @@ type ImageRow = { category_id: string | null; url: string };
 
 /** First picture of every active product, featured and newest first. */
 const getProductCovers = cache(async (): Promise<ImageRow[]> => {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("products")
     .select("category_id, product_images(url, sort_order)")

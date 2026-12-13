@@ -1,16 +1,18 @@
 "use client";
 import Link from "next/link";
-import { Avatar } from "./avatar";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { signOut } from "@/app/login/actions";
 import type { CategoryNode } from "@/lib/types";
 import { ChevronDown, CloseIcon, MenuIcon } from "../icons";
 import { LogoLockup } from "../logo";
+import { Avatar } from "./avatar";
 import { HomeLink } from "./home-link";
+import { forgetAccount, useAccount } from "./use-account";
 
 /** Slide-in menu for phones and tablets. */
-export function MobileMenu({ tree, account }: { tree: CategoryNode[]; account: { name: string; avatarUrl: string | null; admin: boolean } | null }) {
+export function MobileMenu({ tree }: { tree: CategoryNode[] }) {
+  const account = useAccount();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -77,7 +79,7 @@ export function MobileMenu({ tree, account }: { tree: CategoryNode[]; account: {
             <Link href="/faq" onClick={close} className={row}>FAQs</Link>
             {account?.admin && <Link href="/admin" onClick={close} className={`${row} text-brand-700`}>Admin dashboard</Link>}
             {account && (
-              <form action={signOut}>
+              <form action={signOut} onSubmit={forgetAccount}>
                 <button className={`${row} w-full text-left text-muted`}>Log out</button>
               </form>
             )}

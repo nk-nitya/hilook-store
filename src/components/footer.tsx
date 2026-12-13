@@ -4,6 +4,7 @@ import { buildCategoryTree } from "@/lib/category-tree";
 import { env } from "@/lib/env";
 import { MailIcon, PhoneIcon } from "./icons";
 import { LogoLockup } from "./logo";
+import { TAGLINE } from "@/lib/brand";
 
 const care = [
   { href: "/policies/contact", label: "Customer support" },
@@ -40,6 +41,7 @@ export async function Footer() {
           <Link href="/" className="inline-block text-cream" aria-label="Hi-Look home">
             <LogoLockup tone="gold" size="lg" />
           </Link>
+          <p className="tagline mt-4 text-3xl text-gold-light">{TAGLINE}</p>
           <p className="mt-5 max-w-xs text-sm text-cream/75">
             Sarees, fashion jewellery, crochet, purses, handicrafts and home furnishing, handpicked with care and delivered across India.
           </p>

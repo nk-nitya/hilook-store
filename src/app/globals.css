@@ -87,6 +87,9 @@ body::before {
 }
 .logo-lockup-turn {
   transform-style: preserve-3d;
+  /* a hair of same-colour outline makes the monogram read bolder without
+     changing its shapes */
+  filter: drop-shadow(0 0 0.4px currentColor) drop-shadow(0 0 0.4px currentColor);
   animation: logo-turn 10s cubic-bezier(0.45, 0, 0.2, 1) 1.8s infinite;
 }
 @keyframes logo-turn {
@@ -104,6 +107,14 @@ body::before {
 }
 .logo-lockup:hover .logo-lockup-mark {
   background-position: 0 0;
+}
+
+/* Brand tagline "Say Hi to a New Look." in the script face. */
+.tagline {
+  font-family: var(--font-script), var(--font-serif);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
 }
 
 /* Thin gold rule with a diamond in the middle, used under section headings. */
@@ -132,7 +143,8 @@ body::before {
   to { opacity: 1; transform: none; }
 }
 @keyframes page-in {
-  from { opacity: 0; transform: translateY(8px); }
+  /* starts mostly visible, so a page change never flashes blank like a reload */
+  from { opacity: 0.55; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
 }
 @keyframes bump {
@@ -182,7 +194,7 @@ body::before {
 
 /* Each page fades in gently on navigation (see app/template.tsx). */
 .page-enter {
-  animation: page-in 0.5s var(--ease-out-soft) both;
+  animation: page-in 0.3s var(--ease-out-soft) both;
 }
 
 /* Scroll reveal (driven by GSAP in MotionRoot). The hidden starting state
@@ -242,6 +254,9 @@ html.no-intro .preloader {
 }
 .preloader-word {
   animation: fade-up 0.8s 0.25s var(--ease-out-soft) both;
+}
+.preloader-tagline {
+  animation: fade-up 0.8s 0.5s var(--ease-out-soft) both;
 }
 .preloader-line {
   transform-origin: left;

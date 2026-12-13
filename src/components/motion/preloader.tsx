@@ -1,11 +1,18 @@
-// Branded opening animation, shown once per browser session. It is plain
+// Branded opening animation, shown at most once every 30 minutes. It is plain
 // HTML + CSS, so it plays before any JavaScript loads and lifts itself away
 // after about 1.6 seconds. Repeat visits and reduced-motion users skip it.
 
+import { LogoWords } from "../logo";
+import { TAGLINE } from "@/lib/brand";
+
 const MARK = "/brand/hilook-mark.svg";
 
-/** Runs in <head> before paint: skip the preloader if it was already seen. */
-export const preloaderScript = `try{var d=document.documentElement;if(!d.dataset.intro){d.dataset.intro='1';if(sessionStorage.getItem('hl-intro')||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('no-intro')}else{sessionStorage.setItem('hl-intro','1')}}}catch(e){}`;
+/**
+ * Runs in <head> before paint: skip the preloader if it played in the last
+ * 30 minutes. Kept in localStorage (not per tab), because product pages open
+ * in a new tab and should appear straight away.
+ */
+export const preloaderScript = `try{var d=document.documentElement;if(!d.dataset.intro){d.dataset.intro='1';var t=+localStorage.getItem('hl-intro')||0,n=Date.now();if(n-t<18e5||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('no-intro')}else{localStorage.setItem('hl-intro',String(n))}}}catch(e){}`;
 
 export function Preloader() {
   return (
@@ -16,9 +23,8 @@ export function Preloader() {
           className="preloader-mark logo-mask block h-24 sm:h-28"
           style={{ maskImage: `url(${MARK})`, WebkitMaskImage: `url(${MARK})`, aspectRatio: "1201 / 1194" }}
         />
-        <span className="preloader-word mt-4 block text-2xl font-semibold tracking-[0.22em] text-cream" style={{ marginRight: "-0.22em" }}>
-          HI·LOOK
-        </span>
+        <LogoWords size="xl" className="preloader-word text-cream" />
+        <span className="preloader-tagline tagline mt-6 block text-3xl text-gold-light sm:text-4xl">{TAGLINE}</span>
         <span className="preloader-line mt-6 block h-px w-40 bg-gold" />
       </div>
     </div>

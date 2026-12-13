@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/login/actions";
 import { UserIcon } from "../icons";
 import { Avatar } from "./avatar";
-
-type Account = { name: string; avatarUrl: string | null; admin: boolean } | null;
+import { forgetAccount, useAccount } from "./use-account";
 
 /** Login / sign-up icon. Shows a small menu on hover or tap. */
-export function AccountMenu({ account }: { account: Account }) {
+export function AccountMenu() {
+  const account = useAccount();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
@@ -56,7 +56,7 @@ export function AccountMenu({ account }: { account: Account }) {
               <Link href="/account" className={item} onClick={() => setOpen(false)}>My orders</Link>
               <Link href="/wishlist" className={item} onClick={() => setOpen(false)}>My wishlist</Link>
               {account.admin && <Link href="/admin" className={`${item} font-semibold text-brand-700`} onClick={() => setOpen(false)}>Admin dashboard</Link>}
-              <form action={signOut} className="mt-1 border-t border-stone-200 pt-1">
+              <form action={signOut} onSubmit={forgetAccount} className="mt-1 border-t border-stone-200 pt-1">
                 <button className={`${item} w-full text-left`}>Log out</button>
               </form>
             </>
