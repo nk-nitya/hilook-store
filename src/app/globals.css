@@ -394,24 +394,3 @@ html.no-intro .preloader {
 .eyebrow {
   @apply text-[11px] font-semibold tracking-[0.28em] text-brand-500 uppercase;
 }
-
-/* Account menu panel (header/account-menu.tsx): rises in softly. */
-.account-panel {
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(6px) scale(0.98);
-  transform-origin: top right;
-  transition: opacity 0.22s var(--ease-out-soft), transform 0.28s var(--ease-out-soft), visibility 0s linear 0.28s;
-}
-.account-panel[data-open="true"] {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition: opacity 0.22s var(--ease-out-soft), transform 0.28s var(--ease-out-soft), visibility 0s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .account-panel {
-    transition: none;
-    transform: none;
-  }
-}
