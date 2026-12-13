@@ -41,7 +41,7 @@ export async function Footer() {
           <Link href="/" className="inline-block text-cream" aria-label="Hi-Look home">
             <LogoLockup tone="gold" size="lg" />
           </Link>
-          <p className="tagline mt-4 text-3xl text-gold-light">{TAGLINE}</p>
+          <p className="tagline mt-4 text-2xl text-gold-light">{TAGLINE}</p>
           <p className="mt-5 max-w-xs text-sm text-cream/75">
             Sarees, fashion jewellery, crochet, purses, handicrafts and home furnishing, handpicked with care and delivered across India.
           </p>

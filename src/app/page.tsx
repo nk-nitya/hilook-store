@@ -69,7 +69,7 @@ export default async function HomePage() {
 
       {/* brand tagline */}
       <section className="text-center" aria-label="Our promise">
-        <p data-reveal className="tagline text-5xl text-brand-600 sm:text-6xl">{TAGLINE}</p>
+        <p data-reveal className="tagline text-4xl text-brand-600 sm:text-5xl">{TAGLINE}</p>
         <div className="ornament mt-4" aria-hidden>✦</div>
       </section>
 
