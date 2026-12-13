@@ -1,5 +1,6 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { CATALOG_TAG } from "@/lib/supabase/public";
 import Papa from "papaparse";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
@@ -88,6 +89,7 @@ export async function saveProduct(id: string | null, input: ProductFormInput): P
     if (error) return { ok: false, message: friendly(error.message), id: productId! };
   }
 
+  updateTag(CATALOG_TAG);
   revalidatePath("/", "layout");
   return { ok: true, message: "Saved.", id: productId! };
 }
@@ -96,6 +98,7 @@ export async function setProductActive(id: string, active: boolean): Promise<Act
   await requireAdmin();
   const supabase = await createClient();
   const { error } = await supabase.from("products").update({ is_active: active }).eq("id", id);
+  updateTag(CATALOG_TAG);
   revalidatePath("/", "layout");
   return error ? { ok: false, message: error.message } : { ok: true, message: active ? "Product is visible." : "Product hidden." };
 }
@@ -104,6 +107,7 @@ export async function deleteProduct(id: string): Promise<ActionResult> {
   await requireAdmin();
   const supabase = await createClient();
   const { error } = await supabase.from("products").delete().eq("id", id);
+  updateTag(CATALOG_TAG);
   revalidatePath("/", "layout");
   return error ? { ok: false, message: error.message } : { ok: true, message: "Product deleted." };
 }
@@ -234,6 +238,7 @@ export async function importProductsCsv(csvText: string): Promise<{ ok: boolean;
     }
   }
 
+  updateTag(CATALOG_TAG);
   revalidatePath("/", "layout");
   return { ok: errors.length === 0, created, updated, errors };
 }
