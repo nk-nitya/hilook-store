@@ -3,7 +3,6 @@
 // after about 1.6 seconds. Repeat visits and reduced-motion users skip it.
 
 import { LogoWords } from "../logo";
-import { TAGLINE } from "@/lib/brand";
 
 const MARK = "/brand/hilook-mark.svg";
 
@@ -24,7 +23,6 @@ export function Preloader() {
           style={{ maskImage: `url(${MARK})`, WebkitMaskImage: `url(${MARK})`, aspectRatio: "1201 / 1194" }}
         />
         <LogoWords size="xl" className="preloader-word text-cream" />
-        <span className="preloader-tagline tagline mt-6 block text-3xl text-gold-light sm:text-4xl">{TAGLINE}</span>
         <span className="preloader-line mt-6 block h-px w-40 bg-gold" />
       </div>
     </div>

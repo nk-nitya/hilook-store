@@ -255,9 +255,6 @@ html.no-intro .preloader {
 .preloader-word {
   animation: fade-up 0.8s 0.25s var(--ease-out-soft) both;
 }
-.preloader-tagline {
-  animation: fade-up 0.8s 0.5s var(--ease-out-soft) both;
-}
 .preloader-line {
   transform-origin: left;
   animation: grow 1.2s 0.2s var(--ease-out-soft) both;
