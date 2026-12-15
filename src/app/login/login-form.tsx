@@ -5,7 +5,7 @@ import { UsernameField } from "@/components/username-field";
 import { login, type LoginMethod, type LoginState } from "./actions";
 import { OtpInput } from "./otp-input";
 
-export function LoginForm({ next, phoneEnabled }: { next: string; phoneEnabled: boolean }) {
+export function LoginForm({ next, phoneEnabled, codeLength }: { next: string; phoneEnabled: boolean; codeLength: number }) {
   const [state, action, pending] = useActionState(login, { step: "start", method: "email", next } as LoginState);
   // The tab the shopper picked before sending a code.
   const [tab, setTab] = useState<LoginMethod>(state.method);
@@ -53,12 +53,12 @@ export function LoginForm({ next, phoneEnabled }: { next: string; phoneEnabled: 
           accent={method === "phone" ? "phone" : "inbox"}
           sub={
             <>
-              We sent a 6-digit code to <strong className="text-ink">{where}</strong>.{" "}
+              We sent a {method === "phone" ? 6 : codeLength}-digit code to <strong className="text-ink">{where}</strong>.{" "}
               {method === "phone" ? "It arrives on WhatsApp or SMS." : "It may take a minute. Check spam too."}
             </>
           }
         />
-        <OtpInput disabled={pending} />
+        <OtpInput key={state.notice ?? "code"} length={method === "phone" ? 6 : codeLength} disabled={pending} />
         <Message state={state} />
         <button className="btn w-full py-3.5 text-base" disabled={pending}>{pending ? "Checking..." : "Verify and continue"}</button>
         <div className="flex items-center justify-between text-sm">

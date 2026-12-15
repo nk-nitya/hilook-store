@@ -402,8 +402,66 @@ html.no-intro .preloader {
 .tg.is-on .tg-sign { animation: fade-up 0.8s 0.9s var(--ease-out-soft) both; }
 .tg.is-on .tg-quote { animation: tg-pop 0.9s var(--ease-out-soft) both; }
 @keyframes tg-grow { from { opacity: 0; transform: scaleX(0.2); } to { opacity: 1; transform: none; } }
+/* gold "New Look." (gradient per word) with a hand-drawn swash and a sparkle */
+.tg-gold .tg-word {
+  background: linear-gradient(100deg, #c5a477, #f1dcb2 45%, #c5a477 75%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.08em;
+}
+.tg-swash path { stroke-dasharray: 340; stroke-dashoffset: 340; }
+.tg.is-on .tg-swash path { animation: tg-draw 1.2s 1.1s var(--ease-out-soft) forwards; }
+@keyframes tg-draw { to { stroke-dashoffset: 0; } }
+.tg-spark { opacity: 0; }
+.tg.is-on .tg-spark { animation: tg-twinkle 3.2s 1.6s ease-in-out infinite; }
+@keyframes tg-twinkle { 0%, 100% { opacity: 0; transform: scale(0.4) rotate(0); } 15% { opacity: 1; transform: scale(1) rotate(45deg); } 35% { opacity: 0; transform: scale(0.4) rotate(90deg); } }
 @keyframes tg-pop { from { opacity: 0; transform: scale(0.6) rotate(-8deg); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .tg *, .tg.is-on * { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .tg *, .tg.is-on * { animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
+}
+
+/* Account menu (header/account-menu.tsx): drop-down card on computers,
+   bottom sheet on phones. Both fade and slide softly. */
+.account-pop,
+.account-sheet {
+  visibility: hidden;
+  transition: visibility 0s linear 0.3s;
+}
+.account-pop[data-open="true"],
+.account-sheet[data-open="true"] {
+  visibility: visible;
+  transition: visibility 0s;
+}
+.account-pop {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.2s var(--ease-out-soft), transform 0.25s var(--ease-out-soft), visibility 0s linear 0.25s;
+}
+.account-pop[data-open="true"] {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.2s var(--ease-out-soft), transform 0.25s var(--ease-out-soft), visibility 0s;
+}
+.account-sheet-dim {
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out-soft);
+}
+.account-sheet[data-open="true"] .account-sheet-dim {
+  opacity: 1;
+}
+.account-sheet-panel {
+  transform: translateY(105%);
+  transition: transform 0.35s var(--ease-out-soft);
+}
+.account-sheet[data-open="true"] .account-sheet-panel {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-pop,
+  .account-sheet-dim,
+  .account-sheet-panel {
+    transition: none;
+  }
 }
