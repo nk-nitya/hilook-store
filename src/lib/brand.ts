@@ -1,4 +1,4 @@
-/** The brand tagline, shown in the hero, the footer and the opening animation. */
+/** The brand tagline, shown on the home page and in the footer. */
 export const TAGLINE = "Say Hi to a New Look.";
 
 /** Our sister company's website, linked from the About page. */

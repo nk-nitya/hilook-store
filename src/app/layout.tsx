@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, Instrument_Serif, Pinyon_Script } from "next/font/google";
+import { Instrument_Sans, Instrument_Serif, Playfair_Display } from "next/font/google";
 import { CartProvider } from "@/components/cart-provider";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
@@ -24,10 +24,11 @@ const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",
 });
 
-// Elegant script face, used only for the brand tagline.
-const script = Pinyon_Script({
+// Fashion-magazine italic, used only for the brand tagline.
+const script = Playfair_Display({
   subsets: ["latin"],
-  weight: "400",
+  weight: "500",
+  style: "italic",
   display: "swap",
   variable: "--font-script",
 });

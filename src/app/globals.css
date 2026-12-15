@@ -109,12 +109,13 @@ body::before {
   background-position: 0 0;
 }
 
-/* Brand tagline "Say Hi to a New Look." in the script face. */
+/* Brand tagline "Say Hi to a New Look." in Playfair Display italic. */
 .tagline {
   font-family: var(--font-script), var(--font-serif);
-  font-weight: 400;
+  font-style: italic;
+  font-weight: 500;
   line-height: 1.15;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.005em;
 }
 
 /* Thin gold rule with a diamond in the middle, used under section headings. */
@@ -255,9 +256,6 @@ html.no-intro .preloader {
 .preloader-word {
   animation: fade-up 0.8s 0.25s var(--ease-out-soft) both;
 }
-.preloader-tagline {
-  animation: fade-up 0.8s 0.5s var(--ease-out-soft) both;
-}
 .preloader-line {
   transform-origin: left;
   animation: grow 1.2s 0.2s var(--ease-out-soft) both;
@@ -393,6 +391,35 @@ html.no-intro .preloader {
 }
 .eyebrow {
   @apply text-[11px] font-semibold tracking-[0.28em] text-brand-500 uppercase;
+}
+
+/* ---------- Tagline band (see TaglineBand) ---------- */
+.tg .tg-word { display: inline-block; opacity: 0; transform: translateY(0.45em); }
+.tg.is-on .tg-word { animation: tg-rise 0.9s var(--ease-out-soft) both; }
+@keyframes tg-rise { from { opacity: 0; transform: translateY(0.45em); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.tg .tg-rule, .tg .tg-sign, .tg .tg-quote { opacity: 0; }
+.tg.is-on .tg-rule { animation: tg-grow 1.1s 0.7s var(--ease-out-soft) both; }
+.tg.is-on .tg-sign { animation: fade-up 0.8s 0.9s var(--ease-out-soft) both; }
+.tg.is-on .tg-quote { animation: tg-pop 0.9s var(--ease-out-soft) both; }
+@keyframes tg-grow { from { opacity: 0; transform: scaleX(0.2); } to { opacity: 1; transform: none; } }
+/* gold "New Look." (gradient per word) with a hand-drawn swash and a sparkle */
+.tg-gold .tg-word {
+  background: linear-gradient(100deg, #c5a477, #f1dcb2 45%, #c5a477 75%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.08em;
+}
+.tg-swash path { stroke-dasharray: 340; stroke-dashoffset: 340; }
+.tg.is-on .tg-swash path { animation: tg-draw 1.2s 1.1s var(--ease-out-soft) forwards; }
+@keyframes tg-draw { to { stroke-dashoffset: 0; } }
+.tg-spark { opacity: 0; }
+.tg.is-on .tg-spark { animation: tg-twinkle 3.2s 1.6s ease-in-out infinite; }
+@keyframes tg-twinkle { 0%, 100% { opacity: 0; transform: scale(0.4) rotate(0); } 15% { opacity: 1; transform: scale(1) rotate(45deg); } 35% { opacity: 0; transform: scale(0.4) rotate(90deg); } }
+@keyframes tg-pop { from { opacity: 0; transform: scale(0.6) rotate(-8deg); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tg *, .tg.is-on * { animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
 }
 
 /* Account menu (header/account-menu.tsx): drop-down card on computers,
