@@ -392,3 +392,18 @@ html.no-intro .preloader {
 .eyebrow {
   @apply text-[11px] font-semibold tracking-[0.28em] text-brand-500 uppercase;
 }
+
+/* ---------- Tagline band (see TaglineBand) ---------- */
+.tg .tg-word { display: inline-block; opacity: 0; transform: translateY(0.45em); }
+.tg.is-on .tg-word { animation: tg-rise 0.9s var(--ease-out-soft) both; }
+@keyframes tg-rise { from { opacity: 0; transform: translateY(0.45em); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.tg .tg-rule, .tg .tg-sign, .tg .tg-quote { opacity: 0; }
+.tg.is-on .tg-rule { animation: tg-grow 1.1s 0.7s var(--ease-out-soft) both; }
+.tg.is-on .tg-sign { animation: fade-up 0.8s 0.9s var(--ease-out-soft) both; }
+.tg.is-on .tg-quote { animation: tg-pop 0.9s var(--ease-out-soft) both; }
+@keyframes tg-grow { from { opacity: 0; transform: scaleX(0.2); } to { opacity: 1; transform: none; } }
+@keyframes tg-pop { from { opacity: 0; transform: scale(0.6) rotate(-8deg); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tg *, .tg.is-on * { animation: none !important; opacity: 1 !important; transform: none !important; }
+}

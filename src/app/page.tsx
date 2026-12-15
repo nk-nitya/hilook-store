@@ -11,7 +11,7 @@ import { buildCategoryTree } from "@/lib/category-tree";
 import { env } from "@/lib/env";
 import { formatINR } from "@/lib/format";
 import { HERO_SLIDES } from "@/lib/hero";
-import { TAGLINE } from "@/lib/brand";
+import { TaglineBand } from "@/components/tagline";
 
 // Built once and refreshed in the background every 5 minutes (or at once
 // when you change products or categories in /admin).
@@ -67,11 +67,8 @@ export default async function HomePage() {
         ))}
       </section>
 
-      {/* brand tagline */}
-      <section className="text-center" aria-label="Our promise">
-        <p data-reveal className="tagline text-4xl text-brand-600 sm:text-5xl">{TAGLINE}</p>
-        <div className="ornament mt-4" aria-hidden>✦</div>
-      </section>
+      {/* brand tagline on a burgundy ribbon */}
+      <TaglineBand />
 
       <section>
         <SectionHeading eyebrow="Explore the collection" title="Shop by *category*" />
