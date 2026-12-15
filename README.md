@@ -69,7 +69,8 @@ Supabase's built-in email sender only emails **your own Supabase team members**,
    ```
 
    Click **Save** after each one.
-9. Test: open your site in a private window, go to **Login**, enter an email that is not your Supabase login, and check the inbox (and spam). You should get a 6-digit code.
+9. Go to **Authentication → Sign In / Providers → Email** and set **Email OTP Length** to `6`, then **Save**. (New Supabase projects default to 8; the login page shows 6 boxes. If you keep 8, add `LOGIN_CODE_LENGTH` = `8` in Vercel instead.)
+10. Test: open your site in a private window, go to **Login**, enter an email that is not your Supabase login, and check the inbox (and spam). You should get a 6-digit code.
 
 ### Step 2. Set up Razorpay in test mode, about 5 minutes
 

@@ -44,7 +44,7 @@ export const verifyPaymentSchema = z.object({
 });
 
 export const emailSchema = z.email("Enter a valid email address").trim().toLowerCase().max(200);
-export const otpSchema = z.string().trim().regex(/^[0-9]{6,10}$/, "Enter the 6-digit code we sent you");
+export const otpSchema = z.string().trim().regex(/^[0-9]{6,10}$/, "Enter the full code we sent you");
 
 /** Indian mobile number. Accepts "98765 43210", "+91 98765-43210" or "098765..." and keeps the 10 digits. */
 export const mobileSchema = z

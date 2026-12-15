@@ -42,6 +42,8 @@ export const env = {
   whatsappGraphVersion: () => process.env.WHATSAPP_GRAPH_VERSION || "v25.0",
   // Login with a mobile number. Stays hidden until Supabase phone login and an
   // OTP sender are set up (README Step 10), then set ENABLE_PHONE_LOGIN=true.
+  // Must match Supabase -> Authentication -> Sign In / Providers -> Email -> "Email OTP Length" (6 to 8).
+  loginCodeLength: () => Math.min(8, Math.max(6, Number(process.env.LOGIN_CODE_LENGTH) || 6)),
   phoneLoginEnabled: () => (process.env.ENABLE_PHONE_LOGIN ?? "").toLowerCase() === "true",
   sendSmsHookSecret: () => required("SEND_SMS_HOOK_SECRET", process.env.SEND_SMS_HOOK_SECRET),
   /** "whatsapp" (default) or "fast2sms". */

@@ -394,3 +394,47 @@ html.no-intro .preloader {
 .eyebrow {
   @apply text-[11px] font-semibold tracking-[0.28em] text-brand-500 uppercase;
 }
+
+/* Account menu (header/account-menu.tsx): drop-down card on computers,
+   bottom sheet on phones. Both fade and slide softly. */
+.account-pop,
+.account-sheet {
+  visibility: hidden;
+  transition: visibility 0s linear 0.3s;
+}
+.account-pop[data-open="true"],
+.account-sheet[data-open="true"] {
+  visibility: visible;
+  transition: visibility 0s;
+}
+.account-pop {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.2s var(--ease-out-soft), transform 0.25s var(--ease-out-soft), visibility 0s linear 0.25s;
+}
+.account-pop[data-open="true"] {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.2s var(--ease-out-soft), transform 0.25s var(--ease-out-soft), visibility 0s;
+}
+.account-sheet-dim {
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out-soft);
+}
+.account-sheet[data-open="true"] .account-sheet-dim {
+  opacity: 1;
+}
+.account-sheet-panel {
+  transform: translateY(105%);
+  transition: transform 0.35s var(--ease-out-soft);
+}
+.account-sheet[data-open="true"] .account-sheet-panel {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-pop,
+  .account-sheet-dim,
+  .account-sheet-panel {
+    transition: none;
+  }
+}
