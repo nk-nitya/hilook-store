@@ -95,12 +95,18 @@ You must be 18 or older to create an account or place an order. If you are young
 
 ## 5. Products
 • We try to show every product accurately. Colours can look different on different screens, and handmade pieces vary slightly.
-• Read the ingredients and directions before using cosmetics, and try a little on your skin first. Stop using a product if your skin reacts.
 
-## 6. Delivery, returns and refunds
+## 6. Product photos and AI
+• Our product photos start as real photos of the products we sell. We may use artificial intelligence (AI) tools to improve them, for example to correct lighting, sharpen details, or change or clean up the background.
+• We do not use AI to hide a flaw, or to change a product's real colour, design, size, material or what is included.
+• Props, models, rooms and backgrounds in a photo may be created with AI. They are only for display and are not part of what you buy.
+• Small differences in shade or texture can remain. The product name, description and size details tell you what you will receive.
+• If a photo makes something unclear, ask us before you order. If the item you receive does not match its photo or description, our returns policy covers you.
+
+## 7. Delivery, returns and refunds
 All sales are final. We give refunds or replacements only for the exceptions in our returns policy, such as damaged, faulty or wrong items, or where the law requires it. Our shipping policy and returns policy explain these. They are part of these terms.
 
-## 7. What you must not do
+## 8. What you must not do
 You must not:
 • try to break into this website, another person's account, our admin pages or our systems;
 • test, scan or attack our security without our written permission;
@@ -110,31 +116,31 @@ You must not:
 • copy our website or pretend to be us.
 We may block accounts, cancel orders and report these acts to the authorities. Hacking and online fraud are offences under Indian law, including the Information Technology Act, 2000.
 
-## 8. Reporting a security problem
+## 9. Reporting a security problem
 If you find a weakness by accident, please report it on our complaints page and choose "Report a security problem". Do not look at other people's data, change anything, or share the problem publicly before we have fixed it.
 
-## 9. Our content
+## 10. Our content
 The Hi-Look name, logo, designs, photos and text belong to us or our partners. You may not use them for business without our written permission.
 
-## 10. Our responsibility
+## 11. Our responsibility
 • We are responsible for the products we sell, as consumer law requires. Nothing in these terms takes away your legal rights.
 • As far as the law allows, we are not responsible for losses we could not reasonably have expected, or for business losses.
-• As far as the law allows, you are responsible for losses we suffer because you broke section 7.
+• As far as the law allows, you are responsible for losses we suffer because you broke section 8.
 • We are not responsible for delays caused by events outside our control, such as floods, strikes or network failures. We will tell you, and you may cancel for a full refund.
 
-## 11. Security
+## 12. Security
 We use technical measures to protect this website and your data. No website can promise to be completely safe from every attack, so please keep your login codes and devices secure too.
 
-## 12. Changes
+## 13. Changes
 We may update these terms. The terms you agreed to when you ordered apply to that order.
 
-## 13. Complaints
+## 14. Complaints
 ${complaintLines()}
 
-## 14. Law
+## 15. Law
 These terms follow the laws of India. ${BUSINESS.city ? `Disputes go to the courts of ${BUSINESS.city}, but you may` : "You may"} always use the consumer commission that consumer law gives you.
 
-## 15. Who we are
+## 16. Who we are
 ${contactLines()}`,
   },
   privacy: {

@@ -181,7 +181,7 @@ export function ProductForm({ product, categories }: { product?: ProductFull; ca
       <section className="card grid gap-4 p-5 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <h2 className="font-semibold">Legal details</h2>
-          <p className="text-sm text-muted">Shown on the product page. Copy them from the packet. Expiry matters most for cosmetics; the importer is only for goods made abroad.</p>
+          <p className="text-sm text-muted">Shown on the product page. Copy them from the packet. Fill in expiry only if the product has one; the importer is only for goods made abroad.</p>
         </div>
         {LEGAL_FIELDS.map(({ key, label, placeholder }) => (
           <label key={key}>

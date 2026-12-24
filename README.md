@@ -1,6 +1,6 @@
 # Hilook Overseas online store
 
-The website for **hilookoverseas.com**: a shop for sarees, jewellery, cosmetics, cushion covers, blankets, crochet and handicrafts, with an admin panel to manage products and orders.
+The website for **hilookoverseas.com**: a shop for sarees, jewellery, cushion covers, blankets, crochet and handicrafts, with an admin panel to manage products and orders.
 
 **What it can do**
 
