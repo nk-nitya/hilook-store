@@ -1,3 +1,4 @@
+import type { ProductFull } from "@/lib/types";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -93,12 +94,38 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           <h2 className="eyebrow mb-2">Description</h2>
           <p className="text-sm leading-relaxed whitespace-pre-line text-muted">{product.description}</p>
         </div>
+        <ProductDetails product={product} />
         <ul className="space-y-1 text-sm text-muted">
           <li>✓ Secure payment with UPI, cards and netbanking</li>
           {env.codEnabled() && <li>✓ Cash on delivery available</li>}
           <li>✓ Shipped with tracking across India</li>
         </ul>
       </div>
+    </div>
+  );
+}
+
+/** Details the packet carries, which online shops in India must show too. */
+function ProductDetails({ product }: { product: ProductFull }) {
+  const rows = [
+    ["Country of origin", product.country_of_origin],
+    ["Net quantity", product.net_quantity],
+    ["Maker or packer", product.manufacturer],
+    ["Importer", product.importer],
+    ["Best before", product.best_before],
+  ].filter((r): r is [string, string] => Boolean(r[1]));
+  if (rows.length === 0) return null;
+  return (
+    <div>
+      <h2 className="eyebrow mb-2">Product information</h2>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
+        {rows.map(([label, value]) => (
+          <div key={label} className="contents">
+            <dt className="text-muted">{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }

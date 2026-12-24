@@ -50,6 +50,12 @@ export type Product = {
   weight_grams: number;
   is_active: boolean;
   is_featured: boolean;
+  /** Legal details. Missing until migration 0006 is run. */
+  country_of_origin?: string | null;
+  manufacturer?: string | null;
+  importer?: string | null;
+  net_quantity?: string | null;
+  best_before?: string | null;
   created_at: string;
   updated_at: string;
 };

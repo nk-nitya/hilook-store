@@ -107,7 +107,7 @@ export default async function HomePage() {
 
       {featured.length > 0 && (
         <section>
-          <SectionHeading eyebrow="Loved by our customers" title="Our *bestsellers*" href="/search" />
+          <SectionHeading eyebrow="Handpicked for you" title="Our *favourites*" href="/search" />
           <ProductGrid products={featured} />
         </section>
       )}

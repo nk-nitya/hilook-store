@@ -17,6 +17,7 @@ export default async function ImportPage() {
           <li><strong>sku</strong>: if a product with the same SKU exists, it is updated instead of added again.</li>
           <li><strong>image_urls</strong>: photo links starting with https, separated by |. You can also add photos later from the product page.</li>
           <li><strong>variants</strong>: options like <code>Red:10|Blue:5</code> (name:stock) or <code>Small:10:499|Large:4:599</code> (name:stock:price).</li>
+          <li><strong>country_of_origin</strong>, <strong>net_quantity</strong>, <strong>manufacturer</strong>, <strong>importer</strong>, <strong>best_before</strong>: details from the packet, shown on the product page.</li>
           <li><strong>active</strong> and <strong>featured</strong>: yes or no.</li>
         </ul>
       </div>

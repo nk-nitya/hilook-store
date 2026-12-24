@@ -22,10 +22,28 @@ export const isAdmin = cache(async (): Promise<boolean> => {
   return !error && data === true;
 });
 
+export type AdminStatus = "none" | "setup" | "verify" | "ok";
+
+/**
+ * "setup": an admin who has not added an authenticator app yet.
+ * "verify": has one, but has not typed its code in this login.
+ */
+export const adminStatus = cache(async (): Promise<AdminStatus> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_status");
+  if (!error) return data as AdminStatus;
+  // PGRST202: migration 0006 has not been run yet, so there is no second code to ask for.
+  if (error.code === "PGRST202") return (await isAdmin()) ? "ok" : "none";
+  console.error("admin_status", error.code, error.message);
+  return "none";
+});
+
 /** Use at the top of every admin page and admin action. */
 export async function requireAdmin() {
   const user = await requireUser("/admin");
-  if (!(await isAdmin())) redirect("/?error=not-admin");
+  const status = await adminStatus();
+  if (status === "none") redirect("/?error=not-admin");
+  if (status !== "ok") redirect("/admin-check");
   return user;
 }
 
@@ -36,7 +54,6 @@ export type Profile = {
   phone: string | null;
   username: string | null;
   avatar_url: string | null;
-  date_of_birth: string | null;
 };
 
 /** The signed-in person's profile row, or null. Runs once per page load. */
@@ -46,13 +63,13 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, email, full_name, phone, username, avatar_url, date_of_birth")
+    .select("id, email, full_name, phone, username, avatar_url")
     .eq("id", user.id)
     .maybeSingle<Profile>();
   if (error) {
     // Before migration 0005 the new columns do not exist yet: fall back to the old ones.
     const { data: old } = await supabase.from("profiles").select("id, email, full_name, phone").eq("id", user.id).maybeSingle();
-    return old ? { ...old, username: null, avatar_url: null, date_of_birth: null } : null;
+    return old ? { ...old, username: null, avatar_url: null } : null;
   }
   return data ?? null;
 });

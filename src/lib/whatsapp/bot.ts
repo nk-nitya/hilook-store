@@ -155,6 +155,7 @@ async function showConfirm(contact: Contact, store: BotStore): Promise<OutMessag
   ];
   if (cod?.ok) lines.push(`Total with cash on delivery: ${formatINR(cod.totalPaise)} (includes ${formatINR(cod.codFeePaise)} COD fee)`);
   lines.push("", "*Deliver to*", formatAddress(a));
+  lines.push("", `By ordering you confirm you are 18 or older and agree to our terms: ${store.siteUrl}/policies/terms`);
   const buttons = [{ id: "pay:razorpay", title: "Pay online" }];
   if (cod?.ok) buttons.push({ id: "pay:cod", title: "Cash on delivery" });
   buttons.push({ id: "cancel", title: "Cancel" });

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isSameOrigin, jsonError } from "@/lib/http";
 import { markOrderPaid } from "@/lib/orders";
-import { verifyPaymentSignature } from "@/lib/razorpay";
+import { getCapturedPayment, verifyPaymentSignature } from "@/lib/razorpay";
 import { rateLimit } from "@/lib/rate-limit";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { verifyPaymentSchema } from "@/lib/validation";
@@ -31,9 +31,21 @@ export async function POST(request: Request) {
     return jsonError("Payment could not be verified. If money was deducted, it will be refunded automatically.", 400);
   }
 
+  // Only mark the order paid once Razorpay says it has collected the money.
+  // If that check fails, the order stays "waiting" and the webhook finishes it.
+  let payment = null;
+  try {
+    payment = await getCapturedPayment(p.razorpay_payment_id, p.razorpay_order_id);
+  } catch (e) {
+    console.error("payment check", e);
+  }
+  if (!payment) return NextResponse.json({ ok: true, orderId: order.id, pending: true });
+
   await markOrderPaid({
     razorpayOrderId: p.razorpay_order_id,
     razorpayPaymentId: p.razorpay_payment_id,
+    amountPaise: payment.amount,
+    method: payment.method ?? null,
     source: "checkout",
   });
   return NextResponse.json({ ok: true, orderId: order.id });

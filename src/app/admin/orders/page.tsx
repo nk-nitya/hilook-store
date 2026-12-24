@@ -19,6 +19,9 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
   if (q) query = query.or(`order_number.eq.${q.replace(/[^A-Za-z0-9]/g, "")},phone.eq.${q.replace(/\D/g, "") || "0"}`);
   const { data } = await query;
   const orders = (data ?? []) as Order[];
+  const { data: notes } = await supabase.from("order_admin_notes").select("order_id, note").in("order_id", orders.map((o) => o.id));
+  const noteFor = new Map((notes ?? []).map((n) => [n.order_id as string, n.note as string]));
+  for (const o of orders) o.admin_note = noteFor.get(o.id) ?? o.admin_note;
 
   const tabs = [
     { key: "", label: "All" },

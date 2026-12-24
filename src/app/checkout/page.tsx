@@ -14,6 +14,7 @@ export default async function CheckoutPage() {
   const { data: last } = await supabase
     .from("orders")
     .select("shipping_name, phone, address_line1, address_line2, city, state, pincode")
+    .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -23,6 +24,7 @@ export default async function CheckoutPage() {
       email={user.email || ""}
       contactEmail={user.email ? "" : (profile?.email ?? "")}
       codEnabled={env.codEnabled()}
+      codFeePaise={env.codFeePaise()}
       initial={{
         shippingName: last?.shipping_name ?? profile?.full_name ?? "",
         phone: last?.phone ?? profile?.phone ?? (user.phone ? user.phone.slice(-10) : ""),
