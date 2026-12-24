@@ -65,11 +65,11 @@ Supabase's built-in email sender only emails **your own Supabase team members**,
    <h2>Your Hi-Look Overseas login code</h2>
    <p>Enter this code to log in: <strong style="font-size:24px;letter-spacing:4px">{{ .Token }}</strong></p>
    <p>Or tap here: <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Log in to Hi-Look</a></p>
-   <p>The code works once and expires in 1 hour. If you did not ask for it, ignore this email.</p>
+   <p>The code works once and expires in 10 minutes. If you did not ask for it, ignore this email.</p>
    ```
 
    Click **Save** after each one.
-9. Go to **Authentication → Sign In / Providers → Email** and set **Email OTP Length** to `6`, then **Save**. (New Supabase projects default to 8; the login page shows 6 boxes. If you keep 8, add `LOGIN_CODE_LENGTH` = `8` in Vercel instead.)
+9. Go to **Authentication → Sign In / Providers → Email** and set **Email OTP Length** to `6`, then **Save**. (New Supabase projects default to 8; the login page shows 6 boxes. If you keep 8, add `LOGIN_CODE_LENGTH` = `8` in Vercel instead.) On the same screen set **Email OTP Expiration** to `600` seconds (10 minutes), so a login code cannot be guessed or reused later.
 10. Test: open your site in a private window, go to **Login**, enter an email that is not your Supabase login, and check the inbox (and spam). You should get a 6-digit code.
 
 ### Step 2. Set up Razorpay in test mode, about 5 minutes
@@ -269,6 +269,22 @@ npm run lint && npm test && npm run build
 - `supabase/migrations`: schema, RLS policies, storage bucket, stock and rate-limit functions
 - Money is stored as integer paise everywhere.
 
+
+## Security, privacy and complaints (migration 0006)
+
+1. In Supabase, open **SQL Editor → New query**, paste all of `supabase/migrations/0006_security.sql` and press **Run**. It is safe to run before or after the website updates.
+2. Open `/admin` on your site and add an authenticator app (Google or Microsoft Authenticator) straight away. Until you do, your email code alone still opens the admin page. After that, both the website and the database ask for the app's code.
+3. Your legal and contact details are in `src/lib/business.ts`. Change them there. They appear on the policy pages, the complaints page and the footer.
+4. Check **Admin → Complaints** often. The law asks for a reply within 48 hours and a solution within a month.
+5. For every product, fill in **Legal details** (country of origin, maker, quantity, expiry).
+
+*Lost the phone with your authenticator app?* In Supabase, open **SQL Editor** and run this with your own email, then set the app up again at `/admin`:
+
+```sql
+delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'you@example.com');
+```
+
+Protect your Supabase, Vercel, GitHub, Razorpay and hosting accounts with two-step login too. Anyone who gets into those can get past the website's own protection.
 
 ## Sample catalogue and pictures
 

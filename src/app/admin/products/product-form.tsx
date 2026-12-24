@@ -25,6 +25,14 @@ async function compress(file: File): Promise<Blob> {
   );
 }
 
+const LEGAL_FIELDS = [
+  { key: "countryOfOrigin", label: "Country of origin", placeholder: "India" },
+  { key: "netQuantity", label: "Net quantity", placeholder: "1 piece, or 30 ml" },
+  { key: "manufacturer", label: "Maker or packer (name and address)", placeholder: "" },
+  { key: "importer", label: "Importer (name and address, if imported)", placeholder: "" },
+  { key: "bestBefore", label: "Best before or expiry", placeholder: "24 months from manufacture" },
+] as const;
+
 export function ProductForm({ product, categories }: { product?: ProductFull; categories: Category[] }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -43,6 +51,11 @@ export function ProductForm({ product, categories }: { product?: ProductFull; ca
     weightGrams: String(product?.weight_grams ?? 500),
     isActive: product?.is_active ?? true,
     isFeatured: product?.is_featured ?? false,
+    countryOfOrigin: product?.country_of_origin ?? "",
+    manufacturer: product?.manufacturer ?? "",
+    importer: product?.importer ?? "",
+    netQuantity: product?.net_quantity ?? "",
+    bestBefore: product?.best_before ?? "",
   });
   const [images, setImages] = useState<ImageRow[]>(product?.product_images.map((i) => ({ url: i.url, alt: i.alt })) ?? []);
   const [variants, setVariants] = useState<VariantRow[]>(
@@ -161,8 +174,21 @@ export function ProductForm({ product, categories }: { product?: ProductFull; ca
           <input type="checkbox" checked={f.isActive} onChange={set("isActive")} /> Visible in the shop
         </label>
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={f.isFeatured} onChange={set("isFeatured")} /> Show in Bestsellers on the home page
+          <input type="checkbox" checked={f.isFeatured} onChange={set("isFeatured")} /> Show in Our favourites on the home page
         </label>
+      </section>
+
+      <section className="card grid gap-4 p-5 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <h2 className="font-semibold">Legal details</h2>
+          <p className="text-sm text-muted">Shown on the product page. Copy them from the packet. Expiry matters most for cosmetics; the importer is only for goods made abroad.</p>
+        </div>
+        {LEGAL_FIELDS.map(({ key, label, placeholder }) => (
+          <label key={key}>
+            <span className="label">{label}</span>
+            <input value={f[key]} onChange={set(key)} maxLength={300} placeholder={placeholder} className="input" />
+          </label>
+        ))}
       </section>
 
       <section className="card space-y-3 p-5">

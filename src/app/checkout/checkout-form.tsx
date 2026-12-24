@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -43,13 +44,16 @@ export function CheckoutForm({
   contactEmail: initialContactEmail,
   initial,
   codEnabled,
+  codFeePaise,
 }: {
   email: string;
   /** Only for shoppers who logged in with a mobile number */
   contactEmail: string;
   initial: Address;
   codEnabled: boolean;
+  codFeePaise: number;
 }) {
+  const [agreed, setAgreed] = useState(false);
   const [contactEmail, setContactEmail] = useState(initialContactEmail);
   const router = useRouter();
   const { lines, ready, clear } = useCart();
@@ -95,7 +99,7 @@ export function CheckoutForm({
       const res = await fetch("/api/checkout/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items, address, paymentMethod: method, ...(email ? {} : { contactEmail: contactEmail.trim() }) }),
+        body: JSON.stringify({ items, address, paymentMethod: method, acceptTerms: agreed, ...(email ? {} : { contactEmail: contactEmail.trim() }) }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Could not place the order.");
@@ -199,7 +203,9 @@ export function CheckoutForm({
           {codEnabled && (
             <label className="flex items-center gap-3">
               <input type="radio" name="method" checked={method === "cod"} onChange={() => setMethod("cod")} />
-              <span>Cash on delivery</span>
+              <span>
+                Cash on delivery{codFeePaise > 0 && <span className="text-muted"> (adds a {formatINR(codFeePaise)} fee)</span>}
+              </span>
             </label>
           )}
         </section>
@@ -240,7 +246,16 @@ export function CheckoutForm({
         ) : (
           <p className="text-sm text-muted">Enter your pincode to see shipping and the total.</p>
         )}
-        {error && <p className="rounded-lg bg-red-50 p-2 text-sm text-red-700">{error}</p>}
+        <label className="flex items-start gap-3 text-sm">
+          <input type="checkbox" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-brand-600" />
+          <span>
+            I am 18 or older, and I agree to the{" "}
+            <Link href="/policies/terms" target="_blank" className="text-brand-700 underline">terms</Link>,{" "}
+            <Link href="/policies/refunds" target="_blank" className="text-brand-700 underline">returns policy</Link> and{" "}
+            <Link href="/policies/privacy" target="_blank" className="text-brand-700 underline">privacy policy</Link>.
+          </span>
+        </label>
+        {error && <p role="alert" className="rounded-lg bg-red-50 p-2 text-sm text-red-700">{error}</p>}
         <button
           className="btn w-full py-3.5 text-base"
           disabled={busy || !quote || !quote.serviceable || quote.problems.length > 0}

@@ -4,6 +4,7 @@ import { buildCategoryTree } from "@/lib/category-tree";
 import { env } from "@/lib/env";
 import { MailIcon, PhoneIcon } from "./icons";
 import { LogoLockup } from "./logo";
+import { BUSINESS } from "@/lib/business";
 import { TAGLINE } from "@/lib/brand";
 
 const care = [
@@ -12,6 +13,7 @@ const care = [
   { href: "/policies/refunds", label: "Returns and refunds" },
   { href: "/faq", label: "FAQs" },
   { href: "/account", label: "Track your order" },
+  { href: "/complaints", label: "Complaints and requests" },
 ];
 const company = [
   { href: "/about", label: "About us" },
@@ -110,7 +112,10 @@ export async function Footer() {
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-5 text-xs text-cream/60 sm:flex-row">
-          <p>© {new Date().getFullYear()} Hi-Look Overseas. All rights reserved. Hi-Look and the HL logo are trademarks of Hi-Look Overseas.</p>
+          <p>
+            {BUSINESS.legalName && <span className="mb-1 block">{BUSINESS.legalName}{BUSINESS.address && `, ${BUSINESS.address}`}{BUSINESS.gstin && ` · GSTIN ${BUSINESS.gstin}`}</span>}
+            © {new Date().getFullYear()} Hi-Look Overseas. All rights reserved. Hi-Look and the HL logo are trademarks of Hi-Look Overseas.
+          </p>
           <p className="flex flex-wrap gap-2">
             {["UPI", "Cards", "Netbanking", ...(env.codEnabled() ? ["Cash on delivery"] : [])].map((m) => (
               <span key={m} className="rounded border border-white/20 px-2 py-0.5">{m}</span>

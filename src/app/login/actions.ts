@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { env } from "@/lib/env";
 import { rateLimit } from "@/lib/rate-limit";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 import { emailSchema, mobileSchema, otpSchema, usernameSchema } from "@/lib/validation";
 
@@ -21,11 +22,6 @@ export type LoginState = {
   fullName?: string;
   needsEmail?: boolean;
 };
-
-function safeNext(next: unknown): string {
-  const n = typeof next === "string" ? next : "";
-  return n.startsWith("/") && !n.startsWith("//") ? n : "/account";
-}
 
 function methodOf(form: FormData): LoginMethod {
   return form.get("method") === "phone" && env.phoneLoginEnabled() ? "phone" : "email";

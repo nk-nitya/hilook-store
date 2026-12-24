@@ -1,6 +1,6 @@
 import "server-only";
 import { env } from "@/lib/env";
-import { buildQuote, confirmCodOrder, insertOrder } from "@/lib/orders";
+import { buildQuote, COD_LIMIT_MESSAGE, confirmCodOrder, insertOrder, tooManyOpenCodOrders } from "@/lib/orders";
 import { createPaymentLink } from "@/lib/razorpay";
 import { createAdminClient } from "@/lib/supabase/server";
 import type { Address, BotProduct, BotStore, Contact } from "./types";
@@ -139,6 +139,7 @@ export function createBotStore(): BotStore {
 
     async placeOrder({ waId, productId, variantId, quantity, address, method }) {
       if (method === "cod" && !env.codEnabled()) return { ok: false, message: "Cash on delivery is not available." };
+      if (method === "cod" && (await tooManyOpenCodOrders({ waId }))) return { ok: false, message: COD_LIMIT_MESSAGE };
       const q = await buildQuote([{ productId, variantId, quantity }], address.pincode, method);
       if (q.problems.length > 0 || q.lines.length === 0) return { ok: false, message: q.problems.join(" ") || "Sorry, this item is not available." };
       if (!q.serviceable) return { ok: false, message: `Sorry, we can't deliver to pincode ${address.pincode} yet.` };
@@ -152,6 +153,7 @@ export function createBotStore(): BotStore {
         address: { shippingName: address.name, addressLine1: address.line1, city: address.city, state: address.state, pincode: address.pincode },
         source: "whatsapp",
         whatsappWaId: waId,
+        termsAccepted: true,
       });
       if (!order) return { ok: false, message: "Sorry, we couldn't create your order. Please try again in a few minutes." };
 

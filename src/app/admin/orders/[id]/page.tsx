@@ -14,12 +14,14 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const supabase = await createClient();
-  const [{ data: order }, { data: items }, { data: payments }] = await Promise.all([
+  const [{ data: order }, { data: items }, { data: payments }, { data: note }] = await Promise.all([
     supabase.from("orders").select("*").eq("id", id).maybeSingle<Order>(),
     supabase.from("order_items").select("*").eq("order_id", id),
     supabase.from("payments").select("*").eq("order_id", id).order("created_at"),
+    supabase.from("order_admin_notes").select("note").eq("order_id", id).maybeSingle(),
   ]);
   if (!order) notFound();
+  order.admin_note = note?.note ?? order.admin_note;
 
   return (
     <div className="space-y-6">
