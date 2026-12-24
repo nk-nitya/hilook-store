@@ -255,6 +255,7 @@ export function CheckoutForm({
             <Link href="/policies/privacy" target="_blank" className="text-brand-700 underline">privacy policy</Link>.
           </span>
         </label>
+        <p className="text-xs text-muted">All sales are final, except for damaged, faulty, wrong or late items, as our returns policy explains.</p>
         {error && <p role="alert" className="rounded-lg bg-red-50 p-2 text-sm text-red-700">{error}</p>}
         <button
           className="btn w-full py-3.5 text-base"

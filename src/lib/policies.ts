@@ -41,22 +41,27 @@ ${complaintLines()}`,
     title: "Returns, cancellations and refunds",
     body: () => `${updated()}
 
+## All sales are final
+Please choose carefully. We do not accept returns or give refunds or exchanges because you changed your mind, ordered the wrong size, colour or quantity, or no longer need the item.
+
+The only exceptions are the ones on this page: an item that is damaged, faulty, wrong or not as described, an order that arrives late or never arrives, and anything else the law requires.
+
 ## Cancelling an order
 You can cancel free of charge any time before your order ships. Contact us with your order number.
 
 ## Damaged or wrong items
-• Check your parcel when it arrives. If something is damaged, missing or not what you ordered, tell us within ${REPORT_WITHIN} of delivery.
+• Check your parcel when it arrives. If something is damaged, missing, not what you ordered or not as described, tell us within ${REPORT_WITHIN} of delivery.
 • Send photos or an unboxing video that show the problem, with your order number. This helps us settle it quickly.
 • Once we have checked it, we will replace the item or refund you in full, whichever you prefer, and we pay for the return courier.
 
 ## What we cannot take back
-Items that were used, worn, washed, altered or damaged after delivery. Please keep the item unused, with its tags and packing, until we reply.
+Items that were used, worn, washed, altered or damaged after delivery, unless they have a hidden fault (see below). Please keep the item unused, with its tags and packing, until we reply.
 
 ## Hidden faults
 If an item has a genuine fault that you could not see when it arrived, tell us as soon as you notice it, even after ${REPORT_WITHIN}. We will look at it fairly. Nothing in this policy takes away the rights you have under consumer law.
 
-## Change of mind
-For hygiene reasons, we cannot take back cosmetics or worn jewellery only because you changed your mind. For anything else, contact us before you use it and we will tell you if we can take it back.
+## Late or missing orders
+If your order has not arrived by the delivery time we gave you, tell us. If it is lost, you get a full refund. If it arrives late and you no longer want it, you can return it unused for a full refund, unless the delay was caused by something outside our control.
 
 ## How refunds are paid
 • Online payments go back to the original payment method within 5 to 7 working days after we approve the refund.
@@ -93,7 +98,7 @@ You must be 18 or older to create an account or place an order. If you are young
 • Read the ingredients and directions before using cosmetics, and try a little on your skin first. Stop using a product if your skin reacts.
 
 ## 6. Delivery, returns and refunds
-Our shipping policy and returns policy explain these. They are part of these terms.
+All sales are final. We give refunds or replacements only for the exceptions in our returns policy, such as damaged, faulty or wrong items, or where the law requires it. Our shipping policy and returns policy explain these. They are part of these terms.
 
 ## 7. What you must not do
 You must not:
