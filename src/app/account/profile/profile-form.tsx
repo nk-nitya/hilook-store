@@ -15,7 +15,6 @@ type Props = {
 
 export function ProfileForm({ profile, loginEmail, loginPhone, initials }: Props) {
   const [state, action, pending] = useActionState(updateProfile, {} as ProfileState);
-  const today = new Date().toISOString().slice(0, 10);
   useEffect(() => {
     if (state.ok) refreshAccount();
   }, [state]);
@@ -39,9 +38,6 @@ export function ProfileForm({ profile, loginEmail, loginPhone, initials }: Props
           </div>
           <Field label="Full name" className="sm:col-span-2">
             <input name="fullName" defaultValue={profile.full_name ?? ""} maxLength={100} autoComplete="name" className="input py-2.5" />
-          </Field>
-          <Field label="Date of birth" hint="optional, for birthday surprises">
-            <input name="dateOfBirth" type="date" min="1900-01-01" max={today} defaultValue={profile.date_of_birth ?? ""} className="input py-2.5" />
           </Field>
         </section>
 

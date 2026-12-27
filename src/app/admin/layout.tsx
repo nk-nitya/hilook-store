@@ -14,6 +14,7 @@ const NAV = [
   { href: "/admin/payments", label: "Payments" },
   { href: "/admin/whatsapp", label: "WhatsApp chats" },
   { href: "/admin/tickets", label: "Tickets" },
+  { href: "/admin/complaints", label: "Complaints" },
 ];
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {

@@ -34,6 +34,26 @@ export const createOrderSchema = z.object({
   contactEmail: z.union([z.literal(""), z.email("Enter a valid email address").trim().toLowerCase().max(200)]).optional(),
   address: addressSchema,
   paymentMethod: paymentMethodSchema,
+  /** The tick box at checkout. It starts empty and must be ticked by the shopper. */
+  acceptTerms: z.literal(true, "Please tick the box to agree to the terms and privacy policy."),
+});
+
+export const COMPLAINT_TOPICS = {
+  order: "My order or delivery",
+  damaged: "Damaged, faulty or wrong item",
+  refund: "Refund or cancellation",
+  privacy: "My personal data (see, correct or delete it)",
+  security: "Report a security problem",
+  other: "Something else",
+} as const;
+
+export const complaintSchema = z.object({
+  topic: z.enum(Object.keys(COMPLAINT_TOPICS) as [keyof typeof COMPLAINT_TOPICS], "Please choose what this is about."),
+  name: z.string().trim().min(2, "Enter your name").max(100),
+  email: z.email("Enter a valid email address").trim().toLowerCase().max(200),
+  phone: z.string().trim().max(20).regex(/^[+\d\s-]*$/, "Enter a valid phone number").default(""),
+  orderNumber: z.string().trim().toUpperCase().regex(/^(#?HL\d{3,12})?$/, "Order numbers look like HL1001").transform((v) => v.replace("#", "")).default(""),
+  message: z.string().trim().min(10, "Please tell us a little more (at least 10 characters)").max(4000),
 });
 
 export const verifyPaymentSchema = z.object({
@@ -65,15 +85,13 @@ export const profileFormSchema = z.object({
   fullName: z.string().trim().max(100).default(""),
   phone: z.union([z.literal(""), mobileSchema]).default(""),
   contactEmail: z.union([z.literal(""), emailSchema]).default(""),
-  dateOfBirth: z
-    .union([z.literal(""), z.iso.date("Enter a valid date")])
-    .default("")
-    .refine((v) => v === "" || (v >= "1900-01-01" && v <= new Date().toISOString().slice(0, 10)), "Enter a valid date of birth"),
 });
 
 const optionalPaise = z
   .union([z.literal(""), z.coerce.number().positive().max(10_000_000)])
   .transform((v) => (v === "" ? null : Math.round(v * 100)));
+
+const legalText = z.string().trim().max(300).default("").transform((v) => v || null);
 
 export const productFormSchema = z
   .object({
@@ -88,6 +106,11 @@ export const productFormSchema = z
     weightGrams: z.coerce.number().int().min(1).max(100_000),
     isActive: z.boolean(),
     isFeatured: z.boolean(),
+    countryOfOrigin: legalText,
+    manufacturer: legalText,
+    importer: legalText,
+    netQuantity: legalText,
+    bestBefore: legalText,
     images: z.array(z.object({ url: z.string().trim().min(1).max(1000), alt: z.string().max(200).nullable() })).max(12),
     variants: z
       .array(

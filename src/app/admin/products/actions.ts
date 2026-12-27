@@ -22,6 +22,15 @@ async function uniqueSlug(supabase: Awaited<ReturnType<typeof createClient>>, ba
   return `${root}-${Date.now()}`;
 }
 
+/** False until migration 0006 is run, so products can still be saved before that. */
+async function hasLegalColumns(supabase: Awaited<ReturnType<typeof createClient>>): Promise<boolean> {
+  const { error } = await supabase.from("products").select("country_of_origin").limit(1);
+  return !error;
+}
+
+type Legal = Record<"country_of_origin" | "manufacturer" | "importer" | "net_quantity" | "best_before", string | null>;
+const legalColumns = (values: Partial<Legal>, available: boolean): Partial<Legal> => (available ? values : {});
+
 export async function saveProduct(id: string | null, input: ProductFormInput): Promise<ActionResult> {
   await requireAdmin();
   if (id && !z.uuid().safeParse(id).success) return { ok: false, message: "Invalid product." };
@@ -48,6 +57,13 @@ export async function saveProduct(id: string | null, input: ProductFormInput): P
     weight_grams: v.weightGrams,
     is_active: v.isActive,
     is_featured: v.isFeatured,
+    ...legalColumns({
+      country_of_origin: v.countryOfOrigin,
+      manufacturer: v.manufacturer,
+      importer: v.importer,
+      net_quantity: v.netQuantity,
+      best_before: v.bestBefore,
+    }, await hasLegalColumns(supabase)),
   };
 
   let productId = id;
@@ -122,6 +138,7 @@ function friendly(message?: string) {
 // ---------------------------------------------------------------------
 // CSV import
 // ---------------------------------------------------------------------
+const legalCsv = z.string().trim().max(300).optional();
 const csvRowSchema = z.object({
   name: z.string().trim().min(1, "name is empty"),
   category: z.string().trim().default(""),
@@ -135,6 +152,11 @@ const csvRowSchema = z.object({
   variants: z.string().default(""),
   active: z.string().trim().default("yes"),
   featured: z.string().trim().default("no"),
+  country_of_origin: legalCsv,
+  manufacturer: legalCsv,
+  importer: legalCsv,
+  net_quantity: legalCsv,
+  best_before: legalCsv,
 });
 
 const yes = (s: string) => ["yes", "y", "true", "1"].includes(s.toLowerCase());
@@ -157,6 +179,7 @@ export async function importProductsCsv(csvText: string): Promise<{ ok: boolean;
     return categories?.find((x) => x.slug === slugify(c) || x.name.toLowerCase() === k)?.id ?? null;
   };
 
+  const legalAvailable = await hasLegalColumns(supabase);
   let created = 0;
   let updated = 0;
   const errors: string[] = [];
@@ -201,6 +224,15 @@ export async function importProductsCsv(csvText: string): Promise<{ ok: boolean;
       weight_grams: row.weight_grams,
       is_active: yes(row.active),
       is_featured: yes(row.featured),
+      // Only columns that are in the file, so older files do not wipe these details.
+      ...legalColumns(
+        Object.fromEntries(
+          (["country_of_origin", "manufacturer", "importer", "net_quantity", "best_before"] as const)
+            .filter((k) => row[k] !== undefined)
+            .map((k) => [k, row[k] || null]),
+        ),
+        legalAvailable,
+      ),
     };
 
     // Rows with a SKU that already exists update that product.

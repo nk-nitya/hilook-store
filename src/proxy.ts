@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { normalizeSupabaseUrl } from "@/lib/supabase-url";
 
-const PROTECTED = ["/account", "/checkout", "/admin"];
+const PROTECTED = ["/account", "/checkout", "/admin", "/admin-check"];
 
 // Keeps the login session fresh and sends logged-out visitors to /login
 // for private pages. Admin access is checked again on every admin page.
@@ -45,6 +45,7 @@ export const config = {
     "/account/:path*",
     "/checkout/:path*",
     "/admin/:path*",
+    "/admin-check",
     "/login/:path*",
     "/auth/:path*",
     "/api/checkout/:path*",

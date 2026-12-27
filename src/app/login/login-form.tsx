@@ -139,7 +139,7 @@ export function LoginForm({ next, phoneEnabled, codeLength }: { next: string; ph
         {pending ? "Sending..." : "Send login code"}
       </button>
       <p className="text-center text-xs text-muted">
-        By continuing you agree to our{" "}
+        By continuing you confirm you are 18 or older and agree to our{" "}
         <Link href="/policies/terms" className="underline hover:text-brand-700">terms</Link> and{" "}
         <Link href="/policies/privacy" className="underline hover:text-brand-700">privacy policy</Link>.
       </p>

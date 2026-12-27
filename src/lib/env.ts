@@ -1,3 +1,4 @@
+import { BUSINESS } from "@/lib/business";
 import { normalizeSupabaseUrl } from "@/lib/supabase-url";
 
 function required(name: string, value: string | undefined): string {
@@ -15,8 +16,8 @@ function rupeesToPaise(value: string | undefined, fallback: number): number {
 export const env = {
   siteUrl: () => (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
   storeName: () => process.env.NEXT_PUBLIC_STORE_NAME ?? "Hi-Look Overseas",
-  supportEmail: () => process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@hilookoverseas.com",
-  supportPhone: () => process.env.NEXT_PUBLIC_SUPPORT_PHONE ?? "",
+  supportEmail: () => BUSINESS.email,
+  supportPhone: () => BUSINESS.phone,
   supabaseUrl: () => required("NEXT_PUBLIC_SUPABASE_URL", normalizeSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL)),
   supabasePublishableKey: () =>
     required("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),

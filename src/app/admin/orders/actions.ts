@@ -24,11 +24,17 @@ export async function updateOrder(_prev: OrderActionState, form: FormData): Prom
   if (!parsed.success) return { ok: false, message: "Please check the fields." };
   const v = parsed.data;
   const supabase = await createClient();
+  // Notes live in their own admin-only table, so customers can never read them.
+  const notes = supabase.from("order_admin_notes");
+  const { error: noteError } = v.admin_note
+    ? await notes.upsert({ order_id: v.id, note: v.admin_note, updated_at: new Date().toISOString() })
+    : await notes.delete().eq("order_id", v.id);
   const { error } = await supabase
     .from("orders")
     .update({
       status: v.status,
-      admin_note: v.admin_note || null,
+      // Before migration 0006 there is no notes table: keep using the old column.
+      ...(noteError ? { admin_note: v.admin_note || null } : {}),
       awb_code: v.awb_code || null,
       courier_name: v.courier_name || null,
     })

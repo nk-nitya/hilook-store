@@ -93,3 +93,34 @@ export async function createPaymentLink(input: {
   }
   return res.json();
 }
+
+type RazorpayPayment = { id: string; order_id: string | null; amount: number; currency: string; status: string; method?: string };
+
+async function paymentApi(path: string, init?: RequestInit): Promise<RazorpayPayment> {
+  const auth = Buffer.from(`${env.razorpayKeyId()}:${env.razorpayKeySecret()}`).toString("base64");
+  const res = await fetch(`https://api.razorpay.com/v1/payments/${path}`, {
+    ...init,
+    headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Razorpay payment check failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
+  return res.json();
+}
+
+/**
+ * Asks Razorpay whether the money was really collected ("captured").
+ * A signature only proves the bank approved the payment. If it is approved
+ * but not collected yet, we collect it here. Returns null while it is still
+ * open: the webhook marks the order paid as soon as Razorpay collects it.
+ */
+export async function getCapturedPayment(paymentId: string, orderId: string): Promise<RazorpayPayment | null> {
+  let payment = await paymentApi(encodeURIComponent(paymentId));
+  if (payment.order_id !== orderId || payment.currency !== "INR") throw new Error("Razorpay payment does not belong to this order");
+  if (payment.status === "authorized") {
+    payment = await paymentApi(`${encodeURIComponent(paymentId)}/capture`, {
+      method: "POST",
+      body: JSON.stringify({ amount: payment.amount, currency: "INR" }),
+    });
+  }
+  return payment.status === "captured" ? payment : null;
+}

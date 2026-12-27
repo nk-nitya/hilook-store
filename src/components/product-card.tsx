@@ -43,7 +43,7 @@ export function ProductCard({ product }: { product: ProductWithImages }) {
         <h3 className="mt-3 line-clamp-2 text-[15px] leading-snug font-medium transition-colors group-hover:text-brand-700">{product.name}</h3>
         <p className="mt-1 flex items-baseline gap-2 text-sm">
           <span className="font-semibold text-brand-800">{formatINR(product.price_paise)}</span>
-          {off > 0 && <span className="text-xs text-muted line-through">{formatINR(product.mrp_paise!)}</span>}
+          {off > 0 && <span className="text-xs text-muted">MRP <s>{formatINR(product.mrp_paise!)}</s></span>}
         </p>
       </Link>
       <div className="absolute top-3 right-3">

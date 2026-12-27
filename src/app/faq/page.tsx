@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { REPORT_WITHIN } from "@/lib/business";
 import { env } from "@/lib/env";
 import { formatINR } from "@/lib/format";
 
@@ -33,9 +34,9 @@ export default function FaqPage() {
     {
       title: "Returns and refunds",
       items: [
-        ["What if my item arrives damaged?", "Tell us within 48 hours of delivery with photos and we will replace it or refund you."],
+        ["What if my item arrives damaged?", `Tell us within ${REPORT_WITHIN} of delivery, with photos or an unboxing video, and we will replace it or refund you. If a genuine fault only shows up later, still contact us.`],
         ["How long do refunds take?", "Refunds for online payments go back to your original payment method within 5 to 7 working days after approval."],
-        ["Can I return cosmetics or jewellery?", "For hygiene reasons, cosmetics and worn jewellery cannot be returned unless they arrive damaged."],
+        ["Can I return something if I change my mind?", "No, all sales are final. We give refunds or replacements only if an item is damaged, faulty, wrong or not as described, if your order arrives late or never arrives, or where the law requires it."],
       ],
     },
     {

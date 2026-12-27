@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { env } from "@/lib/env";
 import { isSameOrigin, jsonError } from "@/lib/http";
-import { buildQuote, confirmCodOrder, insertOrder } from "@/lib/orders";
+import { buildQuote, COD_LIMIT_MESSAGE, confirmCodOrder, insertOrder, tooManyOpenCodOrders } from "@/lib/orders";
 import { createRazorpayOrder } from "@/lib/razorpay";
 import { rateLimit } from "@/lib/rate-limit";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
@@ -28,6 +28,8 @@ export async function POST(request: Request) {
 
   if (paymentMethod === "cod" && !env.codEnabled()) return jsonError("Cash on delivery is not available.");
 
+  if (paymentMethod === "cod" && (await tooManyOpenCodOrders({ userId: user.id }))) return jsonError(COD_LIMIT_MESSAGE, 409);
+
   // Recalculate everything on the server.
   const quote = await buildQuote(items, address.pincode, paymentMethod);
   if (quote.problems.length > 0) return jsonError(quote.problems.join(" "), 409);
@@ -41,6 +43,7 @@ export async function POST(request: Request) {
     email,
     phone: address.phone,
     address,
+    termsAccepted: true,
   });
   if (!order) return jsonError("Could not create your order. Please try again.", 500);
 

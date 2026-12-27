@@ -60,8 +60,10 @@ export function useAccount(): Account {
         const key = `hl-admin:${user.id}`;
         let admin = sessionStorage.getItem(key);
         if (admin === null) {
-          const { data: isAdmin } = await supabase.rpc("is_admin");
-          admin = isAdmin === true ? "1" : "0";
+          // An admin still sees the link before typing the second code; /admin asks for it.
+          const { data: status, error } = await supabase.rpc("admin_status");
+          const isAdmin = error ? (await supabase.rpc("is_admin")).data === true : status !== "none";
+          admin = isAdmin ? "1" : "0";
           sessionStorage.setItem(key, admin);
         }
         const pkey = `hl-profile:${user.id}`;

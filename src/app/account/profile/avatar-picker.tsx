@@ -34,15 +34,16 @@ export function AvatarPicker({ userId, initialUrl, initials }: { userId: string;
     try {
       const blob = await toSquareWebp(file);
       const supabase = createClient();
-      const path = `${userId}/avatar-${Date.now()}.webp`;
-      const { error: upErr } = await supabase.storage.from("avatars").upload(path, blob, { contentType: "image/webp", cacheControl: "31536000" });
+      // Always the same name: each person can keep only one photo.
+      const path = `${userId}/avatar.webp`;
+      const { error: upErr } = await supabase.storage.from("avatars").upload(path, blob, { contentType: "image/webp", cacheControl: "31536000", upsert: true });
       if (upErr) throw upErr;
       const { data } = supabase.storage.from("avatars").getPublicUrl(path);
       // Tidy up older photos in this person's folder. Best effort.
       const { data: old } = await supabase.storage.from("avatars").list(userId);
       const stale = (old ?? []).map((o) => `${userId}/${o.name}`).filter((p) => p !== path);
       if (stale.length) await supabase.storage.from("avatars").remove(stale);
-      setUrl(data.publicUrl);
+      setUrl(`${data.publicUrl}?v=${Date.now()}`);
     } catch (e) {
       console.error(e);
       setError("Could not upload the photo. Please try again.");

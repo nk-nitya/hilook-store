@@ -4,6 +4,7 @@ import { LogoLockup } from "@/components/logo";
 import { getUser } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { str } from "@/lib/params";
+import { safeNext } from "@/lib/safe-next";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Log in", robots: { index: false } };
@@ -16,8 +17,7 @@ const PERKS = [
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const sp = await searchParams;
-  const raw = str(sp.next) ?? "/account";
-  const next = raw.startsWith("/") && !raw.startsWith("//") ? raw : "/account";
+  const next = safeNext(str(sp.next));
   if (await getUser()) redirect(next);
   const linkFailed = str(sp.error) === "link";
 

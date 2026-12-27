@@ -45,7 +45,7 @@ export function AddToCart({ product }: { product: ProductFull }) {
       <p className="text-2xl font-semibold">
         {formatINR(price)}
         {product.mrp_paise && product.mrp_paise > price && (
-          <span className="ml-3 text-base font-normal text-muted line-through">{formatINR(product.mrp_paise)}</span>
+          <span className="ml-3 text-base font-normal text-muted">MRP <s>{formatINR(product.mrp_paise)}</s></span>
         )}
         <span className="ml-2 text-xs font-normal text-muted">incl. of all taxes</span>
       </p>

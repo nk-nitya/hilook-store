@@ -1,6 +1,7 @@
 import "server-only";
 import { revalidateTag } from "next/cache";
 import { env } from "@/lib/env";
+import { TERMS_VERSION } from "@/lib/business";
 import { CATALOG_TAG } from "@/lib/supabase/public";
 import { createAdminClient } from "@/lib/supabase/server";
 import { checkServiceability, createShipment } from "@/lib/shiprocket";
@@ -150,34 +151,52 @@ export type NewOrderInput = {
   };
   source?: "website" | "whatsapp";
   whatsappWaId?: string | null;
+  /** The shopper agreed to the terms just now. */
+  termsAccepted?: boolean;
 };
+
+const MAX_OPEN_COD_ORDERS = 3;
+export const COD_LIMIT_MESSAGE = `You already have ${MAX_OPEN_COD_ORDERS} cash on delivery orders on the way. Please pay online for this one, or wait until one is delivered.`;
+
+/** Stops one person from tying up the stock with many unpaid orders. */
+export async function tooManyOpenCodOrders(who: { userId: string } | { waId: string }): Promise<boolean> {
+  const query = createAdminClient()
+    .from("orders")
+    .select("id", { count: "exact", head: true })
+    .eq("payment_method", "cod")
+    .in("status", ["pending_payment", "cod_confirmed", "processing", "shipped"]);
+  const { count, error } = await ("userId" in who ? query.eq("user_id", who.userId) : query.eq("whatsapp_wa_id", who.waId));
+  if (error) console.error("open cod orders", error.message);
+  return (count ?? 0) >= MAX_OPEN_COD_ORDERS;
+}
 
 /** Saves an order and its items from a server-side quote. Returns null if it could not be saved. */
 export async function insertOrder(input: NewOrderInput): Promise<{ id: string; order_number: string } | null> {
   const db = createAdminClient();
   const { quote, address } = input;
-  const { data: order, error } = await db
-    .from("orders")
-    .insert({
-      user_id: input.userId,
-      email: input.email,
-      phone: input.phone,
-      status: "pending_payment",
-      payment_method: input.paymentMethod,
-      subtotal_paise: quote.subtotalPaise,
-      shipping_paise: quote.shippingPaise,
-      cod_fee_paise: quote.codFeePaise,
-      total_paise: quote.totalPaise,
-      shipping_name: address.shippingName,
-      address_line1: address.addressLine1,
-      address_line2: address.addressLine2 || null,
-      city: address.city,
-      state: address.state,
-      pincode: address.pincode,
-      ...(input.source === "whatsapp" ? { source: "whatsapp", whatsapp_wa_id: input.whatsappWaId ?? null } : {}),
-    })
-    .select("id, order_number")
-    .single();
+  const row = {
+    user_id: input.userId,
+    email: input.email,
+    phone: input.phone,
+    status: "pending_payment",
+    payment_method: input.paymentMethod,
+    subtotal_paise: quote.subtotalPaise,
+    shipping_paise: quote.shippingPaise,
+    cod_fee_paise: quote.codFeePaise,
+    total_paise: quote.totalPaise,
+    shipping_name: address.shippingName,
+    address_line1: address.addressLine1,
+    address_line2: address.addressLine2 || null,
+    city: address.city,
+    state: address.state,
+    pincode: address.pincode,
+    ...(input.source === "whatsapp" ? { source: "whatsapp", whatsapp_wa_id: input.whatsappWaId ?? null } : {}),
+  };
+  const consent = input.termsAccepted ? { terms_accepted_at: new Date().toISOString(), terms_version: TERMS_VERSION } : {};
+  const save = (r: object) => db.from("orders").insert(r).select("id, order_number").single();
+  let { data: order, error } = await save({ ...row, ...consent });
+  // PGRST204: migration 0006 has not been run yet. Do not lose the sale over it.
+  if (error?.code === "PGRST204") ({ data: order, error } = await save(row));
   if (error || !order) {
     console.error("order insert failed", error);
     return null;

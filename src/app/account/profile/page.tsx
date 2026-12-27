@@ -32,6 +32,9 @@ export default async function ProfilePage() {
       ) : (
         <ProfileForm profile={profile} loginEmail={user.email || null} loginPhone={user.phone || null} initials={initials} />
       )}
+      <p className="text-sm text-muted">
+        Want to leave? <Link href="/account/delete" className="text-red-700 underline">Delete my account</Link>
+      </p>
     </div>
   );
 }
