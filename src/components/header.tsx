@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getShopCategories, withCovers } from "@/lib/catalog";
+import { getShopCategories, getSoonCategories, withCovers } from "@/lib/catalog";
 import { buildCategoryTree } from "@/lib/category-tree";
 import { AccountMenu } from "./header/account-menu";
 import { CartIcon, WishlistIcon } from "./header/badges";
@@ -15,6 +15,8 @@ export async function Header() {
   // The account icon reads the login in the browser (see header/use-account.ts).
   const tree = buildCategoryTree(await withCovers(await getShopCategories()));
 
+  const soon = buildCategoryTree(await getSoonCategories());
+
   return (
     <HeaderShell>
       {/* plain burgundy top line, kept as a thin accent */}
@@ -22,14 +24,14 @@ export async function Header() {
 
       <div className="relative border-b border-sand">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 lg:gap-6">
-          <MobileMenu tree={tree} />
+          <MobileMenu tree={tree} soon={soon} />
           <HomeLink className="shrink-0" aria-label="Hi-Look home">
             <LogoLockup />
           </HomeLink>
 
           <nav aria-label="Main" className="hidden items-center gap-1 text-[15px] font-medium lg:flex">
             <HomeLink className="px-3 py-2"><span className="link-draw pb-0.5 hover:text-brand-700">Home</span></HomeLink>
-            <CategoriesMenu tree={tree} />
+            <CategoriesMenu tree={tree} soon={soon} />
             <Link href="/about" className="px-3 py-2"><span className="link-draw pb-0.5 hover:text-brand-700">About</span></Link>
           </nav>
 

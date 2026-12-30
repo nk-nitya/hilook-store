@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { categoryAndChildrenIds, withProducts } from "@/lib/category-tree";
+import { categoryAndChildrenIds, withoutProducts, withProducts } from "@/lib/category-tree";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Category, ProductFull, ProductWithImages } from "@/lib/types";
 
@@ -115,11 +115,17 @@ const getProductCovers = cache(async (): Promise<ImageRow[]> =>
 
 /**
  * Categories with something to buy, for menus and the home page. An empty
- * category is left out and comes back by itself with its first product.
+ * category is shown as "coming soon" (getSoonCategories) until its first product.
  */
 export const getShopCategories = cache(async (): Promise<Category[]> => {
   const [categories, products] = await Promise.all([getCategories(), getActiveProducts()]);
   return withProducts(categories, new Set(products.map((p) => p.category_id)));
+});
+
+/** Main categories with nothing to buy yet, and their sub-categories. */
+export const getSoonCategories = cache(async (): Promise<Category[]> => {
+  const [categories, products] = await Promise.all([getCategories(), getActiveProducts()]);
+  return withoutProducts(categories, new Set(products.map((p) => p.category_id)));
 });
 
 /**

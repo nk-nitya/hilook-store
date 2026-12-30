@@ -4,9 +4,10 @@ import { Mandala } from "@/components/motion/mandala";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductImage } from "@/components/product-image";
-import { getCategories, getShopCategories, listProducts, withCovers } from "@/lib/catalog";
+import { getCategories, getShopCategories, getSoonCategories, listProducts, withCovers } from "@/lib/catalog";
 import { FilteredProducts, UnfilteredProducts } from "./filtered-products";
-import { categoryAndChildrenIds } from "@/lib/category-tree";
+import { SoonPage } from "./soon-page";
+import { buildCategoryTree, categoryAndChildrenIds } from "@/lib/category-tree";
 
 // Built once per category and refreshed in the background every 5 minutes
 // (or at once when you change products or categories in /admin).
@@ -24,6 +25,9 @@ export async function generateMetadata({ params }: PageProps<"/category/[slug]">
   const { slug } = await params;
   const category = (await getCategories()).find((c) => c.slug === slug);
   if (!category) return {};
+  if ((await getSoonCategories()).some((c) => c.slug === slug)) {
+    return { title: `${category.name}, coming soon`, description: `${category.name} are on the way to Hi-Look.`, alternates: { canonical: `/category/${slug}` } };
+  }
   return {
     title: `${category.name} online`,
     description: category.description ?? `Buy ${category.name.toLowerCase()} online in India.`,
@@ -39,6 +43,11 @@ export default async function CategoryPage({ params }: PageProps<"/category/[slu
 
   const parent = category.parent_id ? categories.find((c) => c.id === category.parent_id) : undefined;
   const shop = await getShopCategories();
+  const soon = await getSoonCategories();
+  if (soon.some((c) => c.id === category.id)) {
+    const root = soon.find((c) => c.id === category.parent_id) ?? category;
+    return <SoonPage category={category} root={root} others={soon.filter((c) => c.parent_id === root.id)} shop={buildCategoryTree(shop)} />;
+  }
   const children = shop.filter((c) => c.parent_id === category.id);
   // Sub-categories shown as chips: this category's own, or its siblings.
   const chips = children.length ? children : parent ? shop.filter((c) => c.parent_id === parent.id) : [];

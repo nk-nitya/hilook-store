@@ -5,13 +5,14 @@ import { createPortal } from "react-dom";
 import { signOut } from "@/app/login/actions";
 import type { CategoryNode } from "@/lib/types";
 import { ChevronDown, CloseIcon, MenuIcon } from "../icons";
+import { SoonLabel } from "../prebook";
 import { LogoLockup } from "../logo";
 import { Avatar } from "./avatar";
 import { HomeLink } from "./home-link";
 import { forgetAccount, useAccount } from "./use-account";
 
 /** Slide-in menu for phones and tablets. */
-export function MobileMenu({ tree }: { tree: CategoryNode[] }) {
+export function MobileMenu({ tree, soon }: { tree: CategoryNode[]; soon: CategoryNode[] }) {
   const account = useAccount();
   const [open, setOpen] = useState(false);
 
@@ -71,6 +72,12 @@ export function MobileMenu({ tree }: { tree: CategoryNode[] }) {
                   ))}
                 </div>
               </details>
+            ))}
+            {soon.map((c) => (
+              <Link key={c.id} href={`/category/${c.slug}`} onClick={close} className="flex items-center justify-between border-b border-stone-100 px-5 py-3 text-[15px] font-medium text-muted hover:bg-cream">
+                {c.name}
+                <SoonLabel />
+              </Link>
             ))}
             <Link href="/about" onClick={close} className={row}>About us</Link>
             <Link href="/wishlist" onClick={close} className={row}>My wishlist</Link>

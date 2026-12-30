@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Arriving } from "@/components/arriving";
 import { AccentTitle } from "@/components/accent-title";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { HandIcon, ReturnIcon, ShieldIcon, TruckIcon } from "@/components/icons";
@@ -7,7 +8,7 @@ import { ComingSoon } from "@/components/prebook";
 import { ProductGrid } from "@/components/product-card";
 import { ProductImage } from "@/components/product-image";
 import { SectionHeading } from "@/components/section-heading";
-import { getCategoryPhotos, getShopCategories, listProducts, withCovers } from "@/lib/catalog";
+import { getCategoryPhotos, getShopCategories, getSoonCategories, listProducts, withCovers } from "@/lib/catalog";
 import { buildCategoryTree } from "@/lib/category-tree";
 import { env } from "@/lib/env";
 import { formatINR } from "@/lib/format";
@@ -19,12 +20,14 @@ import { TaglineBand } from "@/components/tagline";
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [categories, featured, latest] = await Promise.all([
+  const [categories, soon, featured, latest] = await Promise.all([
     getShopCategories(),
+    getSoonCategories(),
     listProducts({ featured: true, limit: 8 }),
     listProducts({ limit: 8 }),
   ]);
   const tree = buildCategoryTree(await withCovers(categories));
+  const soonTree = buildCategoryTree(await withCovers(soon));
   const inShop = (slug: string) => categories.some((c) => c.slug === slug);
   // With only a few main categories, show their sub-categories as tiles instead.
   const tiles = tree.length < 4 ? tree.flatMap((c) => (c.children.length > 1 ? c.children.map((k) => ({ ...k, children: [] })) : [c])) : tree;
@@ -155,6 +158,10 @@ export default async function HomePage() {
         <SectionHeading eyebrow="Just in" title="New *arrivals*" href="/search" />
         <ProductGrid products={latest} />
       </section>
+
+      <Arriving tree={soonTree} look="a" />
+      <Arriving tree={soonTree} look="b" />
+      <Arriving tree={soonTree} look="c" />
 
       <ComingSoon />
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getShopCategories } from "@/lib/catalog";
+import { getShopCategories, getSoonCategories } from "@/lib/catalog";
 import { buildCategoryTree } from "@/lib/category-tree";
 import { env } from "@/lib/env";
 import { MailIcon, PhoneIcon } from "./icons";
@@ -24,6 +24,7 @@ const company = [
 
 export async function Footer() {
   const tree = buildCategoryTree(await getShopCategories());
+  const soon = buildCategoryTree(await getSoonCategories());
   const email = env.supportEmail();
   const phone = env.supportPhone();
   const heading = "mb-4 text-xs font-semibold tracking-[0.2em] text-gold-light uppercase";
@@ -64,6 +65,9 @@ export async function Footer() {
           <ul className="space-y-2.5 text-sm">
             {tree.map((c) => (
               <li key={c.id}><Link href={`/category/${c.slug}`} className={link}>{c.name}</Link></li>
+            ))}
+            {soon.map((c) => (
+              <li key={c.id}><Link href={`/category/${c.slug}`} className={link}>{c.name}</Link> <span className="text-xs text-gold-light">soon</span></li>
             ))}
           </ul>
         </nav>

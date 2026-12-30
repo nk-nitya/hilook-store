@@ -10,7 +10,7 @@ const STEPS = [
   ["It ships to you", "With tracking"],
 ];
 
-const SoonLabel = ({ className = "" }: { className?: string }) => (
+export const SoonLabel = ({ className = "" }: { className?: string }) => (
   <span className={`rounded-full bg-gold-light px-3 py-1 text-xs font-semibold whitespace-nowrap text-brand-800 ${className}`}>Coming soon</span>
 );
 
