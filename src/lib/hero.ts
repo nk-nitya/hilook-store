@@ -102,7 +102,7 @@ export const HERO_SLIDES: HeroSlide[] = [
 export const SOON_SLIDE: Omit<HeroSlide, "images"> = {
   eyebrow: "Coming soon",
   title: "More *beautiful things* on the way",
-  text: "New collections are coming to Hi-Look. Take a peek at what is next.",
+  text: "New collections are coming. Take a peek at what is next.",
   cta: "See what is coming",
   href: "/#coming-soon",
   category: "",
