@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCategories, listProducts } from "@/lib/catalog";
+import { getShopCategories, getSoonCategories, listProducts } from "@/lib/catalog";
 import { jsonError } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -10,7 +10,7 @@ export async function GET(request: Request) {
   if (!(await rateLimit("suggest", 120, 60))) return jsonError("Too many requests. Please wait a minute.", 429);
 
   const needle = q.toLowerCase();
-  const [products, categories] = await Promise.all([listProducts({ q, limit: 6 }), getCategories()]);
+  const [products, shop, soon] = await Promise.all([listProducts({ q, limit: 6 }), getShopCategories(), getSoonCategories()]);
   return NextResponse.json(
     {
       products: products.map((p) => ({
@@ -19,7 +19,7 @@ export async function GET(request: Request) {
         image: p.product_images[0]?.url ?? null,
         pricePaise: p.price_paise,
       })),
-      categories: categories
+      categories: [...shop, ...soon.map((c) => ({ ...c, name: `${c.name} (coming soon)` }))]
         .filter((c) => c.name.toLowerCase().includes(needle))
         .slice(0, 4)
         .map((c) => ({ slug: c.slug, name: c.name })),

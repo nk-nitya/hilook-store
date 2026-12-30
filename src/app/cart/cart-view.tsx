@@ -84,7 +84,7 @@ export function CartView({ freeAbovePaise, cod }: { freeAbovePaise: number; cod:
 
       <aside className="h-fit lg:sticky lg:top-32">
         <div className="relative overflow-hidden rounded-[1.75rem] bg-brand-800 p-6 text-cream shadow-[0_30px_60px_-30px_rgba(74,28,39,0.7)]">
-          <div aria-hidden className="pattern-jaali absolute inset-0 opacity-10" />
+          <div aria-hidden className="pattern-craft absolute inset-0 opacity-10" />
           <div className="relative">
             <h2 className="font-display text-2xl">Order <em className="accent text-gold-light">summary</em></h2>
 

@@ -25,7 +25,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <div className="mx-auto max-w-5xl py-6 sm:py-10">
       <div className="grid overflow-hidden rounded-[1.75rem] border border-sand bg-white/80 shadow-[0_30px_60px_-40px_rgba(74,28,39,0.6)] md:grid-cols-[1fr_1.1fr]">
         {/* Brand panel */}
-        <aside className="pattern-jaali relative hidden flex-col justify-between gap-10 bg-brand-800 p-10 text-cream md:flex">
+        <aside className="pattern-craft relative hidden flex-col justify-between gap-10 bg-brand-800 p-10 text-cream md:flex">
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-br from-brand-800/40 via-brand-800/80 to-brand-900" />
           <div className="relative">
             <LogoLockup tone="gold" size="lg" />

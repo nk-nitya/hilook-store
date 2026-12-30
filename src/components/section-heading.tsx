@@ -29,7 +29,7 @@ export function SectionHeading({
         <h2 data-words className="mt-2 font-display text-4xl leading-tight sm:text-5xl"><AccentTitle text={title} split /></h2>
       </div>
       {href && (
-        <Link data-reveal href={href} className="group flex shrink-0 items-center gap-2 text-sm font-semibold text-brand-700">
+        <Link data-reveal href={href} className="group flex shrink-0 items-center gap-2 text-sm font-semibold text-brand-700 [.on-dark_&]:text-gold-light">
           <span className="link-draw pb-0.5">View all</span>
           <span className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden>→</span>
         </Link>

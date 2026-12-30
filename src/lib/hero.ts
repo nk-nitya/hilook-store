@@ -1,6 +1,4 @@
-// Home page hero slides. Each slide shows pictures of products from its
-// category: once you upload real product photos in /admin, they replace the
-// sample illustrations below automatically.
+// Home page hero slides. A slide only shows while its category has products.
 
 export type HeroSlide = {
   eyebrow: string;
@@ -14,8 +12,10 @@ export type HeroSlide = {
   /** background colour and text colour */
   bg: string;
   dark: boolean;
-  /** used until the category has enough product photos */
-  images: [string, string, string];
+  /** large and small picture; other photos of the category step in if these leave the shop */
+  images: [string, string];
+  /** a "coming soon" slide: pictures are veiled and there is nothing to buy */
+  soon?: boolean;
 };
 
 export const HERO_SLIDES: HeroSlide[] = [
@@ -28,18 +28,40 @@ export const HERO_SLIDES: HeroSlide[] = [
     category: "sarees",
     bg: "#702d3b",
     dark: true,
-    images: ["/catalogue/kanjivaram-silk-saree-1.svg", "/catalogue/banarasi-silk-saree-2.svg", "/catalogue/georgette-party-wear-saree-2.svg"],
+    images: ["/products/black-rose-pink-saree/2.webp", "/products/bottle-green-rose-pink-saree/2.webp"],
   },
   {
-    eyebrow: "Fashion Jewellery",
-    title: "Little details, *big moments*",
-    text: "Beaded necklaces, mosaic earrings and matching sets to finish every look.",
-    cta: "Shop jewellery",
-    href: "/category/fashion-jewellery",
-    category: "fashion-jewellery",
+    eyebrow: "Necklaces",
+    title: "Colour, strung *by hand*",
+    text: "Beaded strands, layered pieces and bold fringes to finish any neckline.",
+    cta: "Shop necklaces",
+    href: "/category/necklace-sets",
+    category: "necklace-sets",
     bg: "#e8d8c8",
     dark: false,
-    images: ["/catalogue/kundan-choker-necklace-set-1.svg", "/catalogue/kundan-gold-tone-jhumkas-1.svg", "/catalogue/glass-bangle-set-1.svg"],
+    images: ["/products/green-pearl-drop-necklace/2.webp", "/products/red-white-floral-necklace-set/3.webp"],
+  },
+  {
+    eyebrow: "Earrings",
+    title: "Little mosaics, *big moments*",
+    text: "Brass and resin mosaic earrings, beaded hoops and swinging tassels.",
+    cta: "Shop earrings",
+    href: "/category/earrings",
+    category: "earrings",
+    bg: "#46233f",
+    dark: true,
+    images: ["/products/red-turquoise-diamond-earrings/1.webp", "/products/yellow-orange-beaded-hoops/3.webp"],
+  },
+  {
+    eyebrow: "Matching sets",
+    title: "Necklace and earrings, *made to match*",
+    text: "Beaded sets that take care of the whole look, for you or as a gift.",
+    cta: "Shop sets",
+    href: "/category/necklace-sets",
+    category: "necklace-sets",
+    bg: "#e3d0b1",
+    dark: false,
+    images: ["/products/yellow-red-flower-beaded-set/1.webp", "/products/black-gold-flower-slim-strand-set/3.webp"],
   },
   {
     eyebrow: "Made by hand",
@@ -50,7 +72,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     category: "crochet",
     bg: "#efe3e1",
     dark: false,
-    images: ["/catalogue/granny-square-crochet-throw-1.svg", "/catalogue/crochet-teddy-bear-1.svg", "/catalogue/crochet-market-tote-2.svg"],
+    images: ["/catalogue/granny-square-crochet-throw-1.svg", "/catalogue/crochet-teddy-bear-1.svg"],
   },
   {
     eyebrow: "Home Furnishing",
@@ -61,7 +83,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     category: "home-furnishing",
     bg: "#a66b70",
     dark: true,
-    images: ["/catalogue/block-print-cotton-cushion-cover-1.svg", "/catalogue/jaipuri-razai-double-1.svg", "/catalogue/velvet-embroidered-cushion-cover-1.svg"],
+    images: ["/catalogue/block-print-cotton-cushion-cover-1.svg", "/catalogue/jaipuri-razai-double-1.svg"],
   },
   {
     eyebrow: "Purses & Handicrafts",
@@ -72,6 +94,19 @@ export const HERO_SLIDES: HeroSlide[] = [
     category: "handicrafts",
     bg: "#e3d0b1",
     dark: false,
-    images: ["/catalogue/zardozi-potli-bag-1.svg", "/catalogue/brass-diya-set-of-4-1.svg", "/catalogue/hand-carved-wooden-elephant-1.svg"],
+    images: ["/catalogue/zardozi-potli-bag-1.svg", "/catalogue/brass-diya-set-of-4-1.svg"],
   },
 ];
+
+/** Last slide, shown while some categories have nothing to buy yet. */
+export const SOON_SLIDE: Omit<HeroSlide, "images"> = {
+  eyebrow: "Coming soon",
+  title: "More *beautiful things* on the way",
+  text: "New collections are coming to Hi-Look. Take a peek at what is next.",
+  cta: "See what is coming",
+  href: "/#coming-soon",
+  category: "",
+  bg: "#4a1c27",
+  dark: true,
+  soon: true,
+};

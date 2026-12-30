@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getShopCategories } from "@/lib/catalog";
+import { getShopCategories, getSoonCategories } from "@/lib/catalog";
 import { buildCategoryTree } from "@/lib/category-tree";
 import { env } from "@/lib/env";
 import { MailIcon, PhoneIcon } from "./icons";
@@ -24,6 +24,7 @@ const company = [
 
 export async function Footer() {
   const tree = buildCategoryTree(await getShopCategories());
+  const soon = buildCategoryTree(await getSoonCategories());
   const email = env.supportEmail();
   const phone = env.supportPhone();
   const heading = "mb-4 text-xs font-semibold tracking-[0.2em] text-gold-light uppercase";
@@ -31,7 +32,7 @@ export async function Footer() {
 
   return (
     <footer className="relative mt-24 overflow-hidden bg-brand-900 text-cream">
-      <div aria-hidden className="pattern-jaali pointer-events-none absolute inset-x-0 top-0 h-64 opacity-[0.08] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+      <div aria-hidden className="pattern-craft pointer-events-none absolute inset-x-0 top-0 h-64 opacity-[0.08] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
       <div className="relative mx-auto max-w-7xl px-6 pt-16 text-center">
         <p className="font-display text-3xl leading-tight sm:text-5xl">
           Handpicked with care, <em className="accent text-gold-light">made to be cherished.</em>
@@ -64,6 +65,9 @@ export async function Footer() {
           <ul className="space-y-2.5 text-sm">
             {tree.map((c) => (
               <li key={c.id}><Link href={`/category/${c.slug}`} className={link}>{c.name}</Link></li>
+            ))}
+            {soon.map((c) => (
+              <li key={c.id}><Link href={`/category/${c.slug}`} className={link}>{c.name}</Link> <span className="text-xs text-gold-light">soon</span></li>
             ))}
           </ul>
         </nav>

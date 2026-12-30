@@ -7,43 +7,34 @@ import { AccentTitle, plainTitle } from "./accent-title";
 import { ChevronLeft, ChevronRight } from "./icons";
 import { Mandala } from "./motion/mandala";
 
-const INTERVAL = 6500;
+/** Every banner stays this long, then the next one comes in (after the last, the first). */
+const INTERVAL = 5000;
 
 /**
  * Full-width hero under the navbar. Slides cross-fade; the active slide's
  * text rises in line by line and its picture slowly settles (Ken Burns).
- * Swipe, arrows, the numbered bars, or it moves on by itself.
+ * It moves on by itself, also while the mouse rests on it; the pause button
+ * stops it. Swipe, arrows and the numbered bars work too.
  */
 export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [reduced, setReduced] = useState(false);
   const touchX = useRef<number | null>(null);
   const n = slides.length;
 
   const goTo = useCallback((i: number) => setIndex(((i % n) + n) % n), [n]);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- read the user's motion setting once after mount
-    setReduced(mq.matches);
-  }, []);
-
-  useEffect(() => {
-    if (paused || reduced || n < 2) return;
+    if (paused || n < 2) return;
     const t = setTimeout(() => goTo(index + 1), INTERVAL);
     return () => clearTimeout(t);
-  }, [index, paused, reduced, goTo, n]);
+  }, [index, paused, goTo, n]);
 
   return (
     <section
       aria-roledescription="carousel"
       aria-label="Featured collections"
       className="relative overflow-hidden"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
       onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
       onTouchEnd={(e) => {
         if (touchX.current === null) return;
@@ -71,7 +62,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
               {/* layered backdrop: soft glow, jaali lattice, slow-turning mandala */}
               <div aria-hidden className="pointer-events-none absolute inset-0">
                 <div className={`absolute inset-0 ${s.dark ? "bg-[radial-gradient(ellipse_at_75%_40%,rgba(227,208,177,0.22),transparent_60%)]" : "bg-[radial-gradient(ellipse_at_75%_40%,rgba(255,255,255,0.7),transparent_60%)]"}`} />
-                <div className={`absolute inset-0 ${s.dark ? "pattern-jaali opacity-25" : "pattern-jaali-light opacity-90"} [mask-image:linear-gradient(90deg,transparent_15%,black_70%)]`} />
+                <div className={`absolute inset-0 ${s.dark ? "pattern-craft opacity-25" : "pattern-craft-light opacity-90"} [mask-image:linear-gradient(90deg,transparent_15%,black_70%)]`} />
                 <div className={`absolute top-1/2 right-[-12%] w-[760px] max-w-none -translate-y-1/2 md:right-[2%] ${s.dark ? "text-gold/35" : "text-brand-600/15"}`}>
                   <Mandala className="w-full animate-spin-slow" />
                 </div>
@@ -100,18 +91,26 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                 <div className="relative mx-auto w-[68%] max-w-[420px] md:w-full">
                   <div className={`absolute -inset-3 arch border ${s.dark ? "border-gold/60" : "border-brand-600/30"} translate-x-3 -translate-y-1 sm:-inset-4 sm:translate-x-4`} />
                   <div className="relative aspect-[4/5] overflow-hidden arch shadow-[0_30px_60px_-25px_rgba(0,0,0,0.55)]">
-                    <img
-                      src={s.images[0]}
-                      alt={plainTitle(s.title)}
-                      loading={i === 0 ? "eager" : "lazy"}
-                      fetchPriority={i === 0 ? "high" : "auto"}
-                      className="kenburns h-full w-full object-cover"
-                    />
+                    {s.soon ? (
+                      <span aria-hidden className="absolute inset-0 isolate bg-brand-600">
+                        <img src={s.images[0]} alt="" className="h-full w-full scale-110 object-cover opacity-60 mix-blend-multiply blur-[16px] grayscale" />
+                      </span>
+                    ) : (
+                      <img
+                        src={s.images[0]}
+                        alt={plainTitle(s.title)}
+                        loading={i === 0 ? "eager" : "lazy"}
+                        fetchPriority={i === 0 ? "high" : "auto"}
+                        className="kenburns h-full w-full object-cover"
+                      />
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-white/10" />
                   </div>
-                  <div className="animate-float absolute -bottom-6 -left-6 hidden aspect-square w-[34%] overflow-hidden rounded-full shadow-2xl ring-[6px] ring-cream/90 sm:block md:-left-12">
-                    <img src={s.images[1]} alt="" loading="lazy" className="h-full w-full object-cover" />
-                  </div>
+                  {!s.soon && (
+                    <div className="animate-float absolute -bottom-6 -left-6 hidden aspect-square w-[34%] overflow-hidden rounded-full shadow-2xl ring-[6px] ring-cream/90 sm:block md:-left-12">
+                      <img src={s.images[1]} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -141,7 +140,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                       className="absolute inset-y-0 left-0 bg-current"
                       style={
                         i === index
-                          ? { width: "100%", transformOrigin: "left", animation: paused || reduced ? "none" : `grow ${INTERVAL}ms linear both` }
+                          ? { width: "100%", transformOrigin: "left", animation: paused ? "none" : `grow ${INTERVAL}ms linear both` }
                           : { width: i < index ? "100%" : "0%" }
                       }
                     />
@@ -149,11 +148,14 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                 </button>
               ))}
             </div>
-            <div className="ml-auto hidden gap-2 md:flex">
-              <button type="button" onClick={() => goTo(index - 1)} aria-label="Previous slide" className="grid h-11 w-11 place-items-center rounded-full border border-current/30 transition hover:scale-105 hover:bg-current/10">
+            <div className="ml-auto flex gap-2">
+              <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play banners" : "Pause banners"} className="grid h-9 w-9 place-items-center rounded-full border border-current/30 transition hover:scale-105 hover:bg-current/10 md:h-11 md:w-11">
+                <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 fill-current">{paused ? <path d="M7 4.5v15l12-7.5z" /> : <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />}</svg>
+              </button>
+              <button type="button" onClick={() => goTo(index - 1)} aria-label="Previous slide" className="hidden md:grid h-11 w-11 place-items-center rounded-full border border-current/30 transition hover:scale-105 hover:bg-current/10">
                 <ChevronLeft />
               </button>
-              <button type="button" onClick={() => goTo(index + 1)} aria-label="Next slide" className="grid h-11 w-11 place-items-center rounded-full border border-current/30 transition hover:scale-105 hover:bg-current/10">
+              <button type="button" onClick={() => goTo(index + 1)} aria-label="Next slide" className="hidden md:grid h-11 w-11 place-items-center rounded-full border border-current/30 transition hover:scale-105 hover:bg-current/10">
                 <ChevronRight />
               </button>
             </div>

@@ -10,7 +10,7 @@ const STEPS = [
   ["It ships to you", "With tracking"],
 ];
 
-const SoonLabel = ({ className = "" }: { className?: string }) => (
+export const SoonLabel = ({ className = "" }: { className?: string }) => (
   <span className={`rounded-full bg-gold-light px-3 py-1 text-xs font-semibold whitespace-nowrap text-brand-800 ${className}`}>Coming soon</span>
 );
 
@@ -29,7 +29,7 @@ export function PrebookSoonBox() {
   return (
     <section aria-label="Prebooking, coming soon" className="overflow-hidden rounded-2xl border border-gold/60 bg-white">
       <div className="relative overflow-hidden bg-brand-700 px-6 py-4 text-cream">
-        <div aria-hidden className="pattern-jaali absolute inset-0 opacity-20" />
+        <div aria-hidden className="pattern-craft absolute inset-0 opacity-20" />
         <div className="relative flex items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-xl">Prebook the <em className="accent text-gold-light">next batch</em></h2>
@@ -59,7 +59,7 @@ export function ComingSoon() {
   return (
     <section aria-label="Coming soon" className="grid gap-5 md:grid-cols-2">
       <div data-reveal="zoom" className="relative overflow-hidden rounded-[2rem] bg-brand-700 p-7 text-cream sm:p-10">
-        <div aria-hidden className="pattern-jaali absolute inset-0 opacity-20" />
+        <div aria-hidden className="pattern-craft absolute inset-0 opacity-20" />
         <div aria-hidden className="absolute -right-24 -bottom-28 w-56 text-gold/30 sm:-right-28 sm:-bottom-32 sm:w-80"><Mandala className="w-full" /></div>
         <div className="relative max-w-sm">
           <SoonLabel />
@@ -67,7 +67,7 @@ export function ComingSoon() {
           <p className="mt-3 text-cream/80">Missed a piece you love? Soon you can book it from the next batch and know when it ships.</p>
         </div>
       </div>
-      <div data-reveal="zoom" className="relative overflow-hidden rounded-[2rem] bg-sand p-7 sm:p-10">
+      <div data-reveal="zoom" className="relative overflow-hidden rounded-[2rem] bg-sand p-7 text-ink sm:p-10">
         <div aria-hidden className="absolute -right-24 -bottom-28 w-56 text-brand-600/20 sm:-right-28 sm:-bottom-32 sm:w-80"><Doily className="w-full" /></div>
         <div className="relative max-w-sm">
           <SoonLabel />

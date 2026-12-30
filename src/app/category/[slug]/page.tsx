@@ -4,9 +4,11 @@ import { Mandala } from "@/components/motion/mandala";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductImage } from "@/components/product-image";
-import { getCategories, getShopCategories, listProducts, withCovers } from "@/lib/catalog";
+import { getCategories, getShopCategories, getSoonCategories, listProducts, withCovers } from "@/lib/catalog";
+import { photoPosition } from "@/lib/showcase";
 import { FilteredProducts, UnfilteredProducts } from "./filtered-products";
-import { categoryAndChildrenIds } from "@/lib/category-tree";
+import { SoonPage } from "./soon-page";
+import { buildCategoryTree, categoryAndChildrenIds } from "@/lib/category-tree";
 
 // Built once per category and refreshed in the background every 5 minutes
 // (or at once when you change products or categories in /admin).
@@ -24,6 +26,9 @@ export async function generateMetadata({ params }: PageProps<"/category/[slug]">
   const { slug } = await params;
   const category = (await getCategories()).find((c) => c.slug === slug);
   if (!category) return {};
+  if ((await getSoonCategories()).some((c) => c.slug === slug)) {
+    return { title: `${category.name}, coming soon`, description: `${category.name} are on the way to Hi-Look.`, alternates: { canonical: `/category/${slug}` } };
+  }
   return {
     title: `${category.name} online`,
     description: category.description ?? `Buy ${category.name.toLowerCase()} online in India.`,
@@ -39,6 +44,11 @@ export default async function CategoryPage({ params }: PageProps<"/category/[slu
 
   const parent = category.parent_id ? categories.find((c) => c.id === category.parent_id) : undefined;
   const shop = await getShopCategories();
+  const soon = await getSoonCategories();
+  if (soon.some((c) => c.id === category.id)) {
+    const root = soon.find((c) => c.id === category.parent_id) ?? category;
+    return <SoonPage category={category} root={root} others={soon.filter((c) => c.parent_id === root.id)} shop={buildCategoryTree(shop)} />;
+  }
   const children = shop.filter((c) => c.parent_id === category.id);
   // Sub-categories shown as chips: this category's own, or its siblings.
   const chips = children.length ? children : parent ? shop.filter((c) => c.parent_id === parent.id) : [];
@@ -62,7 +72,7 @@ export default async function CategoryPage({ params }: PageProps<"/category/[slu
       </nav>
 
       <div className="relative mb-8 flex min-h-44 items-center gap-6 overflow-hidden rounded-[2rem] bg-brand-700 p-6 text-cream sm:p-10">
-        <div aria-hidden className="pattern-jaali absolute inset-0 opacity-20 [mask-image:linear-gradient(90deg,transparent,black_60%)]" />
+        <div aria-hidden className="pattern-craft absolute inset-0 opacity-20 [mask-image:linear-gradient(90deg,transparent,black_60%)]" />
         <div aria-hidden className="absolute -top-40 -right-24 w-[460px] text-gold/25"><Mandala className="w-full animate-spin-slow" /></div>
         <div className="relative z-10 flex-1">
           <p className="text-[11px] font-semibold tracking-[0.32em] text-gold-light uppercase">
@@ -73,7 +83,7 @@ export default async function CategoryPage({ params }: PageProps<"/category/[slu
           <p className="mt-3 text-sm text-gold-light">{products.length} {products.length === 1 ? "piece" : "pieces"}</p>
         </div>
         <div className="relative z-10 hidden aspect-[3/4] w-28 shrink-0 overflow-hidden arch ring-1 ring-gold/50 sm:block lg:w-32">
-          <ProductImage src={category.image_url} alt="" className="h-full w-full animate-[kenburns_6s_ease-out_both]" />
+          <ProductImage src={category.image_url} position={photoPosition(category.image_url)} alt="" className="h-full w-full animate-[kenburns_6s_ease-out_both]" />
         </div>
       </div>
 
