@@ -59,41 +59,41 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
               className={`relative [grid-area:1/1] transition-opacity duration-1000 ease-out ${active ? "is-active z-10 opacity-100" : "z-0 opacity-0"}`}
               style={{ backgroundColor: s.bg }}
             >
-              {/* layered backdrop: soft glow, jaali lattice, slow-turning mandala */}
+              {/* layered backdrop: soft glow and a slow-turning mandala (on phones, right behind the picture) */}
               <div aria-hidden className="pointer-events-none absolute inset-0">
                 <div className={`absolute inset-0 ${s.dark ? "bg-[radial-gradient(ellipse_at_75%_40%,rgba(227,208,177,0.22),transparent_60%)]" : "bg-[radial-gradient(ellipse_at_75%_40%,rgba(255,255,255,0.7),transparent_60%)]"}`} />
-                <div className={`absolute inset-0 ${s.dark ? "pattern-craft opacity-25" : "pattern-craft-light opacity-90"} [mask-image:linear-gradient(90deg,transparent_15%,black_70%)]`} />
-                <div className={`absolute top-1/2 right-[-12%] w-[760px] max-w-none -translate-y-1/2 md:right-[2%] ${s.dark ? "text-gold/35" : "text-brand-600/15"}`}>
+                <div className={`absolute top-44 left-1/2 w-[500px] max-w-none -translate-x-1/2 -translate-y-1/2 md:top-1/2 md:right-[2%] md:left-auto md:w-[760px] md:translate-x-0 ${s.dark ? "text-gold/35" : "text-brand-600/15"}`}>
                   <Mandala className="w-full animate-spin-slow" />
                 </div>
                 <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/10 to-transparent" />
               </div>
 
-              <div className={`relative mx-auto grid max-w-7xl items-center gap-8 px-6 pt-12 pb-24 sm:px-10 md:min-h-[min(78vh,640px)] md:grid-cols-[1.05fr_1fr] md:py-16 ${tone}`}>
-                <div className="max-w-xl">
-                  <p className={`hero-line flex items-center gap-3 text-[11px] font-semibold tracking-[0.32em] uppercase ${s.dark ? "text-gold-light" : "text-brand-600"}`}>
-                    <span className={`h-px w-10 ${s.dark ? "bg-gold-light" : "bg-brand-600"}`} />
+              <div className={`relative mx-auto grid max-w-7xl items-center gap-7 px-6 pt-8 pb-20 sm:px-10 md:gap-8 md:min-h-[min(78vh,640px)] md:grid-cols-[1.05fr_1fr] md:py-16 ${tone}`}>
+                <div className="mx-auto max-w-xl text-center md:mx-0 md:text-left">
+                  <p className={`hero-line flex items-center justify-center gap-3 text-[11px] md:justify-start font-semibold tracking-[0.32em] uppercase ${s.dark ? "text-gold-light" : "text-brand-600"}`}>
+                    <span className={`h-px w-6 md:w-10 ${s.dark ? "bg-gold-light" : "bg-brand-600"}`} />
                     {s.eyebrow}
+                    <span className={`h-px w-6 md:hidden ${s.dark ? "bg-gold-light" : "bg-brand-600"}`} />
                   </p>
                   {i === 0 ? (
-                    <h1 className="hero-line mt-5 font-display text-[2.75rem] leading-[1.02] sm:text-6xl lg:text-7xl"><AccentTitle text={s.title} /></h1>
+                    <h1 className="hero-line mt-3 font-display text-[clamp(1.7rem,8.3vw,2.1rem)] leading-[1.08] text-balance md:mt-5 md:text-6xl md:leading-[1.02] lg:text-7xl"><AccentTitle text={s.title} /></h1>
                   ) : (
-                    <h2 className="hero-line mt-5 font-display text-[2.75rem] leading-[1.02] sm:text-6xl lg:text-7xl"><AccentTitle text={s.title} /></h2>
+                    <h2 className="hero-line mt-3 font-display text-[clamp(1.7rem,8.3vw,2.1rem)] leading-[1.08] text-balance md:mt-5 md:text-6xl md:leading-[1.02] lg:text-7xl"><AccentTitle text={s.title} /></h2>
                   )}
-                  <p className={`hero-line mt-5 max-w-md text-base leading-relaxed sm:text-lg ${s.dark ? "text-cream/80" : "text-muted"}`}>{s.text}</p>
-                  <div className="hero-line mt-8 flex flex-wrap gap-3">
+                  <p className={`hero-line mx-auto mt-3 max-w-xs text-[15px] leading-snug text-balance md:mx-0 md:mt-5 md:max-w-md md:text-lg md:leading-relaxed ${s.dark ? "text-cream/80" : "text-muted"}`}>{s.text}</p>
+                  <div className="hero-line mt-5 flex flex-wrap justify-center gap-3 md:mt-8 md:justify-start">
                     <Link href={s.href} className={s.dark ? "btn-light" : "btn"}>{s.cta}</Link>
                     <Link href="/search" className={s.dark ? "btn-ghost-light" : "btn-outline"}>Browse all</Link>
                   </div>
                 </div>
 
                 {/* arched picture with a gold outline, plus a small floating round one */}
-                <div className="relative mx-auto w-[68%] max-w-[420px] md:w-full">
-                  <div className={`absolute -inset-3 arch border ${s.dark ? "border-gold/60" : "border-brand-600/30"} translate-x-3 -translate-y-1 sm:-inset-4 sm:translate-x-4`} />
+                <div className="relative order-first mx-auto w-[58%] max-w-[250px] md:order-none md:w-full md:max-w-[420px]">
+                  <div className={`absolute -inset-2 arch border ${s.dark ? "border-gold/60" : "border-brand-600/30"} md:-inset-4 md:translate-x-4 md:-translate-y-1`} />
                   <div className="relative aspect-[4/5] overflow-hidden arch shadow-[0_30px_60px_-25px_rgba(0,0,0,0.55)]">
                     {s.soon ? (
                       <span aria-hidden className="absolute inset-0 isolate bg-brand-600">
-                        <img src={s.images[0]} alt="" className="h-full w-full scale-110 object-cover opacity-60 mix-blend-multiply blur-[16px] grayscale" />
+                        <img src={s.images[0]} alt="" className="h-full w-full scale-110 object-cover opacity-60 mix-blend-multiply blur-[6px] grayscale md:blur-[16px]" />
                       </span>
                     ) : (
                       <img
@@ -107,7 +107,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-white/10" />
                   </div>
                   {!s.soon && (
-                    <div className="animate-float absolute -bottom-6 -left-6 hidden aspect-square w-[34%] overflow-hidden rounded-full shadow-2xl ring-[6px] ring-cream/90 sm:block md:-left-12">
+                    <div className="animate-float absolute -bottom-3 -left-9 md:-bottom-6 aspect-square w-[34%] overflow-hidden rounded-full shadow-2xl ring-4 ring-cream/90 md:-left-12 md:ring-[6px]">
                       <img src={s.images[1]} alt="" loading="lazy" className="h-full w-full object-cover" />
                     </div>
                   )}
