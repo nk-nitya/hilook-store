@@ -170,12 +170,12 @@ export default async function HomePage() {
       )}
 
       {soonTree.length > 0 && (
-        <Band bg="#dcc29c">
+        <Band bg="#ead6b3">
           <Arriving tree={soonTree} />
         </Band>
       )}
 
-      <Band bg="#24335a" dark>
+      <Band bg="#17403f" dark>
         <ComingSoon />
       </Band>
 

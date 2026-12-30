@@ -8,28 +8,27 @@ import { SectionHeading } from "./section-heading";
 const listOf = (c: CategoryNode) =>
   c.children.map((k) => (k.name.startsWith(`${c.name} `) ? k.name.slice(c.name.length + 1) : k.name)).join(", ");
 
-/** Colours borrowed from the crafts themselves. */
-const CRAFT_TINTS: Record<string, string> = {
-  handicrafts: "#8f4526", // terracotta
-  crochet: "#2c3f6b", // indigo-dyed yarn
-  purses: "#7d2340", // madder red
-  accessories: "#245048", // peacock green
-  "home-furnishing": "#7a5210", // turmeric
+/** The brand burgundy and the green opposite it on the colour wheel, in turn. */
+const TINTS: Record<string, string> = {
+  handicrafts: "#702d3b",
+  crochet: "#17403f",
+  purses: "#702d3b",
+  accessories: "#17403f",
+  "home-furnishing": "#702d3b",
 };
 
 /**
- * A category picture blurred behind a coloured lattice, so it hints at what is
+ * A category picture blurred into its colour behind a lattice, so it hints at what is
  * coming without looking like a product on sale. Fills its (relative) parent.
  */
 export function VeiledPicture({ src, slug }: { src: string | null; slug: string }) {
   return (
-    <span aria-hidden className="absolute inset-0">
+    <span aria-hidden className="absolute inset-0 isolate" style={{ backgroundColor: TINTS[slug] ?? "var(--color-brand-600)" }}>
       {src && (
-        <span className="absolute inset-0 scale-110 blur-[7px] transition duration-700 group-hover:blur-[3px]">
+        <span className="absolute inset-0 scale-110 opacity-60 mix-blend-multiply blur-[7px] grayscale transition duration-700 group-hover:blur-[3px]">
           <ProductImage src={src} alt="" className="h-full w-full" />
         </span>
       )}
-      <span className="absolute inset-0 opacity-85" style={{ backgroundColor: CRAFT_TINTS[slug] ?? "var(--color-brand-800)" }} />
       <span className="pattern-jaali absolute inset-0 opacity-60" />
     </span>
   );
