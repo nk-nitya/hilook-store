@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Filters } from "@/components/filters";
 import { ProductGrid } from "@/components/product-card";
-import { getCategories, listProducts } from "@/lib/catalog";
+import { getShopCategories, listProducts } from "@/lib/catalog";
 import { buildCategoryTree, categoryAndChildrenIds } from "@/lib/category-tree";
 import { num, str } from "@/lib/params";
 
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Search", robots: { index: false } };
 
 export default async function SearchPage({ searchParams }: PageProps<"/search">) {
   const sp = await searchParams;
-  const categories = await getCategories();
+  const categories = await getShopCategories();
   const q = str(sp.q);
   const categorySlug = str(sp.category);
   const category = categories.find((c) => c.slug === categorySlug);

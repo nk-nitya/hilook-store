@@ -18,3 +18,12 @@ export function categoryAndChildrenIds(categories: Category[], id: string): stri
   }
   return out;
 }
+
+/**
+ * Keeps the categories that have a product in them or below them. With no
+ * products at all (a new shop, or a failed read) every category is kept.
+ */
+export function withProducts(categories: Category[], productCategoryIds: Set<string | null>): Category[] {
+  const kept = categories.filter((c) => categoryAndChildrenIds(categories, c.id).some((id) => productCategoryIds.has(id)));
+  return kept.length ? kept : categories;
+}

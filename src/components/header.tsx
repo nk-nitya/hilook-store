@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getCategories, withCovers } from "@/lib/catalog";
+import { getShopCategories, withCovers } from "@/lib/catalog";
 import { buildCategoryTree } from "@/lib/category-tree";
 import { AccountMenu } from "./header/account-menu";
 import { CartIcon, WishlistIcon } from "./header/badges";
@@ -13,7 +13,7 @@ import { LogoLockup } from "./logo";
 export async function Header() {
   // Only public, cached data here, so shop pages can be served as static pages.
   // The account icon reads the login in the browser (see header/use-account.ts).
-  const tree = buildCategoryTree(await withCovers(await getCategories()));
+  const tree = buildCategoryTree(await withCovers(await getShopCategories()));
 
   return (
     <HeaderShell>

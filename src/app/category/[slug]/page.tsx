@@ -4,7 +4,7 @@ import { Mandala } from "@/components/motion/mandala";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductImage } from "@/components/product-image";
-import { getCategories, listProducts, withCovers } from "@/lib/catalog";
+import { getCategories, getShopCategories, listProducts, withCovers } from "@/lib/catalog";
 import { FilteredProducts, UnfilteredProducts } from "./filtered-products";
 import { categoryAndChildrenIds } from "@/lib/category-tree";
 
@@ -38,9 +38,10 @@ export default async function CategoryPage({ params }: PageProps<"/category/[slu
   if (!category) notFound();
 
   const parent = category.parent_id ? categories.find((c) => c.id === category.parent_id) : undefined;
-  const children = categories.filter((c) => c.parent_id === category.id);
+  const shop = await getShopCategories();
+  const children = shop.filter((c) => c.parent_id === category.id);
   // Sub-categories shown as chips: this category's own, or its siblings.
-  const chips = children.length ? children : parent ? categories.filter((c) => c.parent_id === parent.id) : [];
+  const chips = children.length ? children : parent ? shop.filter((c) => c.parent_id === parent.id) : [];
   const chipParent = children.length ? category : parent;
 
   // every piece in the category; price/stock filters run in the browser

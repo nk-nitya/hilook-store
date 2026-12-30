@@ -94,9 +94,9 @@ export default function AboutPage() {
       {/* Lifestyle collection */}
       <section className="grid items-center gap-10 md:grid-cols-2">
         <div className="grid grid-cols-2 gap-3">
-          {["kanjivaram-silk-saree-1", "kundan-gold-tone-jhumkas-1", "granny-square-crochet-throw-1", "zardozi-potli-bag-1"].map((s, i) => (
+          {["bottle-green-rose-pink-saree/2", "yellow-red-flower-beaded-set/1", "cobalt-blue-hexagon-paisley-earrings/1", "dark-green-multicolour-necklace/3"].map((s, i) => (
             <div key={s} className={`overflow-hidden rounded-3xl ${i % 2 ? "translate-y-6" : ""}`}>
-              <ProductImage src={`/catalogue/${s}.svg`} alt="" className="aspect-square w-full" />
+              <ProductImage src={`/products/${s}.webp`} alt="" className="aspect-square w-full" />
             </div>
           ))}
         </div>
