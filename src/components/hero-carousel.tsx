@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { HeroSlide } from "@/lib/hero";
 import { AccentTitle, plainTitle } from "./accent-title";
+import { VeiledPicture } from "./arriving";
 import { ChevronLeft, ChevronRight } from "./icons";
 import { Mandala } from "./motion/mandala";
 
@@ -100,18 +101,24 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                 <div className="relative mx-auto w-[68%] max-w-[420px] md:w-full">
                   <div className={`absolute -inset-3 arch border ${s.dark ? "border-gold/60" : "border-brand-600/30"} translate-x-3 -translate-y-1 sm:-inset-4 sm:translate-x-4`} />
                   <div className="relative aspect-[4/5] overflow-hidden arch shadow-[0_30px_60px_-25px_rgba(0,0,0,0.55)]">
-                    <img
-                      src={s.images[0]}
-                      alt={plainTitle(s.title)}
-                      loading={i === 0 ? "eager" : "lazy"}
-                      fetchPriority={i === 0 ? "high" : "auto"}
-                      className="kenburns h-full w-full object-cover"
-                    />
+                    {s.soon ? (
+                      <VeiledPicture src={s.images[0]} />
+                    ) : (
+                      <img
+                        src={s.images[0]}
+                        alt={plainTitle(s.title)}
+                        loading={i === 0 ? "eager" : "lazy"}
+                        fetchPriority={i === 0 ? "high" : "auto"}
+                        className="kenburns h-full w-full object-cover"
+                      />
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-white/10" />
                   </div>
-                  <div className="animate-float absolute -bottom-6 -left-6 hidden aspect-square w-[34%] overflow-hidden rounded-full shadow-2xl ring-[6px] ring-cream/90 sm:block md:-left-12">
-                    <img src={s.images[1]} alt="" loading="lazy" className="h-full w-full object-cover" />
-                  </div>
+                  {!s.soon && (
+                    <div className="animate-float absolute -bottom-6 -left-6 hidden aspect-square w-[34%] overflow-hidden rounded-full shadow-2xl ring-[6px] ring-cream/90 sm:block md:-left-12">
+                      <img src={s.images[1]} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { categoryAndChildrenIds, withoutProducts, withProducts } from "@/lib/category-tree";
+import { CATEGORY_PICKS } from "@/lib/showcase";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Category, ProductFull, ProductWithImages } from "@/lib/types";
 
@@ -128,6 +129,12 @@ export const getSoonCategories = cache(async (): Promise<Category[]> => {
   return withoutProducts(categories, new Set(products.map((p) => p.category_id)));
 });
 
+/** Which of these pictures belong to a product that is in the shop now. */
+export async function inShopPhotos(urls: string[]): Promise<string[]> {
+  const live = new Set((await getActiveProducts()).flatMap((p) => p.product_images.map((i) => i.url)));
+  return urls.filter((u) => live.has(u));
+}
+
 /**
  * Picture for each category. Once you upload real product photos, they are
  * used automatically instead of the sample illustrations. A picture you set
@@ -135,10 +142,16 @@ export const getSoonCategories = cache(async (): Promise<Category[]> => {
  */
 export async function getCategoryCovers(categories: Category[]): Promise<Record<string, string | null>> {
   const covers = await getProductCovers();
+  const picks = new Set(await inShopPhotos(Object.values(CATEGORY_PICKS).map((p) => p.url)));
   const out: Record<string, string | null> = {};
   for (const c of categories) {
     if (c.image_url && !isIllustration(c.image_url)) {
       out[c.id] = c.image_url;
+      continue;
+    }
+    const pick = CATEGORY_PICKS[c.slug]?.url;
+    if (pick && picks.has(pick)) {
+      out[c.id] = pick;
       continue;
     }
     const ids = new Set(categoryAndChildrenIds(categories, c.id));

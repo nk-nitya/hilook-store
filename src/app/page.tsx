@@ -8,11 +8,12 @@ import { ComingSoon } from "@/components/prebook";
 import { ProductGrid } from "@/components/product-card";
 import { ProductImage } from "@/components/product-image";
 import { SectionHeading } from "@/components/section-heading";
-import { getCategoryPhotos, getShopCategories, getSoonCategories, listProducts, withCovers } from "@/lib/catalog";
+import { getCategoryPhotos, getShopCategories, getSoonCategories, inShopPhotos, listProducts, withCovers } from "@/lib/catalog";
 import { buildCategoryTree } from "@/lib/category-tree";
 import { env } from "@/lib/env";
 import { formatINR } from "@/lib/format";
-import { HERO_SLIDES } from "@/lib/hero";
+import { photoPosition } from "@/lib/showcase";
+import { HERO_SLIDES, SOON_SLIDE } from "@/lib/hero";
 import { TaglineBand } from "@/components/tagline";
 
 // Built once and refreshed in the background every 5 minutes (or at once
@@ -31,14 +32,17 @@ export default async function HomePage() {
   const inShop = (slug: string) => categories.some((c) => c.slug === slug);
   // With only a few main categories, show their sub-categories as tiles instead.
   const tiles = tree.length < 4 ? tree.flatMap((c) => (c.children.length > 1 ? c.children.map((k) => ({ ...k, children: [] })) : [c])) : tree;
-  // Slides use your own product photos when you have uploaded them.
+  // Each slide shows its chosen photos, or other photos of its category if those are gone.
   const slides = await Promise.all(
     HERO_SLIDES.filter((s) => inShop(s.category)).map(async (s) => {
-      const photos = await getCategoryPhotos(categories, s.category, 3);
-      const images = [0, 1, 2].map((i) => photos[i] ?? s.images[i]) as [string, string, string];
-      return { ...s, images };
+      const photos = [...(await inShopPhotos(s.images)), ...(await getCategoryPhotos(categories, s.category, 2)), ...s.images];
+      return { ...s, images: [photos[0], photos[1]] as [string, string] };
     }),
   );
+
+  // The last banner hints at the categories that are on the way.
+  const teaser = soonTree.find((c) => c.slug === "purses") ?? soonTree[0];
+  if (teaser?.image_url) slides.push({ ...SOON_SLIDE, images: [teaser.image_url, teaser.image_url] });
 
   // Feature banners also switch to your own photos once uploaded.
   const [purses, accessories] = await Promise.all([
@@ -83,16 +87,18 @@ export default async function HomePage() {
         <div className="grid auto-rows-[170px] grid-cols-2 gap-3 sm:auto-rows-[200px] sm:gap-4 lg:auto-rows-[220px] lg:grid-cols-4">
           {tiles.map((c, i) => {
             const big = i === 0;
-            const wide = (tiles.length === 7 && i >= 5) || (tiles.length === 3 && i > 0);
+            const wide = tiles.length === 7 && i >= 5;
+            // three categories: two upright tiles beside the big one, the same shape as the photos
+            const tall = tiles.length === 3 && i > 0;
             return (
               <Link
                 key={c.id}
                 href={`/category/${c.slug}`}
                 data-reveal
                 data-spotlight
-                className={`group relative overflow-hidden rounded-[1.5rem] bg-sand ${big ? "col-span-2 row-span-2" : ""} ${wide ? "lg:col-span-2" : ""}`}
+                className={`group relative overflow-hidden rounded-[1.5rem] bg-sand ${big ? "col-span-2 row-span-2" : ""} ${wide ? "lg:col-span-2" : ""} ${tall ? "lg:row-span-2" : ""}`}
               >
-                <ProductImage src={c.image_url} alt="" className="absolute inset-0 h-full w-full transition duration-[1200ms] ease-[var(--ease-out-soft)] group-hover:scale-110" />
+                <ProductImage src={c.image_url} position={photoPosition(c.image_url)} alt="" className="absolute inset-0 h-full w-full transition duration-[1200ms] ease-[var(--ease-out-soft)] group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-brand-900/85 via-brand-900/15 to-transparent transition-opacity duration-500 group-hover:from-brand-900/95" />
                 <div className="tilt-glare" aria-hidden />
                 <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-cream sm:p-5">

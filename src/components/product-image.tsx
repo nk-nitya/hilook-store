@@ -4,11 +4,14 @@ export function ProductImage({
   alt,
   className = "",
   eager = false,
+  position,
 }: {
   src: string | null | undefined;
   alt: string;
   className?: string;
   eager?: boolean;
+  /** which part to keep when the photo is cropped, e.g. "50% 70%" */
+  position?: string;
 }) {
   if (!src) {
     return <div className={`flex items-center justify-center bg-stone-100 text-xs text-muted ${className}`}>No photo</div>;
@@ -19,6 +22,7 @@ export function ProductImage({
       alt={alt}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
+      style={position ? { objectPosition: position } : undefined}
       className={`object-cover ${src.startsWith("/catalogue/") ? "illustration" : ""} ${className}`}
     />
   );

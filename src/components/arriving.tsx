@@ -34,7 +34,7 @@ export function Arriving({ tree }: { tree: CategoryNode[] }) {
   const rest = n % 3;
   const span = (i: number) => (rest && i >= n - rest ? (rest === 1 ? "lg:col-span-6" : "lg:col-span-3") : "lg:col-span-2");
   return (
-    <section>
+    <section id="coming-soon" className="scroll-mt-40">
       <SectionHeading eyebrow="Coming soon" title="A little *sneak peek*" />
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-6">
         {tree.map((c, i) => (

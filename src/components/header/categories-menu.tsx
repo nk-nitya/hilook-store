@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { photoPosition } from "@/lib/showcase";
 import type { CategoryNode } from "@/lib/types";
 import { VeiledPicture } from "../arriving";
 import { ChevronDown, ChevronRight } from "../icons";
@@ -111,7 +112,7 @@ export function CategoriesMenu({ tree, soon }: { tree: CategoryNode[]; soon: Cat
                   <li key={s.id}>
                     <Link href={`/category/${s.slug}`} onClick={() => setOpen(false)} className="group flex items-center gap-3 rounded-xl p-2 hover:bg-cream">
                       <span className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-sand">
-                        <ProductImage src={s.image_url} alt="" className="h-full w-full transition group-hover:scale-105" />
+                        <ProductImage src={s.image_url} position={photoPosition(s.image_url)} alt="" className="h-full w-full transition group-hover:scale-105" />
                       </span>
                       <span className="text-sm font-medium group-hover:text-brand-700">{s.name}</span>
                     </Link>
@@ -120,7 +121,7 @@ export function CategoriesMenu({ tree, soon }: { tree: CategoryNode[]; soon: Cat
               </ul>
             ) : (
               <Link href={`/category/${current.slug}`} onClick={() => setOpen(false)} className="block h-40 w-40 overflow-hidden rounded-xl bg-sand">
-                <ProductImage src={current.image_url} alt={current.name} className="h-full w-full" />
+                <ProductImage src={current.image_url} position={photoPosition(current.image_url)} alt={current.name} className="h-full w-full" />
               </Link>
             )}
           </div>

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductImage } from "@/components/product-image";
 import { getCategories, getShopCategories, getSoonCategories, listProducts, withCovers } from "@/lib/catalog";
+import { photoPosition } from "@/lib/showcase";
 import { FilteredProducts, UnfilteredProducts } from "./filtered-products";
 import { SoonPage } from "./soon-page";
 import { buildCategoryTree, categoryAndChildrenIds } from "@/lib/category-tree";
@@ -82,7 +83,7 @@ export default async function CategoryPage({ params }: PageProps<"/category/[slu
           <p className="mt-3 text-sm text-gold-light">{products.length} {products.length === 1 ? "piece" : "pieces"}</p>
         </div>
         <div className="relative z-10 hidden aspect-[3/4] w-28 shrink-0 overflow-hidden arch ring-1 ring-gold/50 sm:block lg:w-32">
-          <ProductImage src={category.image_url} alt="" className="h-full w-full animate-[kenburns_6s_ease-out_both]" />
+          <ProductImage src={category.image_url} position={photoPosition(category.image_url)} alt="" className="h-full w-full animate-[kenburns_6s_ease-out_both]" />
         </div>
       </div>
 
