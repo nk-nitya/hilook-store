@@ -99,7 +99,7 @@ export function CategoriesMenu({ tree, soon }: { tree: CategoryNode[]; soon: Cat
             {isSoon ? (
               <div className="flex items-center gap-8">
                 <Link href={`/category/${current.slug}`} onClick={() => setOpen(false)} aria-label={`${current.name}, coming soon`} className="group relative block h-44 w-72 shrink-0 overflow-hidden rounded-2xl bg-sand">
-                  <VeiledPicture src={current.image_url} />
+                  <VeiledPicture src={current.image_url} slug={current.slug} />
                   <span className="absolute inset-0 grid place-items-center"><SoonLabel /></span>
                 </Link>
                 <ul className="space-y-2 text-[15px]" role="list">

@@ -67,7 +67,7 @@ export function ComingSoon() {
           <p className="mt-3 text-cream/80">Missed a piece you love? Soon you can book it from the next batch and know when it ships.</p>
         </div>
       </div>
-      <div data-reveal="zoom" className="relative overflow-hidden rounded-[2rem] bg-sand p-7 sm:p-10">
+      <div data-reveal="zoom" className="relative overflow-hidden rounded-[2rem] bg-sand p-7 text-ink sm:p-10">
         <div aria-hidden className="absolute -right-24 -bottom-28 w-56 text-brand-600/20 sm:-right-28 sm:-bottom-32 sm:w-80"><Doily className="w-full" /></div>
         <div className="relative max-w-sm">
           <SoonLabel />

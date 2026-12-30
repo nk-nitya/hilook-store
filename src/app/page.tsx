@@ -60,27 +60,29 @@ export default async function HomePage() {
     { icon: ReturnIcon, title: "Easy help", text: "Damaged item? We replace or refund" },
   ];
 
+  // Coloured bands sit edge to edge, down to the footer (the negative margin closes its gap).
   return (
-    <div className="space-y-24">
+    <div className="-mb-[7.5rem]">
       {/* full width, right under the navbar */}
       <div className="-mt-6 mx-[calc(50%-50vw)]">
         <HeroCarousel slides={slides} />
       </div>
 
-      <section className="-mt-12 grid grid-cols-2 gap-y-6 rounded-3xl border border-sand bg-white/70 px-4 py-6 shadow-[0_20px_50px_-30px_rgba(74,28,39,0.35)] backdrop-blur sm:px-8 lg:grid-cols-4 lg:divide-x lg:divide-sand">
-        {promises.map(({ icon: Icon, title, text }) => (
-          <div key={title} data-reveal className="flex items-center gap-3 lg:justify-center lg:px-4">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-gold/50 bg-cream text-brand-600"><Icon /></span>
-            <span>
-              <span className="block text-sm font-semibold">{title}</span>
-              <span className="block text-xs leading-snug text-muted">{text}</span>
-            </span>
-          </div>
-        ))}
-      </section>
+      <Band bg="#e9cfcd" slim>
+        <section className="grid grid-cols-2 gap-y-6 rounded-3xl border border-sand bg-white/70 px-4 py-6 shadow-[0_20px_50px_-30px_rgba(74,28,39,0.35)] backdrop-blur sm:px-8 lg:grid-cols-4 lg:divide-x lg:divide-sand">
+          {promises.map(({ icon: Icon, title, text }) => (
+            <div key={title} data-reveal className="flex items-center gap-3 lg:justify-center lg:px-4">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-gold/50 bg-cream text-brand-600"><Icon /></span>
+              <span>
+                <span className="block text-sm font-semibold">{title}</span>
+                <span className="block text-xs leading-snug text-muted">{text}</span>
+              </span>
+            </div>
+          ))}
+        </section>
+      </Band>
 
-      {/* coloured bands sit edge to edge, starting with the brand tagline */}
-      <div>
+      {/* brand tagline on a burgundy ribbon */}
       <TaglineBand />
 
       <Band bg="#ead6b3">
@@ -131,10 +133,9 @@ export default async function HomePage() {
         <SectionHeading eyebrow="Just in" title="New *arrivals*" href="/search" />
         <ProductGrid products={latest} />
       </Band>
-      </div>
 
       {(inShop("purses") || inShop("accessories")) && (
-      <section className="grid gap-5 md:grid-cols-2">
+      <section className="grid gap-5 py-16 md:grid-cols-2">
         {inShop("purses") && <Link href="/category/purses" data-reveal="zoom" className="group relative flex min-h-72 items-center overflow-hidden rounded-[2rem] bg-brand-700 p-7 text-cream sm:p-10">
           <div aria-hidden className="pattern-jaali absolute inset-0 opacity-20" />
           <div aria-hidden className="absolute -right-24 -bottom-24 w-80 text-gold/30"><Mandala className="w-full animate-spin-slow" /></div>
@@ -168,11 +169,17 @@ export default async function HomePage() {
       </section>
       )}
 
-      <Arriving tree={soonTree} />
+      {soonTree.length > 0 && (
+        <Band bg="#dcc29c">
+          <Arriving tree={soonTree} />
+        </Band>
+      )}
 
-      <ComingSoon />
+      <Band bg="#24335a" dark>
+        <ComingSoon />
+      </Band>
 
-      <section data-scrub-scale className="relative overflow-hidden rounded-[2rem] bg-brand-800 px-6 py-16 text-center text-cream sm:px-12 sm:py-20">
+      <section className="relative mx-[calc(50%-50vw)] overflow-hidden bg-brand-700 px-6 py-16 text-center text-cream sm:px-12 sm:py-20">
         <div aria-hidden className="pattern-jaali absolute inset-0 opacity-15" />
         <div aria-hidden data-parallax="0.4" className="absolute top-1/2 left-1/2 w-[640px] -translate-x-1/2 -translate-y-1/2 text-gold/20"><Mandala className="w-full animate-spin-slow" /></div>
         <div className="relative">
