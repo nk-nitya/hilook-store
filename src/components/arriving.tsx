@@ -8,12 +8,12 @@ import { SectionHeading } from "./section-heading";
 const listOf = (c: CategoryNode) =>
   c.children.map((k) => (k.name.startsWith(`${c.name} `) ? k.name.slice(c.name.length + 1) : k.name)).join(", ");
 
-/** The brand burgundy and the green opposite it on the colour wheel, in turn. */
+/** The brand burgundy and a lighter rosewood from the same family, in turn. */
 const TINTS: Record<string, string> = {
   handicrafts: "#702d3b",
-  crochet: "#17403f",
+  crochet: "#94505a",
   purses: "#702d3b",
-  accessories: "#17403f",
+  accessories: "#94505a",
   "home-furnishing": "#702d3b",
 };
 

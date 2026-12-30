@@ -175,7 +175,7 @@ export default async function HomePage() {
         </Band>
       )}
 
-      <Band bg="#17403f" dark>
+      <Band bg="#94505a" dark>
         <ComingSoon />
       </Band>
 
