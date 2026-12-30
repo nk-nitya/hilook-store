@@ -85,7 +85,7 @@ export default async function HomePage() {
       {/* brand tagline on a burgundy ribbon */}
       <TaglineBand />
 
-      <Band bg="#ead6b3">
+      <Band bg="#ead6b3" crochet>
         <SectionHeading eyebrow="Explore the collection" title="Shop by *category*" />
         {/* bento grid: the first category gets the big tile */}
         <div className="grid auto-rows-[170px] grid-cols-2 gap-3 sm:auto-rows-[200px] sm:gap-4 lg:auto-rows-[220px] lg:grid-cols-4">
@@ -170,7 +170,7 @@ export default async function HomePage() {
       )}
 
       {soonTree.length > 0 && (
-        <Band bg="#ead6b3">
+        <Band bg="#ead6b3" crochet>
           <Arriving tree={soonTree} />
         </Band>
       )}

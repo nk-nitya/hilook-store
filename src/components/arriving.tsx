@@ -7,10 +7,10 @@ import { SectionHeading } from "./section-heading";
 const listOf = (c: CategoryNode) =>
   c.children.map((k) => (k.name.startsWith(`${c.name} `) ? k.name.slice(c.name.length + 1) : k.name)).join(", ");
 
-/** Plain craft-patterned backdrop for a coming soon category. Fills its (relative) parent. */
-export function CraftTile() {
+/** Embroidery on burgundy or crochet flowers on gold: the backdrop for a coming soon category. Fills its (relative) parent. */
+export function CraftTile({ crochet = false }: { crochet?: boolean }) {
   return (
-    <span aria-hidden className="craft-tile absolute inset-0">
+    <span aria-hidden className={`craft-tile absolute inset-0 ${crochet ? "is-crochet" : ""}`}>
       <span className="craft-tile-motif absolute inset-0" />
     </span>
   );
@@ -34,8 +34,8 @@ export function Arriving({ tree }: { tree: CategoryNode[] }) {
             data-reveal
             className={`soon-tile group relative block h-60 overflow-hidden rounded-[1.5rem] bg-sand sm:h-72 ${n % 2 && i === 0 ? "col-span-2" : ""} ${span(i)}`}
           >
-            <CraftTile />
-            <span className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-(--tile-ink) sm:p-5">
+            <CraftTile crochet={i % 2 === 1} />
+            <span className={`absolute inset-0 flex flex-col items-center justify-center p-4 text-center sm:p-5 ${i % 2 === 1 ? "text-brand-800" : "text-(--tile-ink)"}`}>
               <span className="font-display text-2xl leading-tight sm:text-3xl">{c.name}</span>
               <span className="mt-2 mb-4 text-sm opacity-85">{listOf(c)}</span>
               <SoonLabel />
