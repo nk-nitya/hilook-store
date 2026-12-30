@@ -48,7 +48,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     cta: "Shop earrings",
     href: "/category/earrings",
     category: "earrings",
-    bg: "#94505a",
+    bg: "#46233f",
     dark: true,
     images: ["/products/red-turquoise-diamond-earrings/1.webp", "/products/yellow-orange-beaded-hoops/3.webp"],
   },

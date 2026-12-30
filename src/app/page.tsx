@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Arriving } from "@/components/arriving";
 import { AccentTitle } from "@/components/accent-title";
-import { Band } from "@/components/band";
+import { Band, LaceBand } from "@/components/band";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { HandIcon, ReturnIcon, ShieldIcon, TruckIcon } from "@/components/icons";
 import { Mandala } from "@/components/motion/mandala";
@@ -68,7 +68,7 @@ export default async function HomePage() {
         <HeroCarousel slides={slides} />
       </div>
 
-      <Band bg="#e9cfcd" slim>
+      <Band bg="#e8d8c8" slim>
         <section className="grid grid-cols-2 gap-y-6 rounded-3xl border border-sand bg-white/70 px-4 py-6 shadow-[0_20px_50px_-30px_rgba(74,28,39,0.35)] backdrop-blur sm:px-8 lg:grid-cols-4 lg:divide-x lg:divide-sand">
           {promises.map(({ icon: Icon, title, text }) => (
             <div key={title} data-reveal className="flex items-center gap-3 lg:justify-center lg:px-4">
@@ -129,7 +129,7 @@ export default async function HomePage() {
         </Band>
       )}
 
-      <Band bg="#e9cfcd">
+      <Band bg="#e8d8c8">
         <SectionHeading eyebrow="Just in" title="New *arrivals*" href="/search" />
         <ProductGrid products={latest} />
       </Band>
@@ -175,9 +175,9 @@ export default async function HomePage() {
         </Band>
       )}
 
-      <Band bg="#94505a" dark>
+      <LaceBand above={soonTree.length > 0 ? "#ead6b3" : "#e8d8c8"} below="var(--color-brand-700)">
         <ComingSoon />
-      </Band>
+      </LaceBand>
 
       <section className="relative mx-[calc(50%-50vw)] overflow-hidden bg-brand-700 px-6 py-16 text-center text-cream sm:px-12 sm:py-20">
         <div aria-hidden className="pattern-jaali absolute inset-0 opacity-15" />
