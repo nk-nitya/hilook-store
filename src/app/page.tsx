@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Arriving } from "@/components/arriving";
-import { AccentTitle } from "@/components/accent-title";
-import { Band, LaceBand } from "@/components/band";
+import { Band } from "@/components/band";
+import { DoodleBand } from "@/components/doodle-band";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { HandIcon, ReturnIcon, ShieldIcon, TruckIcon } from "@/components/icons";
 import { Mandala } from "@/components/motion/mandala";
@@ -15,7 +15,7 @@ import { env } from "@/lib/env";
 import { formatINR } from "@/lib/format";
 import { photoPosition } from "@/lib/showcase";
 import { HERO_SLIDES, SOON_SLIDE } from "@/lib/hero";
-import { TaglineBand } from "@/components/tagline";
+import { StoryBand, TaglineBand } from "@/components/tagline";
 
 // Built once and refreshed in the background every 5 minutes (or at once
 // when you change products or categories in /admin).
@@ -175,25 +175,11 @@ export default async function HomePage() {
         </Band>
       )}
 
-      <LaceBand above={soonTree.length > 0 ? "#ead6b3" : "#e8d8c8"} below="var(--color-brand-700)">
+      <DoodleBand>
         <ComingSoon />
-      </LaceBand>
+      </DoodleBand>
 
-      <section className="relative mx-[calc(50%-50vw)] overflow-hidden bg-brand-700 px-6 py-16 text-center text-cream sm:px-12 sm:py-20">
-        <div aria-hidden className="pattern-jaali absolute inset-0 opacity-15" />
-        <div aria-hidden data-parallax="0.4" className="absolute top-1/2 left-1/2 w-[640px] -translate-x-1/2 -translate-y-1/2 text-gold/20"><Mandala className="w-full animate-spin-slow" /></div>
-        <div className="relative">
-          <p className="text-[11px] font-semibold tracking-[0.32em] text-gold-light uppercase">Our story</p>
-          <p data-words className="mx-auto mt-5 max-w-3xl font-display text-3xl leading-tight sm:text-5xl [&_em]:text-gold-light">
-            <AccentTitle split text="Different ventures, one vision: *quality, trust and progress.*" />
-          </p>
-          <div className="ornament mt-6" aria-hidden>✦</div>
-          <p className="mx-auto mt-6 max-w-2xl leading-relaxed text-cream/80">
-            From import and export to handcrafted lifestyle products, Hi-Look Overseas has grown on honest work and lasting relationships.
-          </p>
-          <Link href="/about" className="btn-light mt-8">Read our story</Link>
-        </div>
-      </section>
+      <StoryBand />
     </div>
   );
 }

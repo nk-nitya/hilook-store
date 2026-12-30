@@ -427,7 +427,7 @@ html.no-intro .preloader {
 @keyframes tg-pop { from { opacity: 0; transform: scale(0.6) rotate(-8deg); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .tg *, .tg.is-on * { animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
+  .tg [class*="tg-"], .tg .tg-swash path { animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
 }
 
 /* Account menu (header/account-menu.tsx): drop-down card on computers,
