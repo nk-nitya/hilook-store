@@ -3,6 +3,7 @@ import { AccentTitle } from "@/components/accent-title";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { HandIcon, ReturnIcon, ShieldIcon, TruckIcon } from "@/components/icons";
 import { Mandala } from "@/components/motion/mandala";
+import { ComingSoon } from "@/components/prebook";
 import { ProductGrid } from "@/components/product-card";
 import { ProductImage } from "@/components/product-image";
 import { SectionHeading } from "@/components/section-heading";
@@ -154,6 +155,8 @@ export default async function HomePage() {
         <SectionHeading eyebrow="Just in" title="New *arrivals*" href="/search" />
         <ProductGrid products={latest} />
       </section>
+
+      <ComingSoon />
 
       <section data-scrub-scale className="relative overflow-hidden rounded-[2rem] bg-brand-800 px-6 py-16 text-center text-cream sm:px-12 sm:py-20">
         <div aria-hidden className="pattern-jaali absolute inset-0 opacity-15" />
