@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Arriving } from "@/components/arriving";
 import { AccentTitle } from "@/components/accent-title";
+import { Band } from "@/components/band";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { HandIcon, ReturnIcon, ShieldIcon, TruckIcon } from "@/components/icons";
 import { Mandala } from "@/components/motion/mandala";
@@ -78,10 +79,11 @@ export default async function HomePage() {
         ))}
       </section>
 
-      {/* brand tagline on a burgundy ribbon */}
+      {/* coloured bands sit edge to edge, starting with the brand tagline */}
+      <div>
       <TaglineBand />
 
-      <section>
+      <Band bg="#ead6b3">
         <SectionHeading eyebrow="Explore the collection" title="Shop by *category*" />
         {/* bento grid: the first category gets the big tile */}
         <div className="grid auto-rows-[170px] grid-cols-2 gap-3 sm:auto-rows-[200px] sm:gap-4 lg:auto-rows-[220px] lg:grid-cols-4">
@@ -116,14 +118,20 @@ export default async function HomePage() {
             );
           })}
         </div>
-      </section>
+      </Band>
 
       {featured.length > 0 && (
-        <section>
+        <Band bg="#17403f" dark>
           <SectionHeading eyebrow="Handpicked for you" title="Our *favourites*" href="/search" />
           <ProductGrid products={featured} />
-        </section>
+        </Band>
       )}
+
+      <Band bg="#e9cfcd">
+        <SectionHeading eyebrow="Just in" title="New *arrivals*" href="/search" />
+        <ProductGrid products={latest} />
+      </Band>
+      </div>
 
       {(inShop("purses") || inShop("accessories")) && (
       <section className="grid gap-5 md:grid-cols-2">
@@ -159,11 +167,6 @@ export default async function HomePage() {
         </Link>}
       </section>
       )}
-
-      <section>
-        <SectionHeading eyebrow="Just in" title="New *arrivals*" href="/search" />
-        <ProductGrid products={latest} />
-      </section>
 
       <Arriving tree={soonTree} />
 

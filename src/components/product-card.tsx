@@ -40,10 +40,10 @@ export function ProductCard({ product }: { product: ProductWithImages }) {
             View details
           </span>
         </div>
-        <h3 className="mt-3 line-clamp-2 text-[15px] leading-snug font-medium transition-colors group-hover:text-brand-700">{product.name}</h3>
+        <h3 className="mt-3 line-clamp-2 text-[15px] leading-snug font-medium transition-colors group-hover:text-brand-700 [.on-dark_&]:group-hover:text-gold-light">{product.name}</h3>
         <p className="mt-1 flex items-baseline gap-2 text-sm">
-          <span className="font-semibold text-brand-800">{formatINR(product.price_paise)}</span>
-          {off > 0 && <span className="text-xs text-muted">MRP <s>{formatINR(product.mrp_paise!)}</s></span>}
+          <span className="font-semibold text-brand-800 [.on-dark_&]:text-gold-light">{formatINR(product.price_paise)}</span>
+          {off > 0 && <span className="text-xs text-muted [.on-dark_&]:text-cream/70">MRP <s>{formatINR(product.mrp_paise!)}</s></span>}
         </p>
       </Link>
       <div className="absolute top-3 right-3">

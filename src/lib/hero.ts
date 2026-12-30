@@ -26,8 +26,8 @@ export const HERO_SLIDES: HeroSlide[] = [
     cta: "Shop sarees",
     href: "/category/sarees",
     category: "sarees",
-    bg: "#efdfe0",
-    dark: false,
+    bg: "#702d3b",
+    dark: true,
     images: ["/products/black-rose-pink-saree/2.webp", "/products/bottle-green-rose-pink-saree/2.webp"],
   },
   {
@@ -48,8 +48,8 @@ export const HERO_SLIDES: HeroSlide[] = [
     cta: "Shop earrings",
     href: "/category/earrings",
     category: "earrings",
-    bg: "#ecd9cf",
-    dark: false,
+    bg: "#17403f",
+    dark: true,
     images: ["/products/red-turquoise-diamond-earrings/1.webp", "/products/yellow-orange-beaded-hoops/3.webp"],
   },
   {

@@ -392,6 +392,14 @@ html.no-intro .preloader {
 .eyebrow {
   @apply text-[11px] font-semibold tracking-[0.28em] text-brand-500 uppercase;
 }
+/* small text is a shade deeper on the coloured bands, so it stays easy to read */
+.on-tint {
+  --color-brand-500: var(--color-brand-600);
+  --color-muted: #5f4c4f;
+}
+.on-dark .eyebrow {
+  @apply text-gold-light;
+}
 
 /* ---------- Tagline band (see TaglineBand) ---------- */
 .tg .tg-word { display: inline-block; opacity: 0; transform: translateY(0.45em); }

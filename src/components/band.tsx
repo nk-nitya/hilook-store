@@ -1,0 +1,14 @@
+import type { ReactNode } from "react";
+
+/**
+ * Full-width coloured background behind a home page section. Product cards
+ * and headings inside a dark band switch to light text (see .on-dark).
+ */
+export function Band({ bg, dark = false, children }: { bg: string; dark?: boolean; children: ReactNode }) {
+  return (
+    <section className={`relative mx-[calc(50%-50vw)] px-[calc(50vw-50%)] py-16 sm:py-20 ${dark ? "on-dark text-cream" : "on-tint"}`} style={{ backgroundColor: bg }}>
+      <div aria-hidden className={`absolute inset-0 ${dark ? "pattern-jaali opacity-15" : "pattern-jaali-light opacity-80"}`} />
+      <div className="relative">{children}</div>
+    </section>
+  );
+}
