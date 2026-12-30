@@ -36,11 +36,11 @@ const script = Playfair_Display({
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl()),
   title: {
-    default: `${env.storeName()} | Sarees, Jewellery, Crochet, Purses and Handicrafts`,
+    default: `${env.storeName()} | Necklaces, Earrings, Sarees and Handcrafted Finds`,
     template: `%s | ${env.storeName()}`,
   },
   description:
-    "Shop sarees, fashion jewellery, crochet, purses, accessories, home furnishing and handicrafts online. Secure payment, cash on delivery and shipping across India.",
+    "Shop beaded necklaces, mosaic earrings, necklace sets and sarees online. Secure payment, cash on delivery and shipping across India.",
   openGraph: { type: "website", siteName: env.storeName(), locale: "en_IN" },
 };
 

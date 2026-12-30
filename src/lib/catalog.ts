@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { categoryAndChildrenIds } from "@/lib/category-tree";
+import { categoryAndChildrenIds, withProducts } from "@/lib/category-tree";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Category, ProductFull, ProductWithImages } from "@/lib/types";
 
@@ -88,10 +88,11 @@ function sortImages<T extends ProductWithImages>(rows: T[]): T[] {
 /** Pictures drawn for the sample catalogue live here; uploaded photos do not. */
 export const isIllustration = (url: string | null | undefined) => !!url && url.startsWith("/catalogue/");
 
+type ProductRow = { category_id: string | null; product_images: { url: string; sort_order: number }[] };
 type ImageRow = { category_id: string | null; url: string };
 
-/** First picture of every active product, featured and newest first. */
-const getProductCovers = cache(async (): Promise<ImageRow[]> => {
+/** Category and pictures of every active product, featured and newest first. */
+const getActiveProducts = cache(async (): Promise<ProductRow[]> => {
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("products")
@@ -100,12 +101,25 @@ const getProductCovers = cache(async (): Promise<ImageRow[]> => {
     .order("is_featured", { ascending: false })
     .order("created_at", { ascending: false })
     .limit(500);
-  if (error) console.error("getProductCovers", error.message);
-  const rows = (data ?? []) as { category_id: string | null; product_images: { url: string; sort_order: number }[] }[];
-  return rows.flatMap((r) => {
+  if (error) console.error("getActiveProducts", error.message);
+  return (data ?? []) as ProductRow[];
+});
+
+/** First picture of every active product. */
+const getProductCovers = cache(async (): Promise<ImageRow[]> =>
+  (await getActiveProducts()).flatMap((r) => {
     const first = [...(r.product_images ?? [])].sort((a, b) => a.sort_order - b.sort_order)[0];
     return first ? [{ category_id: r.category_id, url: first.url }] : [];
-  });
+  }),
+);
+
+/**
+ * Categories with something to buy, for menus and the home page. An empty
+ * category is left out and comes back by itself with its first product.
+ */
+export const getShopCategories = cache(async (): Promise<Category[]> => {
+  const [categories, products] = await Promise.all([getCategories(), getActiveProducts()]);
+  return withProducts(categories, new Set(products.map((p) => p.category_id)));
 });
 
 /**

@@ -21,8 +21,8 @@ export type HeroSlide = {
 export const HERO_SLIDES: HeroSlide[] = [
   {
     eyebrow: "The Saree Edit",
-    title: "Drapes woven with *tradition*",
-    text: "Kanjivaram, Banarasi, handloom cotton and hand block prints, chosen for weddings, festivals and every day.",
+    title: "Drapes rich in *tradition*",
+    text: "Rich colours, patterned borders and tassels, chosen for festivals, family days and every day.",
     cta: "Shop sarees",
     href: "/category/sarees",
     category: "sarees",
@@ -33,7 +33,7 @@ export const HERO_SLIDES: HeroSlide[] = [
   {
     eyebrow: "Fashion Jewellery",
     title: "Little details, *big moments*",
-    text: "Jhumkas, kundan sets, bangles and statement rings to finish every look.",
+    text: "Beaded necklaces, mosaic earrings and matching sets to finish every look.",
     cta: "Shop jewellery",
     href: "/category/fashion-jewellery",
     category: "fashion-jewellery",

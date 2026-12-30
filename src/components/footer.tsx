@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getCategories } from "@/lib/catalog";
+import { getShopCategories } from "@/lib/catalog";
 import { buildCategoryTree } from "@/lib/category-tree";
 import { env } from "@/lib/env";
 import { MailIcon, PhoneIcon } from "./icons";
@@ -23,7 +23,7 @@ const company = [
 ];
 
 export async function Footer() {
-  const tree = buildCategoryTree(await getCategories());
+  const tree = buildCategoryTree(await getShopCategories());
   const email = env.supportEmail();
   const phone = env.supportPhone();
   const heading = "mb-4 text-xs font-semibold tracking-[0.2em] text-gold-light uppercase";
@@ -45,7 +45,7 @@ export async function Footer() {
           </Link>
           <p className="tagline mt-4 text-2xl text-gold-light">{TAGLINE}</p>
           <p className="mt-5 max-w-xs text-sm text-cream/75">
-            Sarees, fashion jewellery, crochet, purses, handicrafts and home furnishing, handpicked with care and delivered across India.
+            Sarees, necklaces, earrings and handcrafted finds, handpicked with care and delivered across India.
           </p>
           <ul className="mt-5 space-y-2 text-sm">
             <li>
@@ -101,9 +101,8 @@ export async function Footer() {
           <div>
             <h2 className="mb-2 font-semibold text-cream">Shop handcrafted products online</h2>
             <p>
-              Discover Kanjivaram, Banarasi and handloom cotton sarees, oxidised and kundan jhumkas, bangles and necklace sets,
-              hand-crocheted throws and toys, zardozi potlis and clutches, brass diyas, wooden crafts and folk art, and block-printed
-              cushion covers, razais and bedsheets. Every order is packed with care, paid for securely through Razorpay with UPI,
+              Discover beaded necklaces and necklace sets, mosaic earrings, beaded hoops and tassel earrings, and sarees with
+              woven-look borders and tassels. Every order is packed with care, paid for securely through Razorpay with UPI,
               cards or netbanking, and shipped with tracking to pincodes across India.
             </p>
           </div>

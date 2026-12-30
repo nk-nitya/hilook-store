@@ -6,7 +6,7 @@ import { Mandala } from "@/components/motion/mandala";
 import { ProductGrid } from "@/components/product-card";
 import { ProductImage } from "@/components/product-image";
 import { SectionHeading } from "@/components/section-heading";
-import { getCategories, getCategoryPhotos, listProducts, withCovers } from "@/lib/catalog";
+import { getCategoryPhotos, getShopCategories, listProducts, withCovers } from "@/lib/catalog";
 import { buildCategoryTree } from "@/lib/category-tree";
 import { env } from "@/lib/env";
 import { formatINR } from "@/lib/format";
@@ -19,14 +19,17 @@ export const revalidate = 300;
 
 export default async function HomePage() {
   const [categories, featured, latest] = await Promise.all([
-    getCategories(),
+    getShopCategories(),
     listProducts({ featured: true, limit: 8 }),
     listProducts({ limit: 8 }),
   ]);
   const tree = buildCategoryTree(await withCovers(categories));
+  const inShop = (slug: string) => categories.some((c) => c.slug === slug);
+  // With only a few main categories, show their sub-categories as tiles instead.
+  const tiles = tree.length < 4 ? tree.flatMap((c) => (c.children.length > 1 ? c.children.map((k) => ({ ...k, children: [] })) : [c])) : tree;
   // Slides use your own product photos when you have uploaded them.
   const slides = await Promise.all(
-    HERO_SLIDES.map(async (s) => {
+    HERO_SLIDES.filter((s) => inShop(s.category)).map(async (s) => {
       const photos = await getCategoryPhotos(categories, s.category, 3);
       const images = [0, 1, 2].map((i) => photos[i] ?? s.images[i]) as [string, string, string];
       return { ...s, images };
@@ -74,9 +77,9 @@ export default async function HomePage() {
         <SectionHeading eyebrow="Explore the collection" title="Shop by *category*" />
         {/* bento grid: the first category gets the big tile */}
         <div className="grid auto-rows-[170px] grid-cols-2 gap-3 sm:auto-rows-[200px] sm:gap-4 lg:auto-rows-[220px] lg:grid-cols-4">
-          {tree.map((c, i) => {
+          {tiles.map((c, i) => {
             const big = i === 0;
-            const wide = tree.length === 7 && i >= 5;
+            const wide = (tiles.length === 7 && i >= 5) || (tiles.length === 3 && i > 0);
             return (
               <Link
                 key={c.id}
@@ -112,8 +115,9 @@ export default async function HomePage() {
         </section>
       )}
 
+      {(inShop("purses") || inShop("accessories")) && (
       <section className="grid gap-5 md:grid-cols-2">
-        <Link href="/category/purses" data-reveal="zoom" className="group relative flex min-h-72 items-center overflow-hidden rounded-[2rem] bg-brand-700 p-7 text-cream sm:p-10">
+        {inShop("purses") && <Link href="/category/purses" data-reveal="zoom" className="group relative flex min-h-72 items-center overflow-hidden rounded-[2rem] bg-brand-700 p-7 text-cream sm:p-10">
           <div aria-hidden className="pattern-jaali absolute inset-0 opacity-20" />
           <div aria-hidden className="absolute -right-24 -bottom-24 w-80 text-gold/30"><Mandala className="w-full animate-spin-slow" /></div>
           <div className="relative z-10 max-w-[52%]">
@@ -127,13 +131,13 @@ export default async function HomePage() {
           <div className="absolute top-6 right-6 bottom-6 w-[38%] sm:top-8 sm:right-8 sm:bottom-8 overflow-hidden arch ring-1 ring-gold/50">
             <div data-parallax="0.25" className="absolute -inset-y-[12%] inset-x-0"><ProductImage src={purseCover} alt="" className="h-full w-full transition duration-[900ms] ease-[var(--ease-out-soft)] group-hover:scale-110" /></div>
           </div>
-        </Link>
-        <Link href="/category/accessories" data-reveal="zoom" className="group relative flex min-h-72 items-center overflow-hidden rounded-[2rem] bg-sand p-7 sm:p-10">
+        </Link>}
+        {inShop("accessories") && <Link href="/category/accessories" data-reveal="zoom" className="group relative flex min-h-72 items-center overflow-hidden rounded-[2rem] bg-sand p-7 sm:p-10">
           <div aria-hidden className="pattern-jaali-light absolute inset-0" />
           <div aria-hidden className="absolute -right-24 -bottom-24 w-80 text-brand-600/15"><Mandala className="w-full animate-spin-slow" /></div>
           <div className="relative z-10 max-w-[52%]">
             <p className="eyebrow">Finishing touches</p>
-            <p className="mt-3 font-display text-2xl leading-tight sm:text-3xl">Stoles, scrunchies <em className="accent">and</em> beauty</p>
+            <p className="mt-3 font-display text-2xl leading-tight sm:text-3xl">Stoles, scrunchies <em className="accent">and</em> more</p>
             <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand-700">
               <span className="link-draw pb-0.5">Shop accessories</span>
               <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
@@ -142,8 +146,9 @@ export default async function HomePage() {
           <div className="absolute top-6 right-6 bottom-6 w-[38%] sm:top-8 sm:right-8 sm:bottom-8 overflow-hidden arch ring-1 ring-brand-600/20">
             <div data-parallax="0.25" className="absolute -inset-y-[12%] inset-x-0"><ProductImage src={accessoryCover} alt="" className="h-full w-full transition duration-[900ms] ease-[var(--ease-out-soft)] group-hover:scale-110" /></div>
           </div>
-        </Link>
+        </Link>}
       </section>
+      )}
 
       <section>
         <SectionHeading eyebrow="Just in" title="New *arrivals*" href="/search" />

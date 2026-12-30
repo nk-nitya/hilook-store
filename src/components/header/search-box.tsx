@@ -11,9 +11,9 @@ type Suggest = {
   categories: { slug: string; name: string }[];
 };
 
-const POPULAR = ["Silk saree", "Jhumkas", "Cushion cover", "Crochet", "Potli bag", "Brass diya"];
+const POPULAR = ["Necklace set", "Mosaic earrings", "Hoop", "Tassel", "Saree", "Blue"];
 /** Words that roll through the empty search bar, one by one. */
-const ROLLING = ["sarees", "jhumkas", "cushion covers", "crochet throws", "potli bags", "bangles", "brass diyas", "lipsticks", "razais"];
+const ROLLING = ["necklaces", "mosaic earrings", "sarees", "beaded hoops", "necklace sets", "tassel earrings"];
 
 /** "Search for 'sarees'" where the word slides up and is replaced every 2.2 seconds. */
 function RollingPlaceholder() {
@@ -108,7 +108,7 @@ export function SearchBox() {
         type="search"
         value={q}
         autoComplete="off"
-        placeholder="Search sarees, jhumkas, cushion covers..."
+        placeholder="Search necklaces, earrings, sarees..."
         aria-label="Search products"
         onChange={(e) => {
           setQ(e.target.value);
