@@ -2,9 +2,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { CategoryNode } from "@/lib/types";
+import { VeiledPicture } from "../arriving";
 import { ChevronDown, ChevronRight } from "../icons";
+import { SoonLabel } from "../prebook";
 import { ProductImage } from "../product-image";
-import { StitchedMotif } from "../stitched-motif";
 
 /**
  * "Categories" in the navbar. Opens on hover (desktop) or click/tap, like a
@@ -95,8 +96,11 @@ export function CategoriesMenu({ tree, soon }: { tree: CategoryNode[]; soon: Cat
               </Link>
             </div>
             {isSoon ? (
-              <div className="mt-7 flex items-center gap-8">
-                <span className="hoop w-44 shrink-0"><StitchedMotif slug={current.slug} className="w-[86%]" /></span>
+              <div className="flex items-center gap-8">
+                <Link href={`/category/${current.slug}`} onClick={() => setOpen(false)} aria-label={`${current.name}, coming soon`} className="group relative block h-44 w-72 shrink-0 overflow-hidden rounded-2xl bg-sand">
+                  <VeiledPicture src={current.image_url} />
+                  <span className="absolute inset-0 grid place-items-center"><SoonLabel /></span>
+                </Link>
                 <ul className="space-y-2 text-[15px]" role="list">
                   {current.children.map((s) => <li key={s.id}>{s.name}</li>)}
                 </ul>

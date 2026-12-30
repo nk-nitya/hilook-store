@@ -15,7 +15,7 @@ export async function Header() {
   // The account icon reads the login in the browser (see header/use-account.ts).
   const tree = buildCategoryTree(await withCovers(await getShopCategories()));
 
-  const soon = buildCategoryTree(await getSoonCategories());
+  const soon = buildCategoryTree(await withCovers(await getSoonCategories()));
 
   return (
     <HeaderShell>

@@ -159,9 +159,7 @@ export default async function HomePage() {
         <ProductGrid products={latest} />
       </section>
 
-      <Arriving tree={soonTree} look="a" />
-      <Arriving tree={soonTree} look="b" />
-      <Arriving tree={soonTree} look="c" />
+      <Arriving tree={soonTree} />
 
       <ComingSoon />
 
