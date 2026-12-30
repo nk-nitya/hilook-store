@@ -9,7 +9,7 @@ type Pick = { url: string; position?: string };
 const photo = (slug: string, n: number) => `/products/${slug}/${n}.webp`;
 
 export const CATEGORY_PICKS: Record<string, Pick> = {
-  sarees: { url: photo("black-rose-pink-saree", 3), position: "50% 42%" },
+  sarees: { url: photo("black-rose-pink-saree", 2), position: "50% 40%" },
   "fashion-jewellery": { url: photo("red-white-floral-necklace-set", 1), position: "50% 60%" },
   "necklace-sets": { url: photo("red-black-white-layered-necklace", 1), position: "42% 60%" },
   earrings: { url: photo("multicolour-mosaic-teardrop-earrings", 1), position: "50% 40%" },
