@@ -32,7 +32,7 @@ export async function Footer() {
 
   return (
     <footer className="relative mt-24 overflow-hidden bg-brand-900 text-cream">
-      <div aria-hidden className="pattern-jaali pointer-events-none absolute inset-x-0 top-0 h-64 opacity-[0.08] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+      <div aria-hidden className="pattern-craft pointer-events-none absolute inset-x-0 top-0 h-64 opacity-[0.08] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
       <div className="relative mx-auto max-w-7xl px-6 pt-16 text-center">
         <p className="font-display text-3xl leading-tight sm:text-5xl">
           Handpicked with care, <em className="accent text-gold-light">made to be cherished.</em>

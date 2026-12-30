@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AccentTitle } from "@/components/accent-title";
 import { Arriving } from "@/components/arriving";
 import { Band } from "@/components/band";
 import { HeroCarousel } from "@/components/hero-carousel";
@@ -14,7 +15,7 @@ import { env } from "@/lib/env";
 import { formatINR } from "@/lib/format";
 import { photoPosition } from "@/lib/showcase";
 import { HERO_SLIDES, SOON_SLIDE } from "@/lib/hero";
-import { StoryPanel, TaglinePanel } from "@/components/tagline";
+import { TaglineBand } from "@/components/tagline";
 
 // Built once and refreshed in the background every 5 minutes (or at once
 // when you change products or categories in /admin).
@@ -81,10 +82,8 @@ export default async function HomePage() {
         </section>
       </Band>
 
-      {/* brand tagline in a rounded burgundy panel; "Our story" below matches it */}
-      <div className="py-12 sm:py-16">
-        <TaglinePanel />
-      </div>
+      {/* brand tagline on a burgundy ribbon */}
+      <TaglineBand />
 
       <Band bg="#ead6b3">
         <SectionHeading eyebrow="Explore the collection" title="Shop by *category*" />
@@ -138,7 +137,7 @@ export default async function HomePage() {
       {(inShop("purses") || inShop("accessories")) && (
       <section className="grid gap-5 py-16 md:grid-cols-2">
         {inShop("purses") && <Link href="/category/purses" data-reveal="zoom" className="group relative flex min-h-72 items-center overflow-hidden rounded-[2rem] bg-brand-700 p-7 text-cream sm:p-10">
-          <div aria-hidden className="pattern-jaali absolute inset-0 opacity-20" />
+          <div aria-hidden className="pattern-craft absolute inset-0 opacity-20" />
           <div aria-hidden className="absolute -right-24 -bottom-24 w-80 text-gold/30"><Mandala className="w-full animate-spin-slow" /></div>
           <div className="relative z-10 max-w-[52%]">
             <p className="text-[11px] font-semibold tracking-[0.28em] text-gold-light uppercase">Festive picks</p>
@@ -153,7 +152,7 @@ export default async function HomePage() {
           </div>
         </Link>}
         {inShop("accessories") && <Link href="/category/accessories" data-reveal="zoom" className="group relative flex min-h-72 items-center overflow-hidden rounded-[2rem] bg-sand p-7 sm:p-10">
-          <div aria-hidden className="pattern-jaali-light absolute inset-0" />
+          <div aria-hidden className="pattern-craft-light absolute inset-0" />
           <div aria-hidden className="absolute -right-24 -bottom-24 w-80 text-brand-600/15"><Mandala className="w-full animate-spin-slow" /></div>
           <div className="relative z-10 max-w-[52%]">
             <p className="eyebrow">Finishing touches</p>
@@ -176,10 +175,26 @@ export default async function HomePage() {
         </Band>
       )}
 
-      <div className="space-y-12 py-16 sm:space-y-16 sm:py-20">
-        <ComingSoon />
-        <StoryPanel />
-      </div>
+      <Band bg="var(--color-cream)">
+        <div className="space-y-12 sm:space-y-16">
+          <ComingSoon />
+          <section data-scrub-scale className="relative overflow-hidden rounded-[2rem] bg-brand-800 px-6 py-16 text-center text-cream sm:px-12 sm:py-20">
+            <div aria-hidden className="pattern-jaali absolute inset-0 opacity-15" />
+            <div aria-hidden data-parallax="0.4" className="absolute top-1/2 left-1/2 w-[640px] -translate-x-1/2 -translate-y-1/2 text-gold/20"><Mandala className="w-full animate-spin-slow" /></div>
+            <div className="relative">
+              <p className="text-[11px] font-semibold tracking-[0.32em] text-gold-light uppercase">Our story</p>
+              <p data-words className="mx-auto mt-5 max-w-3xl font-display text-3xl leading-tight sm:text-5xl [&_em]:text-gold-light">
+                <AccentTitle split text="Different ventures, one vision: *quality, trust and progress.*" />
+              </p>
+              <div className="ornament mt-6" aria-hidden>✦</div>
+              <p className="mx-auto mt-6 max-w-2xl leading-relaxed text-cream/80">
+                From import and export to handcrafted lifestyle products, Hi-Look Overseas has grown on honest work and lasting relationships.
+              </p>
+              <Link href="/about" className="btn-light mt-8">Read our story</Link>
+            </div>
+          </section>
+        </div>
+      </Band>
     </div>
   );
 }

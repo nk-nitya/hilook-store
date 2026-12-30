@@ -88,7 +88,7 @@ function Card({ account, close, sheet }: { account: Account; close: () => void; 
   return (
     <div className={`relative overflow-hidden border border-sand bg-[#fbf6f1] shadow-[0_24px_50px_-22px_rgba(74,28,39,0.55)] ${sheet ? "rounded-[1.75rem] pt-3" : "rounded-2xl"}`}>
       {/* Burgundy corner with the gold lattice, like a saree pallu peeking in */}
-      <span aria-hidden className="pattern-jaali pointer-events-none absolute -top-px -right-px h-20 w-24 rounded-bl-[100%] bg-brand-700" style={{ backgroundSize: "26px 26px" }} />
+      <span aria-hidden className="pattern-craft pointer-events-none absolute -top-px -right-px h-20 w-24 rounded-bl-[100%] bg-brand-700" style={{ backgroundSize: "26px 26px" }} />
       {sheet && <span aria-hidden className="relative mx-auto block h-1 w-10 rounded-full bg-stone-300" />}
 
       <div className="relative px-5 pt-5 pb-3">

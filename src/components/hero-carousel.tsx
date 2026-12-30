@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { HeroSlide } from "@/lib/hero";
 import { AccentTitle, plainTitle } from "./accent-title";
-import { VeiledPicture } from "./arriving";
 import { ChevronLeft, ChevronRight } from "./icons";
 import { Mandala } from "./motion/mandala";
 
@@ -63,7 +62,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
               {/* layered backdrop: soft glow, jaali lattice, slow-turning mandala */}
               <div aria-hidden className="pointer-events-none absolute inset-0">
                 <div className={`absolute inset-0 ${s.dark ? "bg-[radial-gradient(ellipse_at_75%_40%,rgba(227,208,177,0.22),transparent_60%)]" : "bg-[radial-gradient(ellipse_at_75%_40%,rgba(255,255,255,0.7),transparent_60%)]"}`} />
-                <div className={`absolute inset-0 ${s.dark ? "pattern-jaali opacity-25" : "pattern-jaali-light opacity-90"} [mask-image:linear-gradient(90deg,transparent_15%,black_70%)]`} />
+                <div className={`absolute inset-0 ${s.dark ? "pattern-craft opacity-25" : "pattern-craft-light opacity-90"} [mask-image:linear-gradient(90deg,transparent_15%,black_70%)]`} />
                 <div className={`absolute top-1/2 right-[-12%] w-[760px] max-w-none -translate-y-1/2 md:right-[2%] ${s.dark ? "text-gold/35" : "text-brand-600/15"}`}>
                   <Mandala className="w-full animate-spin-slow" />
                 </div>
@@ -93,7 +92,9 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                   <div className={`absolute -inset-3 arch border ${s.dark ? "border-gold/60" : "border-brand-600/30"} translate-x-3 -translate-y-1 sm:-inset-4 sm:translate-x-4`} />
                   <div className="relative aspect-[4/5] overflow-hidden arch shadow-[0_30px_60px_-25px_rgba(0,0,0,0.55)]">
                     {s.soon ? (
-                      <VeiledPicture src={s.images[0]} slug="purses" />
+                      <span aria-hidden className="absolute inset-0 isolate bg-brand-600">
+                        <img src={s.images[0]} alt="" className="h-full w-full scale-110 object-cover opacity-60 mix-blend-multiply blur-[16px] grayscale" />
+                      </span>
                     ) : (
                       <img
                         src={s.images[0]}

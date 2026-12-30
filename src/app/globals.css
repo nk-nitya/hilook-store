@@ -67,6 +67,24 @@ body::before {
   background-size: 64px 64px;
 }
 
+/* Hand-embroidered sprigs in running stitch, and the coming soon boxes. */
+:root {
+  --craft-gold:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'240'%20height%3D'240'%20viewBox%3D'0%200%20240%20240'%3E%3Cg%20fill%3D'none'%20stroke%3D'%23c5a477'%20stroke-width%3D'2.1'%20stroke-linecap%3D'round'%20stroke-dasharray%3D'6%204.5'%20opacity%3D'0.9'%3E%3Cg%20transform%3D'translate(62%2066)%20rotate(-14)%20scale(0.8)'%3E%3Cpath%20d%3D'M0%2052C-6%2026%208%204%200%20-22'%2F%3E%3Cpath%20d%3D'M1%2030C16%2028%2028%2018%2030%204C14%206%204%2016%201%2030Z'%2F%3E%3Cpath%20d%3D'M0%2014C-14%2012%20-26%202%20-27%20-12C-12%20-10%20-2%200%200%2014Z'%2F%3E%3Cpath%20d%3D'M0%20-22C-16%20-28%20-20%20-46%20-12%20-58L0%20-46L12%20-58C20%20-46%2016%20-28%200%20-22Z'%2F%3E%3C%2Fg%3E%3Cg%20transform%3D'translate(182%20186)%20rotate(18)%20scale(0.8)'%3E%3Cpath%20d%3D'M0%2052C-6%2026%208%204%200%20-22'%2F%3E%3Cpath%20d%3D'M1%2030C16%2028%2028%2018%2030%204C14%206%204%2016%201%2030Z'%2F%3E%3Cpath%20d%3D'M0%2014C-14%2012%20-26%202%20-27%20-12C-12%20-10%20-2%200%200%2014Z'%2F%3E%3Cpath%20d%3D'M0%20-22C-16%20-28%20-20%20-46%20-12%20-58L0%20-46L12%20-58C20%20-46%2016%20-28%200%20-22Z'%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --craft-wine:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'240'%20height%3D'240'%20viewBox%3D'0%200%20240%20240'%3E%3Cg%20fill%3D'none'%20stroke%3D'%23702d3b'%20stroke-width%3D'2.1'%20stroke-linecap%3D'round'%20stroke-dasharray%3D'6%204.5'%20opacity%3D'0.26'%3E%3Cg%20transform%3D'translate(62%2066)%20rotate(-14)%20scale(0.8)'%3E%3Cpath%20d%3D'M0%2052C-6%2026%208%204%200%20-22'%2F%3E%3Cpath%20d%3D'M1%2030C16%2028%2028%2018%2030%204C14%206%204%2016%201%2030Z'%2F%3E%3Cpath%20d%3D'M0%2014C-14%2012%20-26%202%20-27%20-12C-12%20-10%20-2%200%200%2014Z'%2F%3E%3Cpath%20d%3D'M0%20-22C-16%20-28%20-20%20-46%20-12%20-58L0%20-46L12%20-58C20%20-46%2016%20-28%200%20-22Z'%2F%3E%3C%2Fg%3E%3Cg%20transform%3D'translate(182%20186)%20rotate(18)%20scale(0.8)'%3E%3Cpath%20d%3D'M0%2052C-6%2026%208%204%200%20-22'%2F%3E%3Cpath%20d%3D'M1%2030C16%2028%2028%2018%2030%204C14%206%204%2016%201%2030Z'%2F%3E%3Cpath%20d%3D'M0%2014C-14%2012%20-26%202%20-27%20-12C-12%20-10%20-2%200%200%2014Z'%2F%3E%3Cpath%20d%3D'M0%20-22C-16%20-28%20-20%20-46%20-12%20-58L0%20-46L12%20-58C20%20-46%2016%20-28%200%20-22Z'%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --craft-tile:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'240'%20height%3D'240'%20viewBox%3D'0%200%20240%20240'%3E%3Cg%20fill%3D'none'%20stroke%3D'%23c5a477'%20stroke-width%3D'2.1'%20stroke-linecap%3D'round'%20stroke-dasharray%3D'6%204.5'%20opacity%3D'0.6'%3E%3Cg%20transform%3D'translate(62%2066)%20rotate(-14)%20scale(0.8)'%3E%3Cpath%20d%3D'M0%2052C-6%2026%208%204%200%20-22'%2F%3E%3Cpath%20d%3D'M1%2030C16%2028%2028%2018%2030%204C14%206%204%2016%201%2030Z'%2F%3E%3Cpath%20d%3D'M0%2014C-14%2012%20-26%202%20-27%20-12C-12%20-10%20-2%200%200%2014Z'%2F%3E%3Cpath%20d%3D'M0%20-22C-16%20-28%20-20%20-46%20-12%20-58L0%20-46L12%20-58C20%20-46%2016%20-28%200%20-22Z'%2F%3E%3C%2Fg%3E%3Cg%20transform%3D'translate(182%20186)%20rotate(18)%20scale(0.8)'%3E%3Cpath%20d%3D'M0%2052C-6%2026%208%204%200%20-22'%2F%3E%3Cpath%20d%3D'M1%2030C16%2028%2028%2018%2030%204C14%206%204%2016%201%2030Z'%2F%3E%3Cpath%20d%3D'M0%2014C-14%2012%20-26%202%20-27%20-12C-12%20-10%20-2%200%200%2014Z'%2F%3E%3Cpath%20d%3D'M0%20-22C-16%20-28%20-20%20-46%20-12%20-58L0%20-46L12%20-58C20%20-46%2016%20-28%200%20-22Z'%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --tile-bg:#702d3b;
+  --tile-ink:#f8f3ec;
+}
+/* Little hand-craft motifs behind the page sections: gold on dark, wine on light. */
+.pattern-craft { background-image: var(--craft-gold); }
+.pattern-craft-light { background-image: var(--craft-wine); }
+.craft-tile { background-color: var(--tile-bg); }
+.craft-tile-motif {
+  background-image: var(--craft-tile);
+  /* keep the middle clear for the words */
+  mask-image: radial-gradient(ellipse at center, transparent 38%, black 78%);
+}
+
 /* The sample drawings are toned down a touch so they sit softly with the
    palette. Real photos uploaded in /admin are shown untouched. */
 .illustration {

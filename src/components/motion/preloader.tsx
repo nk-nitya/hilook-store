@@ -16,7 +16,7 @@ export const preloaderScript = `try{var d=document.documentElement;if(!d.dataset
 export function Preloader() {
   return (
     <div id="preloader" aria-hidden className="preloader">
-      <div className="pattern-jaali absolute inset-0 opacity-10" />
+      <div className="pattern-craft absolute inset-0 opacity-10" />
       <div className="relative flex flex-col items-center">
         <span
           className="preloader-mark logo-mask block h-24 sm:h-28"

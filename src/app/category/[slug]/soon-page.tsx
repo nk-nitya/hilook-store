@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { VeiledPicture } from "@/components/arriving";
 import { SoonLabel } from "@/components/prebook";
 import type { Category, CategoryNode } from "@/lib/types";
 
@@ -20,7 +19,7 @@ export function SoonPage({ category, root, others, shop }: { category: Category;
       </nav>
 
       <div className="relative flex min-h-[420px] items-center overflow-hidden rounded-[2rem] bg-brand-700 px-6 py-14 text-center text-cream sm:px-12">
-        <VeiledPicture src={category.image_url} slug={root.slug} />
+        <div aria-hidden className="pattern-craft absolute inset-0 opacity-30" />
         <div className="relative mx-auto max-w-3xl">
           <SoonLabel />
           <h1 className="mt-5 font-display text-4xl leading-tight sm:text-5xl">{category.name} <em className="accent text-gold-light">on the way</em></h1>

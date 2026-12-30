@@ -72,7 +72,7 @@ export default async function CategoryPage({ params }: PageProps<"/category/[slu
       </nav>
 
       <div className="relative mb-8 flex min-h-44 items-center gap-6 overflow-hidden rounded-[2rem] bg-brand-700 p-6 text-cream sm:p-10">
-        <div aria-hidden className="pattern-jaali absolute inset-0 opacity-20 [mask-image:linear-gradient(90deg,transparent,black_60%)]" />
+        <div aria-hidden className="pattern-craft absolute inset-0 opacity-20 [mask-image:linear-gradient(90deg,transparent,black_60%)]" />
         <div aria-hidden className="absolute -top-40 -right-24 w-[460px] text-gold/25"><Mandala className="w-full animate-spin-slow" /></div>
         <div className="relative z-10 flex-1">
           <p className="text-[11px] font-semibold tracking-[0.32em] text-gold-light uppercase">

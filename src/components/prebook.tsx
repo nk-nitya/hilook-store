@@ -29,7 +29,7 @@ export function PrebookSoonBox() {
   return (
     <section aria-label="Prebooking, coming soon" className="overflow-hidden rounded-2xl border border-gold/60 bg-white">
       <div className="relative overflow-hidden bg-brand-700 px-6 py-4 text-cream">
-        <div aria-hidden className="pattern-jaali absolute inset-0 opacity-20" />
+        <div aria-hidden className="pattern-craft absolute inset-0 opacity-20" />
         <div className="relative flex items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-xl">Prebook the <em className="accent text-gold-light">next batch</em></h2>
@@ -59,7 +59,7 @@ export function ComingSoon() {
   return (
     <section aria-label="Coming soon" className="grid gap-5 md:grid-cols-2">
       <div data-reveal="zoom" className="relative overflow-hidden rounded-[2rem] bg-brand-700 p-7 text-cream sm:p-10">
-        <div aria-hidden className="pattern-jaali absolute inset-0 opacity-20" />
+        <div aria-hidden className="pattern-craft absolute inset-0 opacity-20" />
         <div aria-hidden className="absolute -right-24 -bottom-28 w-56 text-gold/30 sm:-right-28 sm:-bottom-32 sm:w-80"><Mandala className="w-full" /></div>
         <div className="relative max-w-sm">
           <SoonLabel />
