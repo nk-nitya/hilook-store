@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Arriving } from "@/components/arriving";
 import { Band } from "@/components/band";
-import { DoodleBand } from "@/components/doodle-band";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { HandIcon, ReturnIcon, ShieldIcon, TruckIcon } from "@/components/icons";
 import { Mandala } from "@/components/motion/mandala";
@@ -15,7 +14,7 @@ import { env } from "@/lib/env";
 import { formatINR } from "@/lib/format";
 import { photoPosition } from "@/lib/showcase";
 import { HERO_SLIDES, SOON_SLIDE } from "@/lib/hero";
-import { StoryBand, TaglineBand } from "@/components/tagline";
+import { StoryPanel, TaglinePanel } from "@/components/tagline";
 
 // Built once and refreshed in the background every 5 minutes (or at once
 // when you change products or categories in /admin).
@@ -82,8 +81,10 @@ export default async function HomePage() {
         </section>
       </Band>
 
-      {/* brand tagline on a burgundy ribbon */}
-      <TaglineBand />
+      {/* brand tagline in a rounded burgundy panel; "Our story" below matches it */}
+      <div className="py-12 sm:py-16">
+        <TaglinePanel />
+      </div>
 
       <Band bg="#ead6b3">
         <SectionHeading eyebrow="Explore the collection" title="Shop by *category*" />
@@ -175,11 +176,10 @@ export default async function HomePage() {
         </Band>
       )}
 
-      <DoodleBand>
+      <div className="space-y-12 py-16 sm:space-y-16 sm:py-20">
         <ComingSoon />
-      </DoodleBand>
-
-      <StoryBand />
+        <StoryPanel />
+      </div>
     </div>
   );
 }

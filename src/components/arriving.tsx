@@ -25,7 +25,7 @@ export function VeiledPicture({ src, slug }: { src: string | null; slug: string 
   return (
     <span aria-hidden className="absolute inset-0 isolate" style={{ backgroundColor: TINTS[slug] ?? "var(--color-brand-600)" }}>
       {src && (
-        <span className="absolute inset-0 scale-110 opacity-60 mix-blend-multiply blur-[7px] grayscale transition duration-700 group-hover:blur-[3px]">
+        <span className="absolute inset-0 scale-110 opacity-50 mix-blend-multiply blur-[18px] grayscale transition duration-700 group-hover:blur-[10px]">
           <ProductImage src={src} alt="" className="h-full w-full" />
         </span>
       )}
@@ -50,7 +50,7 @@ export function Arriving({ tree }: { tree: CategoryNode[] }) {
             key={c.id}
             href={`/category/${c.slug}`}
             data-reveal
-            className={`group relative block h-60 overflow-hidden rounded-[1.5rem] bg-sand sm:h-72 ${n % 2 && i === 0 ? "col-span-2" : ""} ${span(i)}`}
+            className={`soon-tile group relative block h-60 overflow-hidden rounded-[1.5rem] bg-sand sm:h-72 ${n % 2 && i === 0 ? "col-span-2" : ""} ${span(i)}`}
           >
             <VeiledPicture src={c.image_url} slug={c.slug} />
             <span className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-cream sm:p-5">

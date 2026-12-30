@@ -6,16 +6,11 @@ export function Mandala({ className = "" }: { className?: string }) {
     <svg viewBox="0 0 400 400" fill="none" stroke="currentColor" aria-hidden className={className}>
       <g strokeWidth="0.8">
         <circle cx="200" cy="200" r="196" />
-        <circle cx="200" cy="200" r="186" strokeDasharray="2 6" />
         <circle cx="200" cy="200" r="150" />
         <circle cx="200" cy="200" r="96" />
-        <circle cx="200" cy="200" r="60" strokeDasharray="1 4" />
         <circle cx="200" cy="200" r="22" />
         {petals.map((r) => (
-          <g key={r} transform={`rotate(${r} 200 200)`}>
-            <path d="M200 50c14 22 14 48 0 70c-14-22-14-48 0-70Z" />
-            <circle cx="200" cy="30" r="4" />
-          </g>
+          <path key={r} transform={`rotate(${r} 200 200)`} d="M200 50c14 22 14 48 0 70c-14-22-14-48 0-70Z" />
         ))}
         {small.map((r) => (
           <g key={r} transform={`rotate(${r + 15} 200 200)`}>
