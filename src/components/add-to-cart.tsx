@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { formatINR } from "@/lib/format";
 import type { ProductFull } from "@/lib/types";
 import { useCart } from "./cart-provider";
+import { PrebookSoonBox, PrebookSoonButton } from "./prebook";
 import { QuantityStepper } from "./quantity-stepper";
 
 export function AddToCart({ product }: { product: ProductFull }) {
@@ -101,9 +102,13 @@ export function AddToCart({ product }: { product: ProductFull }) {
             </button>
             <button type="button" className="btn" onClick={() => addLine(true)}>Buy now</button>
           </div>
+          <PrebookSoonButton />
         </>
       ) : (
-        <p className="font-medium text-red-700">Out of stock</p>
+        <>
+          <p className="font-medium text-red-700">Out of stock</p>
+          <PrebookSoonBox />
+        </>
       )}
     </div>
   );
