@@ -1,12 +1,20 @@
 import type { Metadata } from "next";
 import { CheckoutForm } from "./checkout-form";
-import { requireUser } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { OpeningSoon } from "./opening-soon";
+import { adminStatus, requireUser } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
 
 export default async function CheckoutPage() {
+  if (!env.shopOpen()) {
+    // Only an admin can go on, to place test orders before opening day.
+    const status = await adminStatus();
+    if (status === "none") return <OpeningSoon />;
+    if (status !== "ok") redirect("/admin-check");
+  }
   const user = await requireUser("/checkout");
   const supabase = await createClient();
   const { data: profile } = await supabase.from("profiles").select("full_name, phone, email").eq("id", user.id).maybeSingle();

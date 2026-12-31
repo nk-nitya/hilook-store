@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useAccount } from "@/components/header/use-account";
 import { useCart } from "@/components/cart-provider";
 import { ProductImage } from "@/components/product-image";
 import { QuantityStepper } from "@/components/quantity-stepper";
@@ -17,8 +18,9 @@ const TrashIcon = () => (
   </svg>
 );
 
-export function CartView({ freeAbovePaise, cod }: { freeAbovePaise: number; cod: boolean }) {
+export function CartView({ freeAbovePaise, cod, open }: { freeAbovePaise: number; cod: boolean; open: boolean }) {
   const { lines, ready, count, subtotalPaise, setQuantity, remove } = useCart();
+  const account = useAccount();
 
   if (!ready) {
     return (
@@ -111,16 +113,28 @@ export function CartView({ freeAbovePaise, cod }: { freeAbovePaise: number; cod:
             </dl>
             <p className="mt-1 text-xs text-cream/60">Inclusive of all taxes. Delivery is worked out from your pincode.</p>
 
-            <Link href="/checkout" className="btn-light mt-6 w-full py-3.5 text-base">
-              <LockIcon /> Checkout securely
-            </Link>
-
-            <div className="mt-5 flex flex-wrap justify-center gap-1.5 text-[11px] text-cream/70">
-              {["UPI", "Cards", "Netbanking", ...(cod ? ["Cash on delivery"] : [])].map((m) => (
-                <span key={m} className="rounded-full border border-white/20 px-2.5 py-0.5">{m}</span>
-              ))}
-            </div>
-            <p className="mt-3 text-center text-[11px] text-cream/50">Payments secured by Razorpay</p>
+            {open ? (
+              <>
+                <Link href="/checkout" className="btn-light mt-6 w-full py-3.5 text-base">
+                  <LockIcon /> Checkout securely
+                </Link>
+    
+                <div className="mt-5 flex flex-wrap justify-center gap-1.5 text-[11px] text-cream/70">
+                  {["UPI", "Cards", "Netbanking", ...(cod ? ["Cash on delivery"] : [])].map((m) => (
+                    <span key={m} className="rounded-full border border-white/20 px-2.5 py-0.5">{m}</span>
+                  ))}
+                </div>
+                <p className="mt-3 text-center text-[11px] text-cream/50">Payments secured by Razorpay</p>
+              </>
+            ) : (
+              <div className="mt-6 rounded-2xl border border-gold/50 p-4 text-center">
+                <p className="font-display text-xl">Opening <em className="accent text-gold-light">soon</em></p>
+                <p className="mt-1 text-sm text-cream/80">You can&apos;t place an order yet. Your cart is saved for you.</p>
+                {account?.admin && (
+                  <Link href="/checkout" className="btn-light mt-4 w-full">Test checkout (only you see this)</Link>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </aside>

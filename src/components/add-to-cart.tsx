@@ -7,7 +7,7 @@ import { useCart } from "./cart-provider";
 import { PrebookSoonBox, PrebookSoonButton } from "./prebook";
 import { QuantityStepper } from "./quantity-stepper";
 
-export function AddToCart({ product }: { product: ProductFull }) {
+export function AddToCart({ product, open }: { product: ProductFull; open: boolean }) {
   const { add } = useCart();
   const router = useRouter();
   const variants = product.product_variants;
@@ -100,7 +100,11 @@ export function AddToCart({ product }: { product: ProductFull }) {
                 "Add to cart"
               )}
             </button>
-            <button type="button" className="btn" onClick={() => addLine(true)}>Buy now</button>
+            {open ? (
+              <button type="button" className="btn" onClick={() => addLine(true)}>Buy now</button>
+            ) : (
+              <button type="button" disabled className="btn">Orders open soon</button>
+            )}
           </div>
           <PrebookSoonButton />
         </>

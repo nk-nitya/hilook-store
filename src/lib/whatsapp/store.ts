@@ -138,6 +138,7 @@ export function createBotStore(): BotStore {
     },
 
     async placeOrder({ waId, productId, variantId, quantity, address, method }) {
+      if (!env.shopOpen()) return { ok: false, message: "We are opening soon, so we can't take orders yet. Please check back in a few days." };
       if (method === "cod" && !env.codEnabled()) return { ok: false, message: "Cash on delivery is not available." };
       if (method === "cod" && (await tooManyOpenCodOrders({ waId }))) return { ok: false, message: COD_LIMIT_MESSAGE };
       const q = await buildQuote([{ productId, variantId, quantity }], address.pincode, method);
