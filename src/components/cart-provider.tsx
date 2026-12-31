@@ -1,6 +1,8 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useMemo } from "react";
+import { useSavedList } from "@/components/use-saved-list";
+import { mergeCart } from "@/lib/saved-lists";
 import type { CartLine } from "@/lib/types";
 
 const KEY = "hilook-cart-v1";
@@ -22,38 +24,7 @@ const same = (l: CartLine, productId: string, variantId: string | null) =>
   l.productId === productId && l.variantId === variantId;
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [lines, setLines] = useState<CartLine[]>([]);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- read saved cart once after mount
-      if (Array.isArray(saved)) setLines(saved);
-    } catch {
-      // ignore a broken saved cart
-    }
-    setReady(true);
-  }, []);
-
-  // Products open in a new tab, so keep every open tab in step.
-  useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== KEY) return;
-      try {
-        const saved = JSON.parse(e.newValue ?? "[]");
-        if (Array.isArray(saved)) setLines(saved);
-      } catch {
-        // ignore
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
-
-  useEffect(() => {
-    if (ready) localStorage.setItem(KEY, JSON.stringify(lines));
-  }, [lines, ready]);
+  const { items: lines, ready, setItems: setLines } = useSavedList<CartLine>(KEY, mergeCart);
 
   const add = useCallback((line: CartLine) => {
     setLines((prev) => {
@@ -67,19 +38,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       return [...prev, line];
     });
-  }, []);
+  }, [setLines]);
 
   const setQuantity = useCallback((productId: string, variantId: string | null, quantity: number) => {
     setLines((prev) =>
       prev.map((l) => (same(l, productId, variantId) ? { ...l, quantity: Math.max(1, Math.min(20, quantity)) } : l)),
     );
-  }, []);
+  }, [setLines]);
 
   const remove = useCallback((productId: string, variantId: string | null) => {
     setLines((prev) => prev.filter((l) => !same(l, productId, variantId)));
-  }, []);
+  }, [setLines]);
 
-  const clear = useCallback(() => setLines([]), []);
+  const clear = useCallback(() => setLines(() => []), [setLines]);
 
   const value = useMemo(
     () => ({
