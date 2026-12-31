@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { StatusBadge } from "@/components/order-summary";
 import { requireAdmin } from "@/lib/auth";
+import { env } from "@/lib/env";
 import { formatDate, formatINR, ORDER_STATUS_LABELS } from "@/lib/format";
 import { str } from "@/lib/params";
 import { createClient } from "@/lib/supabase/server";
@@ -35,6 +36,11 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
   return (
     <div className="space-y-4">
       <h1 className="font-display text-3xl">Orders</h1>
+      {!env.orderEmailsEnabled() && (
+        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+          Order emails are off, so you and your customers get no emails about orders. Add BREVO_API_KEY in Vercel to turn them on (see README, Order emails).
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         {tabs.map((t) => (
           <Link

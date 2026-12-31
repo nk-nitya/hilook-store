@@ -119,7 +119,7 @@ Only accounts with the admin role can open `/admin` or change products. Everyone
 Webhooks let Razorpay tell the shop about a payment even if the customer closes the browser.
 
 1. In Razorpay (Test Mode), go to **Account & Settings → Webhooks → Add New Webhook**.
-2. **Webhook URL:** `https://hilookoverseas.com/api/webhooks/razorpay` (until your domain is connected, use your `vercel.app` address instead, and update it later).
+2. **Webhook URL:** `https://www.hilookoverseas.com/api/webhooks/razorpay` (until your domain is connected, use your `vercel.app` address instead, and update it later). Keep the `www`: the address without it redirects, and Razorpay does not follow redirects.
 3. **Secret:** the same value you used for `RAZORPAY_WEBHOOK_SECRET`.
 4. **Active events:** tick `payment.captured`, `payment.failed`, `order.paid` and `payment_link.paid` (the last one is for WhatsApp orders). Click **Create Webhook**.
 5. Place a test order on your site. In the Razorpay window, pay with UPI ID `success@razorpay`, or use a test card from [Razorpay's test card list](https://razorpay.com/docs/payments/payments/test-card-details/). No real money is charged in test mode.
@@ -141,7 +141,7 @@ Webhooks let Razorpay tell the shop about a payment even if the customer closes 
    - Edit or add the **CNAME** record for `www` with Vercel's value. If `www` has an A record, delete it first.
    - Do not touch MX records. They handle your email.
 4. Wait. It usually works within an hour, sometimes up to 24 hours. Vercel shows a green tick when ready, and sets up the padlock (HTTPS) for free.
-5. If you used the `vercel.app` address in the Razorpay webhook, change it to `https://hilookoverseas.com/api/webhooks/razorpay`.
+5. If you used the `vercel.app` address in the Razorpay webhook, change it to `https://www.hilookoverseas.com/api/webhooks/razorpay`.
 
 ### Step 7. Connect Shiprocket for real shipping rates and automatic shipments
 
@@ -194,7 +194,7 @@ Customers can message your shop on WhatsApp to browse categories, order with a p
    - `WHATSAPP_VERIFY_TOKEN`: any long password you make up, such as `hilook-` plus random letters
    - `NEXT_PUBLIC_WHATSAPP_NUMBER`: your shop number with 91 in front, digits only (for example `919876543210`). This shows the green chat button on the site.
    - Optional: `WHATSAPP_SUPPORT_HOURS`, such as `Mon to Sat, 10 AM to 7 PM`
-9. **Connect the webhook.** In the Meta app, open **WhatsApp → Configuration → Webhook → Edit**. Callback URL: `https://hilookoverseas.com/api/webhooks/whatsapp` (or your `vercel.app` address). Verify token: the same `WHATSAPP_VERIFY_TOKEN`. Click **Verify and save**. Then under **Webhook fields**, click **Manage** and **Subscribe** to `messages`.
+9. **Connect the webhook.** In the Meta app, open **WhatsApp → Configuration → Webhook → Edit**. Callback URL: `https://www.hilookoverseas.com/api/webhooks/whatsapp` (or your `vercel.app` address). Verify token: the same `WHATSAPP_VERIFY_TOKEN`. Click **Verify and save**. Then under **Webhook fields**, click **Manage** and **Subscribe** to `messages`.
 10. **Publish the app.** In the app dashboard, add your privacy policy URL `https://hilookoverseas.com/policies/privacy` under **App settings → Basic**, then switch **App mode** to **Live**.
 11. **Check Razorpay** has `payment_link.paid` ticked in its webhook (Step 5).
 12. **Test it.** From your personal WhatsApp, send "Hi" to the shop number. You should get the menu. Try ordering with a product code (the SKU shown on product pages), and check `/admin/whatsapp`. In Razorpay test mode, pay the link with UPI ID `success@razorpay`.
@@ -239,7 +239,8 @@ Customers who log in by mobile number have no email, so checkout asks them for o
 - **Add many products at once:** `/admin/products/import`. Download the sample CSV, fill it in Excel or Google Sheets, save as CSV and upload. Rows with an existing SKU update that product.
 - **Hide a product** without deleting it: click **Hide** in the product list, or untick **Visible in the shop**.
 - **Orders:** `/admin/orders` shows orders to ship first. Open one to create the shipment, assign a courier, change the status or add a private note. A ⚠️ means the order needs your attention, for example a payment amount that did not match.
-- **Refunds:** refund in the Razorpay dashboard, then set the order status to **Refunded**.
+- **Cancelling:** set the status to **Cancelled** and leave **Put the items back in stock** ticked. If the order has a Shiprocket shipment, cancel it there too.
+- **Refunds:** refund in the Razorpay dashboard, then set the order status to **Refunded**. For a parcel that came back, tick **Put the items back in stock** only if you can sell the items again.
 - **Categories:** `/admin/categories` to add, rename, reorder or delete.
 - **WhatsApp:** `/admin/whatsapp` lists chats, with **Needs reply** at the top. Open one to reply. Replying pauses the bot for that customer; click **Hand back to bot** when you're done, or the customer can type MENU. WhatsApp only allows free-form replies within 24 hours of the customer's last message.
 - **Tickets:** `/admin/tickets`. Set each one to In progress or Resolved, and use **Open chat** to answer on WhatsApp.
@@ -269,6 +270,18 @@ npm run lint && npm test && npm run build
 - `supabase/migrations`: schema, RLS policies, storage bucket, stock and rate-limit functions
 - Money is stored as integer paise everywhere.
 
+
+## Order emails and stock return (migration 0007)
+
+1. In Supabase, open **SQL Editor → New query**, paste all of `supabase/migrations/0007_stock_return.sql` and press **Run**. It is safe to run before or after the website updates. Until you do, cancelled orders do not return their stock.
+2. In Brevo, open **Settings → SMTP & API → API keys** and click **Generate API key**. This is a different key from the SMTP key used for login codes. If you choose **Restricted** access, allow transactional emails.
+3. In Vercel, add `BREVO_API_KEY` with that key, then **Redeploy**.
+4. In Brevo, under your name → **Security → Authorized IPs**, keep the blocking of unknown IP addresses off for API keys. Vercel's address changes, so blocking would stop the emails.
+5. Place a test order. You get a "New order" email and the customer gets a confirmation. If nothing arrives, look at Brevo's transactional email logs and the Vercel logs.
+
+Customers get an email when an order is confirmed, shipped, cancelled or refunded. Alerts go to the email in `src/lib/business.ts` unless you set `ORDER_ALERT_EMAIL`. The sender is `no-reply@hilookoverseas.com` unless you set `ORDER_EMAIL_FROM`. Replies go to your shop email. Brevo's free plan sends 300 emails a day, shared with login codes.
+
+Parcel sizes for Shiprocket are in `src/lib/parcel.ts`. Change them if your real packets are bigger or smaller.
 
 ## Security, privacy and complaints (migration 0006)
 

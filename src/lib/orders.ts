@@ -2,6 +2,7 @@ import "server-only";
 import { revalidateTag } from "next/cache";
 import { env } from "@/lib/env";
 import { TERMS_VERSION } from "@/lib/business";
+import { notifyOrder } from "@/lib/email/send";
 import { CATALOG_TAG } from "@/lib/supabase/public";
 import { createAdminClient } from "@/lib/supabase/server";
 import { checkServiceability, createShipment } from "@/lib/shiprocket";
@@ -233,6 +234,7 @@ export async function confirmCodOrder(orderId: string): Promise<boolean> {
     return false;
   }
   await db.from("orders").update({ status: "cod_confirmed" }).eq("id", orderId);
+  await notifyOrder(orderId, { customer: "confirmed", owner: "new_order" });
   await createShipmentForOrder(orderId);
   return true;
 }
@@ -326,14 +328,16 @@ export async function markOrderPaid(input: {
       .from("orders")
       .update({ admin_note: "Paid, but an item ran out of stock. Contact the customer or refund from Razorpay." })
       .eq("id", order.id);
+    await notifyOrder(order.id, { owner: "paid_out_of_stock" });
     return { orderId: order.id, alreadyPaid: false };
   }
+  await notifyOrder(order.id, { customer: "confirmed", owner: "new_order" });
   await createShipmentForOrder(order.id);
   return { orderId: order.id, alreadyPaid: false };
 }
 
 /** Stock went down: refresh the cached shop pages so "Sold out" shows soon. */
-function stockChanged() {
+export function stockChanged() {
   try {
     revalidateTag(CATALOG_TAG, "max");
   } catch {

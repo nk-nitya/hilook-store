@@ -94,6 +94,8 @@ export type Order = {
   awb_code: string | null;
   courier_name: string | null;
   admin_note: string | null;
+  /** When the items left the shop's stock. Empty if they never did, or went back (migration 0007). */
+  stock_taken_at?: string | null;
   source?: "website" | "whatsapp";
   whatsapp_wa_id?: string | null;
   razorpay_payment_link_id?: string | null;

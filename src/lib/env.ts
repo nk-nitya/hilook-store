@@ -34,6 +34,13 @@ export const env = {
   freeShippingAbovePaise: () => rupeesToPaise(process.env.FREE_SHIPPING_ABOVE, 999),
   codEnabled: () => (process.env.ENABLE_COD ?? "true").toLowerCase() === "true",
   codFeePaise: () => rupeesToPaise(process.env.COD_FEE, 49),
+  // Order emails through Brevo. Off until the API key is set.
+  orderEmailsEnabled: () => Boolean(process.env.BREVO_API_KEY),
+  brevoApiKey: () => required("BREVO_API_KEY", process.env.BREVO_API_KEY),
+  /** Must be on a domain that Brevo has verified. */
+  orderEmailFrom: () => process.env.ORDER_EMAIL_FROM || "no-reply@hilookoverseas.com",
+  /** Where alerts about new orders go. */
+  orderAlertEmail: () => process.env.ORDER_ALERT_EMAIL || BUSINESS.email,
   // WhatsApp Cloud API (Meta). The bot stays off until the token and number id are set.
   whatsappEnabled: () => Boolean(process.env.WHATSAPP_ACCESS_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID),
   whatsappToken: () => required("WHATSAPP_ACCESS_TOKEN", process.env.WHATSAPP_ACCESS_TOKEN),
