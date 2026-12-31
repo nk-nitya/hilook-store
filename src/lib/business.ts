@@ -7,6 +7,8 @@
 export const BUSINESS = {
   /** Exactly as on your Razorpay KYC */
   legalName: "hilookoverseas",
+  /** The proprietor: the person whose PAN is on the Razorpay KYC */
+  owner: "Nanda Kumar",
   /** Full address with PIN code */
   address: "ZP-88, First Floor, Ansal Sushant City, Vedvyaaspuri, Meerut 250103",
   /** City whose courts handle disputes */

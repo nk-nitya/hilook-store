@@ -11,7 +11,7 @@ const updated = () =>
 
 const contactLines = () =>
   `Business name: ${businessName()}
-${only(BUSINESS.address, `Address: ${BUSINESS.address}`)}Email: ${env.supportEmail()}
+${only(BUSINESS.owner, `Proprietor: ${BUSINESS.owner}`)}${only(BUSINESS.address, `Address: ${BUSINESS.address}`)}Email: ${env.supportEmail()}
 ${only(env.supportPhone(), `Phone: ${env.supportPhone()}`)}${only(BUSINESS.gstin, `GSTIN: ${BUSINESS.gstin}`)}Hours: ${BUSINESS.hours}`;
 
 const complaintLines = () =>
@@ -72,7 +72,7 @@ If your order has not arrived by the delivery time we gave you, tell us. If it i
     title: "Terms and conditions",
     body: () => `${updated()}
 
-These terms are an agreement between you and ${businessName()} ("we", "us"). By ticking the box at checkout or using this website, you agree to them. Please read them with our privacy, shipping and returns policies.
+These terms are an agreement between you and ${businessName()}${BUSINESS.owner && `, a proprietorship owned by ${BUSINESS.owner}`} ("we", "us"). By ticking the box at checkout or using this website, you agree to them. Please read them with our privacy, shipping and returns policies.
 
 ## 1. Who can order
 You must be 18 or older to create an account or place an order. If you are younger, a parent or guardian must order for you.
