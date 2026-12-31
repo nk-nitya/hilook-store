@@ -12,11 +12,11 @@ export const BUSINESS = {
   /** City whose courts handle disputes */
   city: "Meerut",
   email: "hilookoverseas@gmail.com",
-  phone: "+91 74550 30473",
+  phone: "+91 86303 77657",
   /** GST number, if you have one */
   gstin: "",
   /** The person who handles complaints */
-  grievanceOfficer: "Nitya NK",
+  grievanceOfficer: "Dolly NK",
   hours: "Monday to Saturday, 10 AM to 6 PM IST",
 };
 
@@ -24,6 +24,6 @@ export const BUSINESS = {
 export const REPORT_WITHIN = "24 hours";
 
 /** Change this date whenever the terms or privacy policy change. Saved with each order. */
-export const TERMS_VERSION = "2026-12-24";
+export const TERMS_VERSION = "2026-12-31";
 
 export const businessName = () => BUSINESS.legalName || "Hi-Look Overseas";
