@@ -84,7 +84,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           <h1 className="animate-[fade-up_.7s_var(--ease-out-soft)_both] font-display text-4xl leading-tight sm:text-5xl">{product.name}</h1>
           {product.sku && <p className="mt-1 text-xs tracking-wide text-muted">Product code: {product.sku}</p>}
         </div>
-        <AddToCart product={product} />
+        <AddToCart product={product} open={env.shopOpen()} />
         <WishlistButton
           variant="full"
           item={{ productId: product.id, slug: product.slug, name: product.name, image: product.product_images[0]?.url ?? null, pricePaise: product.price_paise }}

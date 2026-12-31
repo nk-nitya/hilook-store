@@ -9,6 +9,7 @@ import { HomeLink } from "./header/home-link";
 import { MobileMenu } from "./header/mobile-menu";
 import { SearchBox } from "./header/search-box";
 import { LogoLockup } from "./logo";
+import { env } from "@/lib/env";
 
 export async function Header() {
   // Only public, cached data here, so shop pages can be served as static pages.
@@ -19,8 +20,14 @@ export async function Header() {
 
   return (
     <HeaderShell>
-      {/* plain burgundy top line, kept as a thin accent */}
-      <div aria-hidden className="h-2 bg-brand-800" />
+      {env.shopOpen() ? (
+        // plain burgundy top line, kept as a thin accent
+        <div aria-hidden className="h-2 bg-brand-800" />
+      ) : (
+        <p className="bg-brand-800 px-4 py-2 text-center text-sm text-cream">
+          <b className="font-semibold text-gold-light">Opening soon.</b> Look around and save your favourites<span className="hidden sm:inline">. Orders aren&apos;t open yet</span>.
+        </p>
+      )}
 
       <div className="relative border-b border-sand">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 lg:gap-6">

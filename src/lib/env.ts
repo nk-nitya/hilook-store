@@ -14,6 +14,8 @@ function rupeesToPaise(value: string | undefined, fallback: number): number {
 }
 
 export const env = {
+  /** Closed until SHOP_OPEN=true: people can look around, but only an admin can place (test) orders. */
+  shopOpen: () => (process.env.SHOP_OPEN ?? "").trim().toLowerCase() === "true",
   siteUrl: () => (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
   storeName: () => process.env.NEXT_PUBLIC_STORE_NAME ?? "Hi-Look Overseas",
   supportEmail: () => BUSINESS.email,

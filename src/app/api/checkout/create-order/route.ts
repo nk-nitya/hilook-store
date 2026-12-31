@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import { adminStatus } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { isSameOrigin, jsonError } from "@/lib/http";
+import { OPENING_SOON_MESSAGE } from "@/lib/opening-soon";
 import { buildQuote, COD_LIMIT_MESSAGE, confirmCodOrder, insertOrder, tooManyOpenCodOrders } from "@/lib/orders";
 import { createRazorpayOrder } from "@/lib/razorpay";
 import { rateLimit } from "@/lib/rate-limit";
@@ -14,6 +16,7 @@ export async function POST(request: Request) {
   const { data: auth } = await supabase.auth.getUser();
   const user = auth.user;
   if (!user) return jsonError("Please log in to place your order.", 401);
+  if (!env.shopOpen() && (await adminStatus()) !== "ok") return jsonError(OPENING_SOON_MESSAGE, 403);
 
   if (!(await rateLimit("checkout", 10, 10 * 60, user.id))) {
     return jsonError("Too many attempts. Please wait a few minutes and try again.", 429);

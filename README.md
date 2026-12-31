@@ -96,6 +96,7 @@ Supabase's built-in email sender only emails **your own Supabase team members**,
    | `RAZORPAY_WEBHOOK_SECRET` | Make up a long random password now, for example 30 letters and numbers. You will type the same one in Razorpay in Step 5. |
    | `FLAT_SHIPPING_FEE` | `79` (rupees charged for shipping while Shiprocket is not connected) |
    | `FREE_SHIPPING_ABOVE` | `999` (orders at or above this get free shipping; `0` turns this off) |
+   | `SHOP_OPEN` | Leave it out until you are ready. `true` opens the shop for orders (Step 8). |
    | `ENABLE_COD` | `true` or `false` |
    | `COD_FEE` | `49` (extra charge for cash on delivery; `0` for none) |
 
@@ -167,7 +168,8 @@ Now checkout shows the real courier charge for the customer's pincode (still fre
 1. Edit your business details in [`src/lib/policies.ts`](src/lib/policies.ts): replace every `[square bracket]` with your email, phone, address and city. You can do this on GitHub: open the file, click the pencil icon, edit, and click **Commit changes**. Vercel updates the site automatically in about 2 minutes. Razorpay checks these pages (Contact, Shipping, Refunds, Terms, Privacy) during approval.
 2. Complete KYC in Razorpay. Once approved, switch to **Live Mode**, generate **Live** API keys and create the webhook again in Live Mode (same URL, events and a new secret).
 3. In Vercel, replace `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` with the live values, then **Redeploy**.
-4. Hide or delete the sample products in `/admin/products`, and add your own. You are open for business.
+4. Open the shop: in Vercel, add `SHOP_OPEN` with the value `true`, then **Redeploy**. Until then the site says "Opening soon" and only an admin can check out, for test orders. To close it again, change the value to `false` and redeploy.
+5. Hide or delete the sample products in `/admin/products`, and add your own. You are open for business.
 
 ### Step 9. WhatsApp chatbot (optional), about 45 minutes
 
