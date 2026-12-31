@@ -1,5 +1,6 @@
 import "server-only";
 import { env } from "@/lib/env";
+import { chargeableGrams, parcelFor } from "@/lib/parcel";
 import type { Order, OrderItem } from "@/lib/types";
 
 const BASE = "https://apiv2.shiprocket.in/v1/external";
@@ -64,7 +65,7 @@ export async function checkServiceability(pincode: string, weightGrams: number, 
   const params = new URLSearchParams({
     pickup_postcode: env.shiprocketPickupPincode(),
     delivery_postcode: pincode,
-    weight: Math.max(0.1, weightGrams / 1000).toFixed(2),
+    weight: Math.max(0.1, chargeableGrams(weightGrams) / 1000).toFixed(2),
     cod: cod ? "1" : "0",
   });
   const json = await call<ServiceabilityResponse>(`/courier/serviceability/?${params}`);
@@ -82,10 +83,8 @@ export async function checkServiceability(pincode: string, weightGrams: number, 
 
 /** Creates the order in Shiprocket. Returns Shiprocket's order and shipment ids. */
 export async function createShipment(order: Order, items: OrderItem[]) {
-  const weightKg = Math.max(
-    0.1,
-    items.reduce((sum, i) => sum + i.weight_grams * i.quantity, 0) / 1000,
-  );
+  const weightGrams = items.reduce((sum, i) => sum + i.weight_grams * i.quantity, 0);
+  const weightKg = Math.max(0.1, weightGrams / 1000);
   const [firstName, ...rest] = order.shipping_name.trim().split(/\s+/);
   const body = {
     order_id: order.order_number,
@@ -111,10 +110,8 @@ export async function createShipment(order: Order, items: OrderItem[]) {
     payment_method: order.payment_method === "cod" ? "COD" : "Prepaid",
     shipping_charges: order.shipping_paise / 100,
     sub_total: (order.subtotal_paise + order.cod_fee_paise) / 100,
-    // Default parcel size in cm. Adjust in Shiprocket if needed.
-    length: 25,
-    breadth: 20,
-    height: 8,
+    // Same parcel size as the price shown at checkout. Adjust in Shiprocket if needed.
+    ...parcelFor(weightGrams),
     weight: Number(weightKg.toFixed(2)),
   };
   const json = await call<{ order_id?: number; shipment_id?: number; status?: string }>(

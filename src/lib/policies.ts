@@ -165,7 +165,7 @@ Only the companies that help us run the shop, and only what each one needs:
 • Shiprocket and its couriers, for delivery
 • Supabase, which stores our database
 • Vercel, which hosts this website
-• Brevo, which sends login emails
+• Brevo, which sends login and order emails
 • WhatsApp (Meta), if you message or order from us there
 Some of them may process data outside India. We also share data when the law requires it.
 

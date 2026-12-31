@@ -1,5 +1,5 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { ORDER_STATUS_LABELS } from "@/lib/format";
 import type { Order } from "@/lib/types";
 import { assignCourierAction, createShipmentAction, updateOrder, type OrderActionState } from "../actions";
@@ -13,6 +13,9 @@ export function OrderActions({ order, shiprocketEnabled }: { order: Order; shipr
   const [updState, upd, updPending] = useActionState(updateOrder, null);
   const [shipState, ship, shipPending] = useActionState(createShipmentAction, null);
   const [awbState, awb, awbPending] = useActionState(assignCourierAction, null);
+  const [status, setStatus] = useState(order.status === "pending_payment" || order.status === "payment_failed" ? "cancelled" : order.status);
+  const closing = status === "cancelled" || status === "refunded";
+  const leftTheShop = order.status === "shipped" || order.status === "delivered";
   const canShip = ["paid", "cod_confirmed", "processing"].includes(order.status);
 
   return (
@@ -53,12 +56,19 @@ export function OrderActions({ order, shiprocketEnabled }: { order: Order; shipr
         <input type="hidden" name="id" value={order.id} />
         <label className="block">
           <span className="label">Status</span>
-          <select name="status" defaultValue={order.status === "pending_payment" || order.status === "payment_failed" ? "cancelled" : order.status} className="input">
+          <select name="status" value={status} onChange={(e) => setStatus(e.target.value)} className="input">
             {["paid", "cod_confirmed", "processing", "shipped", "delivered", "cancelled", "refunded"].map((s) => (
               <option key={s} value={s}>{ORDER_STATUS_LABELS[s]}</option>
             ))}
           </select>
         </label>
+        {closing && order.stock_taken_at && (
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" name="return_stock" defaultChecked={!leftTheShop} className="mt-1" />
+            <span>Put the items back in stock{leftTheShop && <span className="text-muted"> (only if you have them back and they can be sold again)</span>}</span>
+          </label>
+        )}
+        {closing && order.shiprocket_shipment_id && <p className="text-sm text-amber-800">Please also cancel this shipment in Shiprocket.</p>}
         <div className="grid grid-cols-2 gap-2">
           <label><span className="label">Courier</span><input name="courier_name" defaultValue={order.courier_name ?? ""} className="input" /></label>
           <label><span className="label">Tracking number</span><input name="awb_code" defaultValue={order.awb_code ?? ""} className="input" /></label>

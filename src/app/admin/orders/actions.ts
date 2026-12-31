@@ -2,13 +2,17 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
-import { createShipmentForOrder } from "@/lib/orders";
+import { notifyOrder } from "@/lib/email/send";
+import { createShipmentForOrder, stockChanged } from "@/lib/orders";
 import { assignCourierAndPickup } from "@/lib/shiprocket";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
+import type { Order } from "@/lib/types";
 
 export type OrderActionState = { ok: boolean; message: string } | null;
 
 const STATUSES = ["paid", "cod_confirmed", "processing", "shipped", "delivered", "cancelled", "refunded"] as const;
+/** Statuses where the items have not been taken from the shop, or may have gone back. */
+const NOT_HOLDING_STOCK = ["pending_payment", "payment_failed", "cancelled", "refunded"];
 
 export async function updateOrder(_prev: OrderActionState, form: FormData): Promise<OrderActionState> {
   await requireAdmin();
@@ -23,6 +27,19 @@ export async function updateOrder(_prev: OrderActionState, form: FormData): Prom
     .safeParse(Object.fromEntries(["id", "status", "admin_note", "awb_code", "courier_name"].map((k) => [k, form.get(k) ?? ""])));
   if (!parsed.success) return { ok: false, message: "Please check the fields." };
   const v = parsed.data;
+  const closing = v.status === "cancelled" || v.status === "refunded";
+  const db = createAdminClient();
+  const { data: before } = await db.from("orders").select("*").eq("id", v.id).single<Order>();
+  if (!before) return { ok: false, message: "Order not found." };
+  const stockTracked = before.stock_taken_at !== undefined; // false until migration 0007 is run
+
+  // Re-opening an order: take its items out of the shop again.
+  if (stockTracked && !closing && NOT_HOLDING_STOCK.includes(before.status)) {
+    const { data: stockOk } = await db.rpc("commit_order_stock", { p_order_id: v.id });
+    if (stockOk !== true) return { ok: false, message: "There is not enough stock for this order now. Add stock to the product first." };
+    stockChanged();
+  }
+
   const supabase = await createClient();
   // Notes live in their own admin-only table, so customers can never read them.
   const notes = supabase.from("order_admin_notes");
@@ -39,8 +56,28 @@ export async function updateOrder(_prev: OrderActionState, form: FormData): Prom
       courier_name: v.courier_name || null,
     })
     .eq("id", v.id);
+  if (error) return { ok: false, message: error.message };
+
+  let message = "Order updated.";
+  if (closing && form.get("return_stock") === "on") {
+    const { data: returned, error: stockError } = await db.rpc("return_order_stock", { p_order_id: v.id });
+    if (stockError) {
+      console.error("return stock", stockError.message);
+      message = "Order updated, but the stock was not returned. Please correct it in Products.";
+    } else if (returned === true) {
+      stockChanged();
+      message = "Order updated. The items are back in stock.";
+    }
+  }
+
+  // Tell the customer once, when the status really changes. Someone who never
+  // paid gets no email about an order they did not finish.
+  const wasConfirmed = !["pending_payment", "payment_failed"].includes(before.status);
+  if (wasConfirmed && before.status !== v.status && (v.status === "shipped" || closing)) {
+    await notifyOrder(v.id, { customer: v.status as "shipped" | "cancelled" | "refunded" });
+  }
   revalidatePath(`/admin/orders/${v.id}`);
-  return error ? { ok: false, message: error.message } : { ok: true, message: "Order updated." };
+  return { ok: true, message };
 }
 
 export async function createShipmentAction(_prev: OrderActionState, form: FormData): Promise<OrderActionState> {
@@ -61,6 +98,7 @@ export async function assignCourierAction(_prev: OrderActionState, form: FormDat
   try {
     const r = await assignCourierAndPickup(order.shiprocket_shipment_id);
     await db.from("orders").update({ awb_code: r.awbCode, courier_name: r.courierName, status: "shipped" }).eq("id", id);
+    await notifyOrder(id, { customer: "shipped" });
     revalidatePath(`/admin/orders/${id}`);
     return { ok: true, message: `Courier ${r.courierName ?? ""} assigned. Pickup requested. AWB ${r.awbCode}.` };
   } catch (e) {

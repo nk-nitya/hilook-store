@@ -34,7 +34,7 @@ type PaymentEntity = {
 };
 
 // Razorpay calls this URL directly. Set it up in Razorpay -> Webhooks as
-// https://hilookoverseas.com/api/webhooks/razorpay
+// https://www.hilookoverseas.com/api/webhooks/razorpay
 export async function POST(request: Request) {
   const raw = await request.text();
   if (!verifyWebhookSignature(raw, request.headers.get("x-razorpay-signature"))) {

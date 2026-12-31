@@ -8,7 +8,7 @@ import { sendAndLog } from "@/lib/whatsapp/send";
 import { createBotStore, loadContact, logMessage, saveContact } from "@/lib/whatsapp/store";
 
 // Meta calls this URL. Set it in the Meta app: WhatsApp -> Configuration ->
-// Webhook, as https://hilookoverseas.com/api/webhooks/whatsapp
+// Webhook, as https://www.hilookoverseas.com/api/webhooks/whatsapp
 export const maxDuration = 30;
 
 /** Meta checks the URL once with a GET when you save the webhook. */
