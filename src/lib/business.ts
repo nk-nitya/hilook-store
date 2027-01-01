@@ -5,8 +5,8 @@
  * it is empty ("").
  */
 export const BUSINESS = {
-  /** Exactly as on your Razorpay KYC */
-  legalName: "hilookoverseas",
+  /** The trade name on your GST registration ("M/S HI- LOOK OVERSEAS") */
+  legalName: "Hi-Look Overseas",
   /** The proprietor: the person whose PAN is on the Razorpay KYC */
   owner: "Nanda Kumar",
   /** Full address with PIN code */
