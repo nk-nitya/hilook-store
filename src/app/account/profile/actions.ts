@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { env } from "@/lib/env";
+import { rateLimit } from "@/lib/rate-limit";
 import { isPhoto } from "@/lib/image-type";
 import { createClient } from "@/lib/supabase/server";
 import { profileFormSchema } from "@/lib/validation";
@@ -30,6 +31,7 @@ export async function updateProfile(_prev: ProfileState, form: FormData): Promis
   const { data: auth } = await supabase.auth.getUser();
   const user = auth.user;
   if (!user) return { error: "Your session ended. Please log in again." };
+  if (!(await rateLimit("profile", 30, 10 * 60, user.id))) return { error: "Too many changes. Please wait a few minutes." };
 
   const parsed = profileFormSchema.safeParse({
     username: form.get("username") ?? "",

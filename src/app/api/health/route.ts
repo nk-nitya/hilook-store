@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { isAdmin } from "@/lib/auth";
+import { rateLimit } from "@/lib/rate-limit";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { normalizeSupabaseUrl } from "@/lib/supabase-url";
 
@@ -6,10 +8,12 @@ export const dynamic = "force-dynamic";
 
 /**
  * Setup check: open /api/health to see whether the website can read the
- * catalogue from Supabase. Shows only public information (the project
- * address is already visible to every browser) and never any key.
+ * catalogue from Supabase. Visitors only see whether it works. The details
+ * are for admins, and go to the Vercel logs when something is wrong (then
+ * nobody can log in to see them here). Never shows any key.
  */
 export async function GET() {
+  if (!(await rateLimit("health", 20, 60).catch(() => true))) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   const raw = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
   const url = normalizeSupabaseUrl(raw);
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
@@ -46,5 +50,9 @@ export async function GET() {
     result.serverRead = `ERROR: ${e instanceof Error ? e.message : String(e)}`;
   }
 
-  return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
+  const details = JSON.stringify(result);
+  const ok = !details.includes("ERROR") && !details.includes("missing");
+  if (!ok) console.error("health check", details);
+  const admin = await isAdmin().catch(() => false);
+  return NextResponse.json(admin ? { ok, ...result } : { ok }, { headers: { "Cache-Control": "no-store" } });
 }

@@ -30,6 +30,8 @@ function methodOf(form: FormData): LoginMethod {
 async function sendCode(form: FormData): Promise<LoginState> {
   const next = safeNext(form.get("next"));
   const method = methodOf(form);
+  // Supabase checks this answer. It is refused there, not here, so bots that skip our website are stopped too.
+  const captchaToken = String(form.get("cf-turnstile-response") ?? "").slice(0, 2048) || undefined;
 
   if (method === "phone") {
     const parsed = mobileSchema.safeParse(form.get("phone") ?? "");
@@ -39,7 +41,7 @@ async function sendCode(form: FormData): Promise<LoginState> {
       return { step: "start", method, phone, error: "Too many attempts. Please try again in an hour.", next };
     }
     const supabase = await createClient();
-    const { error } = await supabase.auth.signInWithOtp({ phone: `+91${phone}`, options: { shouldCreateUser: true } });
+    const { error } = await supabase.auth.signInWithOtp({ phone: `+91${phone}`, options: { shouldCreateUser: true, captchaToken } });
     if (error) {
       console.error("signInWithOtp phone", error.code, error.status, error.message);
       return { step: "start", method, phone, error: sendErrorMessage(error.code, error.status, "phone"), next };
@@ -56,7 +58,7 @@ async function sendCode(form: FormData): Promise<LoginState> {
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+  const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true, captchaToken } });
   if (error) {
     console.error("signInWithOtp", error.code, error.status, error.message);
     return { step: "start", method, email, error: sendErrorMessage(error.code, error.status, "email"), next };
@@ -66,6 +68,7 @@ async function sendCode(form: FormData): Promise<LoginState> {
 
 /** Turns Supabase's reason into a message a shopper can act on. */
 function sendErrorMessage(code: string | undefined, status: number | undefined, method: LoginMethod): string {
+  if (code === "captcha_failed") return "We could not check that you are a person. Please refresh the page and try again.";
   if (code === "email_address_not_authorized") {
     // Supabase's built-in mailer only sends to the project's own team.
     // Custom SMTP (Brevo) must be set up before customers can log in.
@@ -176,6 +179,8 @@ async function saveProfile(prev: LoginState, form: FormData): Promise<LoginState
 export async function checkUsername(candidate: string): Promise<{ ok: boolean; message: string }> {
   const parsed = usernameSchema.safeParse(candidate);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+  // Stops someone from testing thousands of names to find out which accounts exist.
+  if (!(await rateLimit("username", 60, 10 * 60))) return { ok: true, message: "" };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("username_available", { candidate: parsed.data });
   if (error) return { ok: true, message: "" };
