@@ -30,7 +30,7 @@ export default async function GstPage() {
         product is different, set it on that product&apos;s page. Until an item has both, its orders get no invoice.
       </p>
       {notReady ? (
-        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Run 0008_gst_invoices.sql in the Supabase SQL Editor first, then reload this page.</p>
+        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Run 0009_gst_invoices.sql in the Supabase SQL Editor first, then reload this page.</p>
       ) : (
         <GstForm rows={rows} />
       )}

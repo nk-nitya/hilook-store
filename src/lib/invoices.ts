@@ -35,7 +35,7 @@ export async function draftInvoice(order: Order, items: OrderItem[]): Promise<Dr
 
   const testPayment = order.payment_method === "razorpay" && (process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? "").startsWith("rzp_test_");
   const problem = notReady
-    ? "Run 0008_gst_invoices.sql in Supabase first."
+    ? "Run 0009_gst_invoices.sql in Supabase first."
     : items.length === 0
       ? "This order has no items."
       : missing.length

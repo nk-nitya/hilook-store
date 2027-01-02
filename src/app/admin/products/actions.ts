@@ -28,7 +28,7 @@ async function hasLegalColumns(supabase: Awaited<ReturnType<typeof createClient>
   return !error;
 }
 
-/** False until migration 0008 is run. */
+/** False until migration 0009 is run. */
 async function hasGstColumns(supabase: Awaited<ReturnType<typeof createClient>>): Promise<boolean> {
   const { error } = await supabase.from("products").select("hsn_code").limit(1);
   return !error;
