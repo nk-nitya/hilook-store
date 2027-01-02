@@ -301,6 +301,8 @@ Invoices are numbered in order for each financial year (HL/26-27/0001) and canno
 4. Check **Admin → Complaints** often. The law asks for a reply within 48 hours and a solution within a month.
 5. For every product, fill in **Legal details** (country of origin, maker, quantity, expiry).
 
+6. Run `supabase/migrations/0008_profile_limits.sql` in the SQL Editor the same way. It adds extra locks on customer profiles.
+
 *Lost the phone with your authenticator app?* In Supabase, open **SQL Editor** and run this with your own email, then set the app up again at `/admin`:
 
 ```sql
@@ -308,6 +310,16 @@ delete from auth.mfa_factors where user_id = (select id from auth.users where em
 ```
 
 Protect your Supabase, Vercel, GitHub, Razorpay and hosting accounts with two-step login too. Anyone who gets into those can get past the website's own protection.
+
+## Bot check at login (Cloudflare Turnstile, free)
+
+About 10 minutes. It stops bots from using your login to send hundreds of emails. Keep to this order: if Supabase asks for the check before the website has it, **nobody can log in**.
+
+1. Make a free account at [dash.cloudflare.com](https://dash.cloudflare.com), open **Turnstile** and add a widget. Hostname: `hilookoverseas.com`. Mode: **Managed**. You don't need to move your domain to Cloudflare.
+2. In Vercel → **Settings → Environment Variables**, add `NEXT_PUBLIC_TURNSTILE_SITE_KEY` with the **Site key**, then redeploy.
+3. Open `/login` on your site and check that the **Send login code** button still works.
+4. In Supabase, open **Authentication** and find **Bot and Abuse Protection** (also called **Attack Protection**). Turn on **Enable CAPTCHA protection**, choose **Turnstile**, paste the **Secret key** and save.
+5. Log out and log in once to test it. If login fails, turn the Supabase switch off again and check the two keys.
 
 ## Sample catalogue and pictures
 

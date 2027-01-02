@@ -54,6 +54,8 @@ export const env = {
   // OTP sender are set up (README Step 10), then set ENABLE_PHONE_LOGIN=true.
   // Must match Supabase -> Authentication -> Sign In / Providers -> Email -> "Email OTP Length" (6 to 8).
   loginCodeLength: () => Math.min(8, Math.max(6, Number(process.env.LOGIN_CODE_LENGTH) || 6)),
+  /** Cloudflare Turnstile site key. Turns on the bot check at login (README "Bot check at login"). */
+  botCheckSiteKey: () => (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "").trim(),
   phoneLoginEnabled: () => (process.env.ENABLE_PHONE_LOGIN ?? "").toLowerCase() === "true",
   sendSmsHookSecret: () => required("SEND_SMS_HOOK_SECRET", process.env.SEND_SMS_HOOK_SECRET),
   /** "whatsapp" (default) or "fast2sms". */
