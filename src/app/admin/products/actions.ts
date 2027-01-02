@@ -112,6 +112,7 @@ export async function saveProduct(id: string | null, input: ProductFormInput): P
 
 export async function setProductActive(id: string, active: boolean): Promise<ActionResult> {
   await requireAdmin();
+  if (!z.uuid().safeParse(id).success || typeof active !== "boolean") return { ok: false, message: "Invalid product." };
   const supabase = await createClient();
   const { error } = await supabase.from("products").update({ is_active: active }).eq("id", id);
   updateTag(CATALOG_TAG);
@@ -121,6 +122,7 @@ export async function setProductActive(id: string, active: boolean): Promise<Act
 
 export async function deleteProduct(id: string): Promise<ActionResult> {
   await requireAdmin();
+  if (!z.uuid().safeParse(id).success) return { ok: false, message: "Invalid product." };
   const supabase = await createClient();
   const { error } = await supabase.from("products").delete().eq("id", id);
   updateTag(CATALOG_TAG);

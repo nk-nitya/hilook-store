@@ -1,15 +1,21 @@
 "use client";
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { BotCheck, type BotCheckState } from "@/components/bot-check";
 import { UsernameField } from "@/components/username-field";
 import { login, type LoginMethod, type LoginState } from "./actions";
 import { OtpInput } from "./otp-input";
 
-export function LoginForm({ next, phoneEnabled, codeLength }: { next: string; phoneEnabled: boolean; codeLength: number }) {
+export function LoginForm({ next, phoneEnabled, codeLength, botCheckSiteKey }: { next: string; phoneEnabled: boolean; codeLength: number; botCheckSiteKey: string }) {
   const [state, action, pending] = useActionState(login, { step: "start", method: "email", next } as LoginState);
   // The tab the shopper picked before sending a code.
   const [tab, setTab] = useState<LoginMethod>(state.method);
   const method: LoginMethod = state.step === "start" ? tab : state.method;
+
+  const [bot, setBot] = useState<BotCheckState>("checking");
+  // A blocked or failed check must not lock people out of the button: Supabase has the last word.
+  const waiting = botCheckSiteKey !== "" && bot === "checking";
+  const botCheck = botCheckSiteKey && <BotCheck siteKey={botCheckSiteKey} round={state} onState={setBot} />;
 
   const hidden = (
     <>
@@ -61,8 +67,9 @@ export function LoginForm({ next, phoneEnabled, codeLength }: { next: string; ph
         <OtpInput key={state.notice ?? "code"} length={method === "phone" ? 6 : codeLength} disabled={pending} />
         <Message state={state} />
         <button className="btn w-full py-3.5 text-base" disabled={pending}>{pending ? "Checking..." : "Verify and continue"}</button>
+        {botCheck}
         <div className="flex items-center justify-between text-sm">
-          <button name="intent" value="resend" formNoValidate disabled={pending} className="link-draw pb-0.5 text-brand-700">
+          <button name="intent" value="resend" formNoValidate disabled={pending || waiting} className="link-draw pb-0.5 text-brand-700">
             Send a new code
           </button>
           <button name="intent" value="reset" formNoValidate disabled={pending} className="link-draw pb-0.5 text-brand-700">
@@ -134,8 +141,9 @@ export function LoginForm({ next, phoneEnabled, codeLength }: { next: string; ph
         </p>
       )}
 
+      {botCheck}
       <Message state={state} />
-      <button className="btn w-full py-3.5 text-base" disabled={pending || (tab === "phone" && !phoneEnabled)}>
+      <button className="btn w-full py-3.5 text-base" disabled={pending || waiting || (tab === "phone" && !phoneEnabled)}>
         {pending ? "Sending..." : "Send login code"}
       </button>
       <p className="text-center text-xs text-muted">
