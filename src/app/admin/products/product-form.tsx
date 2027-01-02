@@ -56,6 +56,8 @@ export function ProductForm({ product, categories }: { product?: ProductFull; ca
     importer: product?.importer ?? "",
     netQuantity: product?.net_quantity ?? "",
     bestBefore: product?.best_before ?? "",
+    hsnCode: product?.hsn_code ?? "",
+    gstRate: product?.gst_rate == null ? "" : String(product.gst_rate),
   });
   const [images, setImages] = useState<ImageRow[]>(product?.product_images.map((i) => ({ url: i.url, alt: i.alt })) ?? []);
   const [variants, setVariants] = useState<VariantRow[]>(
@@ -189,6 +191,21 @@ export function ProductForm({ product, categories }: { product?: ProductFull; ca
             <input value={f[key]} onChange={set(key)} maxLength={300} placeholder={placeholder} className="input" />
           </label>
         ))}
+      </section>
+
+      <section className="card grid gap-4 p-5 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <h2 className="font-semibold">GST</h2>
+          <p className="text-sm text-muted">Leave both empty to use the category&apos;s HSN code and rate from Admin &gt; GST. Fill them in only if this product is different.</p>
+        </div>
+        <label>
+          <span className="label">HSN code</span>
+          <input value={f.hsnCode} onChange={set("hsnCode")} inputMode="numeric" maxLength={8} className="input" />
+        </label>
+        <label>
+          <span className="label">GST rate %</span>
+          <input type="number" min="0" max="40" step="0.01" value={f.gstRate} onChange={set("gstRate")} className="input" />
+        </label>
       </section>
 
       <section className="card space-y-3 p-5">

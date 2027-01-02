@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { notifyOrder } from "@/lib/email/send";
+import { issueInvoice } from "@/lib/invoices";
 import { createShipmentForOrder, stockChanged } from "@/lib/orders";
 import { assignCourierAndPickup } from "@/lib/shiprocket";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
@@ -59,6 +60,11 @@ export async function updateOrder(_prev: OrderActionState, form: FormData): Prom
   if (error) return { ok: false, message: error.message };
 
   let message = "Order updated.";
+  // The law asks for the invoice by the time the parcel leaves.
+  if (v.status === "shipped" && before.status !== "shipped") {
+    const invoice = await issueInvoice(v.id);
+    if (!invoice.ok) message = `Order updated, but it has no GST invoice. ${invoice.message}`;
+  }
   if (closing && form.get("return_stock") === "on") {
     const { data: returned, error: stockError } = await db.rpc("return_order_stock", { p_order_id: v.id });
     if (stockError) {
@@ -80,6 +86,14 @@ export async function updateOrder(_prev: OrderActionState, form: FormData): Prom
   return { ok: true, message };
 }
 
+export async function createInvoiceAction(_prev: OrderActionState, form: FormData): Promise<OrderActionState> {
+  await requireAdmin();
+  const id = z.uuid().parse(form.get("id"));
+  const res = await issueInvoice(id);
+  revalidatePath(`/admin/orders/${id}`, "layout");
+  return res;
+}
+
 export async function createShipmentAction(_prev: OrderActionState, form: FormData): Promise<OrderActionState> {
   await requireAdmin();
   const id = z.uuid().parse(form.get("id"));
@@ -98,9 +112,10 @@ export async function assignCourierAction(_prev: OrderActionState, form: FormDat
   try {
     const r = await assignCourierAndPickup(order.shiprocket_shipment_id);
     await db.from("orders").update({ awb_code: r.awbCode, courier_name: r.courierName, status: "shipped" }).eq("id", id);
+    const invoice = await issueInvoice(id);
     await notifyOrder(id, { customer: "shipped" });
     revalidatePath(`/admin/orders/${id}`);
-    return { ok: true, message: `Courier ${r.courierName ?? ""} assigned. Pickup requested. AWB ${r.awbCode}.` };
+    return { ok: true, message: `Courier ${r.courierName ?? ""} assigned. Pickup requested. AWB ${r.awbCode}.${invoice.ok ? "" : ` It has no GST invoice. ${invoice.message}`}` };
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : String(e) };
   }

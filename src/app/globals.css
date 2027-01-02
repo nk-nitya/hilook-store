@@ -496,3 +496,28 @@ html.no-intro .preloader {
     transition: none;
   }
 }
+
+/* Printing: only the page itself (for example an invoice), without the shop around it. */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+@media print {
+  body > :not(main) {
+    display: none !important;
+  }
+  body,
+  main {
+    background: #fff !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .invoice {
+    max-width: none;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

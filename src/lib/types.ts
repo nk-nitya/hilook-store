@@ -7,6 +7,9 @@ export type Category = {
   sort_order: number;
   /** Set when this is a sub-category. Missing until migration 0002 is run. */
   parent_id?: string | null;
+  /** GST details. Missing until migration 0008 is run. */
+  hsn_code?: string | null;
+  gst_rate?: number | null;
 };
 
 export type CategoryNode = Category & { children: Category[] };
@@ -56,6 +59,9 @@ export type Product = {
   importer?: string | null;
   net_quantity?: string | null;
   best_before?: string | null;
+  /** Only when they differ from the category (migration 0008). */
+  hsn_code?: string | null;
+  gst_rate?: number | null;
   created_at: string;
   updated_at: string;
 };

@@ -20,7 +20,10 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ac
   // Security rules make sure customers can only see their own orders.
   const { data: order } = await supabase.from("orders").select("*").eq("id", id).maybeSingle<Order>();
   if (!order || order.user_id !== user.id) notFound();
-  const { data: items } = await supabase.from("order_items").select("*").eq("order_id", id);
+  const [{ data: items }, { data: invoice }] = await Promise.all([
+    supabase.from("order_items").select("*").eq("order_id", id),
+    supabase.from("invoices").select("invoice_number").eq("order_id", id).maybeSingle(),
+  ]);
 
   let tracking: TrackingInfo | null = null;
   if (order.shiprocket_shipment_id && order.awb_code && env.shiprocketEnabled()) {
@@ -69,6 +72,11 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ac
       )}
 
       <OrderSummary order={order} items={(items ?? []) as OrderItem[]} />
+      {invoice && (
+        <p>
+          <Link href={`/account/orders/${order.id}/invoice`} className="btn-outline">View GST invoice</Link>
+        </p>
+      )}
       <Link href="/account" className="text-sm text-brand-700 hover:underline">← All orders</Link>
     </div>
   );

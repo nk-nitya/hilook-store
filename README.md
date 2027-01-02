@@ -285,6 +285,14 @@ Customers get an email when an order is confirmed, shipped, cancelled or refunde
 
 Parcel sizes for Shiprocket are in `src/lib/parcel.ts`. Change them if your real packets are bigger or smaller.
 
+## GST invoices (migration 0008)
+
+1. In Supabase, open **SQL Editor → New query**, paste all of `supabase/migrations/0008_gst_invoices.sql` and press **Run**. It is safe to run before or after the website updates.
+2. Open **Admin → GST** and type the HSN code and GST rate your CA gave you for each category. If one product is different, set it on that product's page.
+3. When you pack an order, open it in **Admin → Orders**, press **Create invoice**, then **Open and print**. Sign the printed copy and put it in the parcel. Customers also see it on their order page.
+
+Invoices are numbered in order for each financial year (HL/26-27/0001) and cannot be changed afterwards. Orders paid with Razorpay test keys get none. If your CA says delivery must not be taxed, change `GST_ON_DELIVERY` in `src/lib/gst.ts`. Credit notes for orders cancelled after invoicing are not built yet.
+
 ## Security, privacy and complaints (migration 0006)
 
 1. In Supabase, open **SQL Editor → New query**, paste all of `supabase/migrations/0006_security.sql` and press **Run**. It is safe to run before or after the website updates.

@@ -28,6 +28,12 @@ async function hasLegalColumns(supabase: Awaited<ReturnType<typeof createClient>
   return !error;
 }
 
+/** False until migration 0008 is run. */
+async function hasGstColumns(supabase: Awaited<ReturnType<typeof createClient>>): Promise<boolean> {
+  const { error } = await supabase.from("products").select("hsn_code").limit(1);
+  return !error;
+}
+
 type Legal = Record<"country_of_origin" | "manufacturer" | "importer" | "net_quantity" | "best_before", string | null>;
 const legalColumns = (values: Partial<Legal>, available: boolean): Partial<Legal> => (available ? values : {});
 
@@ -64,6 +70,7 @@ export async function saveProduct(id: string | null, input: ProductFormInput): P
       net_quantity: v.netQuantity,
       best_before: v.bestBefore,
     }, await hasLegalColumns(supabase)),
+    ...((await hasGstColumns(supabase)) ? { hsn_code: v.hsnCode, gst_rate: v.gstRate } : {}),
   };
 
   let productId = id;

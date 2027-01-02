@@ -93,6 +93,16 @@ const optionalPaise = z
 
 const legalText = z.string().trim().max(300).default("").transform((v) => v || null);
 
+/** HSN code: 4, 6 or 8 digits. Empty means "not known yet". */
+export const hsnSchema = z
+  .string()
+  .trim()
+  .regex(/^(\d{4}|\d{6}|\d{8})?$/, "HSN code must have 4, 6 or 8 digits")
+  .transform((v) => v || null);
+export const gstRateSchema = z
+  .union([z.literal(""), z.coerce.number().min(0).max(40, "GST rate must be between 0 and 40")])
+  .transform((v) => (v === "" ? null : v));
+
 export const productFormSchema = z
   .object({
     name: z.string().trim().min(1, "Name is required").max(200),
@@ -111,6 +121,8 @@ export const productFormSchema = z
     importer: legalText,
     netQuantity: legalText,
     bestBefore: legalText,
+    hsnCode: hsnSchema.default(null),
+    gstRate: gstRateSchema.default(null),
     images: z.array(z.object({ url: z.string().trim().min(1).max(1000), alt: z.string().max(200).nullable() })).max(12),
     variants: z
       .array(
