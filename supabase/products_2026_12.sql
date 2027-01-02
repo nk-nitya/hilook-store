@@ -818,7 +818,7 @@ with added as (
   insert into public.products (slug, name, description, category_id, sku, price_paise, mrp_paise, stock, weight_grams,
     is_active, is_featured, net_quantity, country_of_origin, manufacturer, created_at)
   select x.slug, x.name, x.description, c.id, x.sku, x.price_paise, x.mrp_paise, x.stock, x.weight_grams,
-    x.is_active, x.is_featured, x.net_quantity, 'India', 'Packed by hilookoverseas, ZP-88, First Floor, Ansal Sushant City, Vedvyaaspuri, Meerut 250103', now() - x.pos * interval '1 minute'
+    x.is_active, x.is_featured, x.net_quantity, 'India', 'Packed by Hi-Look Overseas, ZP-88, First Floor, Ansal Sushant City, Vedvyaaspuri, Meerut 250103', now() - x.pos * interval '1 minute'
   from _new x join public.categories c on c.slug = x.category
   on conflict do nothing
   returning id, slug, name
